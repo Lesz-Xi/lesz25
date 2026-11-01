@@ -1,7 +1,7 @@
 // Reveal Hero adaptation: a horizontal photographic aperture, not the Lab's
 // full-screen zoom/overlay/SplitText stack. Default markup stays fully visible.
 export const HERO_DURATION = 1100;
-export const HERO_SAFETY = 1700; // Independent bound for active playback.
+export const HERO_SAFETY = 1700; // Includes the existing 150ms welcome exit.
 export const HERO_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 export const HERO_APERTURE = Object.freeze([
   { clipPath: 'inset(48% 44% 48% 44%)', offset: 0 },
@@ -24,15 +24,14 @@ export function createHeroReveal() {
   let stopped = false;
   let deadline;
 
-  // The head holds only the hero's first frame, never the page or its controls.
-  // Resolve even on decode failure; eligibility then releases the static image.
-  const ready = Promise.resolve().then(() => image?.decode?.()).then(() => {
-    if (!stopped && image?.complete && image.naturalWidth > 0) decodedSource = image.currentSrc;
-  }).catch(() => {});
+  // Never wait for a late image after the welcome has exposed the page.
+  // Prepare only if the current responsive source decoded under the cover.
+  if (image && typeof image.decode === 'function') {
+    image.decode().then(() => { if (!stopped) decodedSource = image.currentSrc; }).catch(() => {});
+  }
   function dispose(reason = 'interrupted') {
     if (stopped) return;
     stopped = true;
-    delete root.dataset.heroBoot;
     clearTimeout(deadline);
     for (const animation of animations) {
       try { animation.cancel(); } catch { /* Retire every owned animation independently. */ }
@@ -72,13 +71,13 @@ export function createHeroReveal() {
     if (!eligible()) { dispose('ineligible'); return false; }
     prepared = true;
     try {
-      // Match the head's first-frame CSS before releasing it to native playback.
-      // No full-photo → collapsed-photo flash, cover, or input suppression.
+      // Install paused first frames while the welcome is STILL opaque, before
+      // its exit fades. This prevents full-photo → collapsed-photo flashing.
       pause(image, HERO_APERTURE, { duration: HERO_DURATION, easing: HERO_EASE });
       pause(heading, [{ transform: 'translateY(8px)' }, { transform: 'translateY(0)' }], { duration: 560, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' });
       pause(copy, [{ transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 480, delay: 80, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' });
-      // The hero never consumes input. Native actions win.
-      for (const event of ['keydown', 'pointerdown', 'click', 'wheel', 'touchstart', 'touchmove']) listen(document, event, () => dispose('input'));
+      // Unlike the welcome, the hero never consumes input. Native actions win.
+      for (const event of ['keydown', 'pointerdown', 'wheel', 'touchstart', 'touchmove']) listen(document, event, () => dispose('input'));
       for (const event of ['scroll', 'resize', 'hashchange', 'popstate', 'pagehide']) listen(window, event, () => dispose(event));
       listen(document, 'visibilitychange', () => { if (document.hidden) dispose('hidden'); });
       listen(reduced, 'change', () => { if (reduced.matches) dispose('reduced-motion'); });
@@ -98,5 +97,5 @@ export function createHeroReveal() {
       return true;
     } catch { dispose('failure'); return false; }
   }
-  return { ready, prepare, play, dispose };
+  return { prepare, play, dispose };
 }

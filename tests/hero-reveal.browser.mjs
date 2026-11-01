@@ -1,169 +1,188 @@
-// Source-served Chromium verification; no server, build, install or external fetch.
+// Focused welcome-to-hero checks; local source interception or an existing server.
 import assert from 'node:assert/strict';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { resolve, extname, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { HERO_DURATION, HERO_SAFETY } from '../templates/quiet/hero-reveal.js';
+import { routeLocalSource } from './helpers/browser-source.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
-const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
-const output = resolve(root, '.impeccable/review');
+const origin = process.env.QUIET_BASE_URL || 'http://rhine.test';
+const output = new URL('../.impeccable/review/', import.meta.url);
 await mkdir(output, { recursive: true });
-const origin = 'http://rhine.test';
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const browser = await chromium.launch({ headless: true });
-const checks = [];
-async function scenario(name, exercise, { setup, delay = 0, missing = '', url = '/', ...settings } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...settings });
+const report = { boundary: `${process.env.QUIET_BASE_URL ? 'Existing server' : 'Local source-intercepted'} Chromium/emulated mobile and injected failure cases. Not hosted, independent, physical-device or performance certification.`,  checks: [], screenshots: [] };
+const pass = label => { report.checks.push(label); console.log(`PASS ${label}`); };
+async function scenario(label, options, exercise) {
+  const { setup, url = '/', ...settings } = options;
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...settings });
   try {
-    await ctx.route('**/*', async route => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin) return route.abort();
-      const pathname = decodeURIComponent(url.pathname).replace(/\/$/, '/index.html');
-      if (missing && pathname.endsWith(missing)) return route.abort();
-      if (delay && pathname.endsWith('/hero-reveal.js')) await new Promise(resolve => setTimeout(resolve, delay));
-      for (const base of [root, resolve(root, 'public')]) {
-        const path = resolve(base, pathname.slice(1));
-        if (!path.startsWith(base + sep)) continue;
-        try {
-          return await route.fulfill({ contentType: mime[extname(path)] || 'application/octet-stream', body: await readFile(path) });
-        } catch { /* Try the public root. */ }
-      }
-      return route.fulfill({ status: 404, body: 'Not found' });
+    if (!process.env.QUIET_BASE_URL) await routeLocalSource(context, origin);
+    await context.addInitScript(() => {
+      window.__heroTrace = [];
+      addEventListener('DOMContentLoaded', () => {
+        new MutationObserver(records => {
+          if (!records.some(record => record.attributeName === 'data-hero-reveal')) return;
+          const cover = document.querySelector('#entry-intro');
+          const image = document.querySelector('.cinematic img');
+          window.__heroTrace.push({ state: document.documentElement.dataset.heroReveal, reason: document.documentElement.dataset.heroReason, entry: document.documentElement.dataset.entryBoot, phase: cover?.dataset.phase, hidden: cover?.hidden, opacity: cover ? getComputedStyle(cover).opacity : null, clip: image ? getComputedStyle(image).clipPath : null, time: performance.now() });
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-hero-reveal'] });
+      }, { once: true });
     });
-    await ctx.addInitScript(() => {
-      window.__heroFrames = [];
-      function sample() {
-        const image = document.querySelector('#quiet-hero .cinematic img');
-        const boot = document.documentElement?.dataset.heroBoot;
-        if (image) window.__heroFrames.push({ boot, state: document.documentElement.dataset.heroReveal, clip: getComputedStyle(image).clipPath, time: performance.now() });
-        if (performance.now() < 3200) requestAnimationFrame(sample);
-      }
-      requestAnimationFrame(sample);
-    });
-    if (setup) await setup(ctx);
-    const page = await ctx.newPage();
-    const errors = [], requests = [];
+    if (setup) await setup(context);
+    const page = await context.newPage();
+    const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    page.on('request', request => requests.push(request.url()));
-    await page.goto(new URL(url, origin).href, { waitUntil: 'domcontentloaded' });
-    try { await exercise(page, ctx); } catch (error) {
-      console.error(name, await page.evaluate(() => ({ state: { ...document.documentElement.dataset }, time: performance.now(), frames: window.__heroFrames, image: { complete: document.querySelector('.cinematic img')?.complete, src: document.querySelector('.cinematic img')?.currentSrc } })), errors);
+    await page.goto(new URL(url, origin).href);
+    await page.locator('.preferences:not([hidden])').waitFor();
+    try { await exercise(page, context); } catch (error) {
+      console.error(label, await page.evaluate(() => ({ root: { ...document.documentElement.dataset }, entry: { ...document.querySelector('#entry-intro')?.dataset }, trace: window.__heroTrace, time: performance.now() })), errors);
       throw error;
     }
-    assert.equal(await page.locator('#entry-intro').count(), 0);
-    assert.ok(!requests.some(url => /entry-intro|entry-greeting|philippines-flag/.test(url)));
     assert.deepEqual(errors, []);
-    checks.push(name);
-    console.log(`PASS ${name}`);
-  } finally { await ctx.close(); }
+    pass(label);
+  } finally { await context.close(); }
 }
+const playing = page => page.waitForFunction(() => document.documentElement.dataset.heroReveal === 'playing', undefined, { timeout: 8000 });
+const settled = page => page.waitForFunction(() => ['done', 'bypassed'].includes(document.documentElement.dataset.heroReveal), undefined, { timeout: 8000 });
+const welcomeDone = page => page.waitForFunction(() => ['done', 'bypassed'].includes(document.documentElement.dataset.entryBoot), undefined, { timeout: 8000 });
 const inset = value => {
-  const [top, right = top, bottom = top, left = right] = value.match(/[\d.]+%/g).map(Number.parseFloat);
+  const values = value.match(/^inset\(([\d.% ]+)\)$/)?.[1].trim().split(/\s+/).map(Number.parseFloat);
+  assert.ok(values?.length, `Expected a percentage inset: ${value}`);
+  const [top, right = top, bottom = top, left = right] = values;
   return [top, right, bottom, left];
 };
-const playing = page => page.waitForFunction(() => document.documentElement.dataset.heroReveal === 'playing');
-const settled = page => page.waitForFunction(() => !document.documentElement.dataset.heroBoot);
-async function rest(page) {
-  await settled(page);
-  assert.deepEqual(await page.locator('#quiet-hero .cinematic img').evaluate(image => ({ clip: getComputedStyle(image).clipPath, transform: getComputedStyle(image).transform, animations: image.getAnimations().length, style: image.getAttribute('style') })), { clip: 'none', transform: 'none', animations: 0, style: null });
-  for (const selector of ['.intro h1', '.intro > p']) assert.equal(await page.locator(selector).evaluate(node => getComputedStyle(node).transform), 'none');
+async function nativeRest(page) {
+  assert.deepEqual(await page.locator('.cinematic img').evaluate(image => ({ clip: getComputedStyle(image).clipPath, transform: getComputedStyle(image).transform, style: image.getAttribute('style'), active: image.getAnimations().length })), { clip: 'none', transform: 'none', style: null, active: 0 });
+  assert.equal(await page.locator('.intro h1').evaluate(el => getComputedStyle(el).transform), 'none');
+  assert.equal(await page.locator('.intro > p').evaluate(el => getComputedStyle(el).transform), 'none');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }
 try {
-  for (const width of [1440, 390]) for (const theme of ['light', 'dark']) {
-    await scenario(`Standalone horizon reveal, completion and reload: ${width}/${theme}`, async page => {
-      await playing(page);
-      const image = page.locator('#quiet-hero .cinematic img');
-      const motion = await image.evaluate(image => image.getAnimations().find(animation => animation.effect.getKeyframes().length === 3)?.effect.getKeyframes().map(frame => frame.clipPath));
-      assert.deepEqual(motion?.map(inset), [[48, 44, 48, 44], [44, 0, 44, 0], [0, 0, 0, 0]]);
-      assert.equal(await page.locator('#intro-heading').isVisible(), true);
-      if (process.env.HERO_CAPTURE === '1') await page.screenshot({ path: resolve(output, `hero-standalone-${width}-${theme}-motion.png`), animations: 'allow' });
-      await rest(page);
-      assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
-      const frames = await page.evaluate(() => window.__heroFrames);
-      assert.ok(frames.some(frame => frame.boot === 'pending' || frame.state === 'playing'));
-      assert.ok(new Set(frames.filter(frame => frame.state === 'playing').map(frame => frame.clip)).size > 3, 'Native frames actually progress through the aperture');
-      assert.ok(frames.filter(frame => frame.boot === 'pending').every(frame => JSON.stringify(inset(frame.clip)) === '[48,44,48,44]'), 'No full-photo flash during first-frame preparation');
-      if (process.env.HERO_CAPTURE === '1') await page.screenshot({ path: resolve(output, `hero-standalone-${width}-${theme}-rest.png`), animations: 'allow' });
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await playing(page);
-      await rest(page);
-      assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
-    }, { viewport: { width, height: width === 390 ? 664 : 900 }, colorScheme: theme, hasTouch: width === 390 });
-  }
   for (const locale of ['en', 'de', 'fr', 'it', 'zh', 'ja']) {
-    await scenario(`Localized entrance and language replacement: ${locale}`, async page => {
-      await playing(page);
-      await page.selectOption('#language', locale === 'en' ? 'de' : 'en');
-      await rest(page);
-    }, { setup: ctx => ctx.addInitScript(locale => localStorage.setItem('rhine-lang', locale), locale) });
+    for (const width of [1440, 390]) for (const theme of ['light', 'dark']) {
+      await scenario(`Welcome → horizon reveal → native rest: ${locale}/${width}/${theme}`, {
+        viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: theme,
+        setup: context => context.addInitScript(({ locale, theme }) => { localStorage.setItem('rhine-lang', locale); localStorage.setItem('rhine-quiet-theme', theme); }, { locale, theme }),
+      }, async page => {
+        await playing(page);
+        assert.equal(await page.locator('#entry-intro').isHidden(), true);
+        const motion = await page.locator('.cinematic img').evaluate(image => ({ clip: getComputedStyle(image).clipPath, transform: getComputedStyle(image).transform, animations: image.getAnimations().map(a => ({ duration: a.effect.getTiming().duration, frames: a.effect.getKeyframes().map(f => f.clipPath) })) }));
+        assert.notEqual(motion.clip, 'none');
+        assert.equal(motion.transform, 'none'); // No Lab image zoom or new crop at rest.
+        assert.equal(motion.animations[0].duration, HERO_DURATION);
+        assert.deepEqual(motion.animations[0].frames.map(inset), [[48, 44, 48, 44], [44, 0, 44, 0], [0, 0, 0, 0]]);
+        if (process.env.HERO_CAPTURE === '1' && locale === 'en') {
+          await page.locator('.cinematic img').evaluate((image, duration) => { const animation = image.getAnimations()[0]; animation.pause(); animation.currentTime = duration * .58; }, HERO_DURATION);
+          const name = `hero-horizon-${width}-${theme}-opening.png`;
+          await page.screenshot({ path: new URL(name, output).pathname });
+          report.screenshots.push(name);
+          await page.locator('.cinematic img').evaluate(image => image.getAnimations()[0].play());
+        }
+        await settled(page);
+        assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
+        await nativeRest(page);
+        const trace = await page.evaluate(() => window.__heroTrace);
+        const prepared = trace.find(t => t.state === 'prepared');
+        assert.equal(prepared.entry, 'playing');
+        assert.equal(prepared.phase, 'exit');
+        assert.equal(prepared.hidden, false);
+        assert.equal(prepared.opacity, '1');
+        assert.deepEqual(inset(prepared.clip), [48, 44, 48, 44]);
+        const started = trace.find(t => t.state === 'playing');
+        assert.equal(started.entry, 'done');
+        assert.equal(started.hidden, true);
+        assert.equal(trace.filter(t => t.state === 'playing').length, 1);
+        if (process.env.HERO_CAPTURE === '1' && locale === 'en') {
+          const name = `hero-horizon-${width}-${theme}-rest.png`;
+          await page.screenshot({ path: new URL(name, output).pathname, animations: 'disabled' });
+          report.screenshots.push(name);
+        }
+      });
+    }
   }
-  for (const gesture of ['keyboard', 'pointer', 'wheel', 'touch', 'click', 'resize', 'route', 'reduced', 'dev']) {
-    await scenario(`Immediate native interruption: ${gesture}`, async page => {
+  for (const gesture of ['wheel', 'keyboard', 'click', 'touch', 'resize']) {
+    await scenario(`Hero yields immediately to ${gesture}; native input remains usable`, { ...(gesture === 'touch' ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : {}) }, async page => {
       await playing(page);
+      if (gesture === 'wheel') await page.mouse.wheel(0, 500);
       if (gesture === 'keyboard') await page.keyboard.press('Tab');
-      if (gesture === 'pointer') await page.mouse.click(10, 10);
-      if (gesture === 'wheel') await page.mouse.wheel(0, 400);
-      if (gesture === 'touch') await page.touchscreen.tap(10, 10);
-      if (gesture === 'click') await page.locator('.hero-work-link').evaluate(node => node.click());
-      if (gesture === 'resize') await page.setViewportSize({ width: 1000, height: 700 });
-      if (gesture === 'route') await page.evaluate(() => { location.hash = 'about'; });
-      if (gesture === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
-      if (gesture === 'dev') await page.locator('#quiet-mode').click();
-      await rest(page);
-      assert.equal(await page.locator('html').getAttribute('data-hero-reveal'), 'bypassed');
+      if (gesture === 'click') await page.locator('.hero-work-link').click();
+      if (gesture === 'touch') await page.locator('#quiet-theme').tap();
+      if (gesture === 'resize') await page.setViewportSize({ width: 768, height: 900 });
+      await settled(page);
+      assert.notEqual(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
+      await nativeRest(page);
+      if (gesture === 'wheel') { await page.waitForTimeout(150); assert.ok(await page.evaluate(() => scrollY > 0)); }
       if (gesture === 'keyboard') assert.notEqual(await page.evaluate(() => document.activeElement.tagName), 'BODY');
-      if (gesture === 'click') assert.equal(new URL(page.url()).hash, '#work');
-      if (gesture === 'dev') assert.equal(await page.locator('#quiet-gui').isVisible(), false);
-    }, { hasTouch: true });
+      if (gesture === 'click') assert.equal(await page.evaluate(() => location.hash === '#work' && document.activeElement.id === 'work-heading'), true);
+      if (gesture === 'touch') assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    });
   }
-  for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }, { url: '/#work' }, { url: '/templates/quiet/index.html#about' }, { missing: '/hero-reveal.js' }, { missing: '/main.js' }, { delay: 1500 }]) {
-    await scenario(`Static fallback: ${JSON.stringify(options)}`, async page => {
-      await rest(page);
-      await page.waitForTimeout(1600);
-      await rest(page);
-      assert.notEqual(await page.locator('html').getAttribute('data-hero-reveal'), 'playing');
-    }, options);
-  }
-  await scenario('Slow image decode expires without late re-collapse', async page => {
-    await rest(page);
-    await page.waitForTimeout(1800);
-    await rest(page);
-    assert.notEqual(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
-  }, { setup: ctx => ctx.addInitScript(() => {
-    const decode = HTMLImageElement.prototype.decode;
-    HTMLImageElement.prototype.decode = function () { return new Promise(resolve => setTimeout(resolve, 1500)).then(() => decode.call(this)); };
-  }) });
-  await scenario('Input during delayed preparation wins and does not replay', async page => {
-    await page.keyboard.press('Tab');
-    await rest(page);
-    await page.waitForTimeout(1600);
-    await rest(page);
-  }, { delay: 1200 });
-  await scenario('CSS independently releases the mask if main and JS watchdog are unavailable', async page => {
-    await page.waitForTimeout(2400);
-    assert.equal(await page.locator('#quiet-hero .cinematic img').evaluate(node => getComputedStyle(node).clipPath), 'none');
-    assert.ok(['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(await page.locator('.intro h1').evaluate(node => getComputedStyle(node).transform)));
-    await page.getByRole('link', { name: 'Selected work', exact: true }).click();
-    assert.equal(new URL(page.url()).hash, '#work');
-  }, { missing: '/main.js', setup: ctx => ctx.addInitScript(() => {
-    const timeout = window.setTimeout;
-    window.setTimeout = (callback, delay, ...args) => delay === 900 ? 0 : timeout(callback, delay, ...args);
-  }) });
-  await scenario('Late enhancement cannot re-collapse content even if the startup watchdog is disabled', async page => {
-    await page.waitForTimeout(2500);
-    await rest(page);
-    assert.notEqual(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
-    assert.ok(!(await page.evaluate(() => window.__heroFrames)).some(frame => frame.state === 'playing'));
-  }, { delay: 2400, setup: ctx => ctx.addInitScript(() => {
-    const timeout = window.setTimeout;
-    window.setTimeout = (callback, delay, ...args) => delay === 900 ? 0 : timeout(callback, delay, ...args);
-  }) });
-  await scenario('Native Back does not replay the reveal', async page => {
-    await rest(page);
-    await page.goto(`${origin}/templates/quiet/notes.html`);
-    await page.goBack();
-    await rest(page);
-    assert.notEqual(await page.locator('html').getAttribute('data-hero-reveal'), 'playing');
+  await scenario('Live reduced motion settles the active mask without hiding content', {}, async page => {
+    await playing(page); await page.emulateMedia({ reducedMotion: 'reduce' }); await settled(page);
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'reduced-motion'); await nativeRest(page);
   });
-  await writeFile(resolve(output, 'hero-standalone-checks.json'), JSON.stringify({ boundary: 'Local source-intercepted Chromium, emulated touch; no build, hosted, other-engine, physical-device or performance certification.', checks }, null, 2));
-} finally { await browser.close(); }
+  await scenario('Language repaint settles the old hero and never animates detached or translated nodes', {}, async page => {
+    await playing(page); await page.selectOption('#language', 'ja'); await settled(page);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'ja'); await nativeRest(page);
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'language');
+  });
+  await scenario('Programmatic Dev entry retires the hero before hiding the GUI', {}, async page => {
+    await playing(page); await page.locator('#quiet-mode').evaluate(button => button.click()); await settled(page);
+    assert.equal(await page.locator('#quiet-gui').isHidden(), true);
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'mode');
+    await page.locator('#quiet-gui-control').click(); await nativeRest(page);
+  });
+  await scenario('Theme token changes during the reveal preserve its ownership and resting frame', {}, async page => {
+    await playing(page);
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    await settled(page); await nativeRest(page);
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
+    assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(33, 31, 28)');
+  });
+  for (const mode of ['missing', 'late', 'slow-image', 'failed-image', 'entry-failure']) {
+    await scenario(`${mode} optional readiness never collapses a visible page`, { setup: async context => {
+      if (mode === 'missing') await context.route('**/hero-reveal.js', route => route.abort());
+      if (mode === 'late') await context.route('**/hero-reveal.js', async route => { await new Promise(r => setTimeout(r, 4300)); await route.fallback().catch(() => {}); });
+      if (mode === 'slow-image') await context.route('**/quiet/switzerland-wide*.webp', async route => { await new Promise(r => setTimeout(r, 4300)); await route.fallback().catch(() => {}); });
+      if (mode === 'failed-image') await context.route('**/quiet/switzerland-wide*.webp', route => route.abort());
+      if (mode === 'entry-failure') await context.route('**/quiet/philippines-flag.svg', route => route.abort());
+    } }, async page => {
+      await welcomeDone(page);
+      if (mode === 'late' || mode === 'slow-image') await page.waitForTimeout(4500);
+      assert.equal((await page.evaluate(() => window.__heroTrace)).some(t => t.state === 'playing' || t.state === 'prepared'), false);
+      await nativeRest(page);
+    });
+  }
+  await scenario('A partially thrown hero animation restores the photograph and healthy welcome', { setup: context => context.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(...args) { if (this.matches('.intro h1')) throw new Error('Injected hero failure'); return animate.apply(this, args); };
+  }) }, async page => {
+    await welcomeDone(page); await settled(page); await nativeRest(page);
+    assert.equal(await page.locator('#entry-intro').getAttribute('data-reason'), 'complete');
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'failure');
+  });
+  await scenario('The hero watchdog releases a deliberately stalled animation', { setup: context => context.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(...args) { const animation = animate.apply(this, args); if (this.matches('.cinematic img')) animation.play = () => {}; return animation; };
+  }) }, async page => {
+    await playing(page); await settled(page); await nativeRest(page);
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'safety-timeout');
+  });
+  for (const options of [{ reducedMotion: 'reduce' }, { url: '/#work' }, { setup: context => context.addInitScript(() => sessionStorage.setItem('rhine-quiet-welcome-v1', 'seen')) }]) {
+    await scenario('Reduced motion, deep links and seen arrivals do not replay a reveal', options, async page => {
+      await welcomeDone(page); await nativeRest(page);
+      assert.equal((await page.evaluate(() => window.__heroTrace)).some(t => t.state === 'prepared' || t.state === 'playing'), false);
+    });
+  }
+  await scenario('Explicit reload replays the welcome/reveal pair; ordinary return remains native', {}, async page => {
+    await settled(page); await nativeRest(page);
+    await page.goto(new URL('/#work', origin).href); await page.reload(); await playing(page); await settled(page);
+    assert.equal(await page.evaluate(() => location.hash), '');
+    assert.equal(await page.locator('html').getAttribute('data-hero-reason'), 'complete');
+    await page.goto(new URL('/templates/quiet/notes.html', origin).href);
+    await page.goBack(); await welcomeDone(page); await nativeRest(page);
+    assert.equal((await page.evaluate(() => window.__heroTrace)).some(t => t.state === 'playing'), false);
+  });
+} finally {
+  await browser.close();
+  await writeFile(new URL('hero-reveal-checks.json', output), JSON.stringify(report, null, 2));
+}
