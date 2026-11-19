@@ -15,8 +15,8 @@ let activeAlbum = null;
 let photoIndex = 0;
 let lastAlbumTrigger = null;
 let devMode = null;
-initMobileMenu({ beforeNavigate: () => devMode?.exit({ restore: false }) });
 let heroReveal = null;
+initMobileMenu({ beforeNavigate: () => devMode?.exit({ restore: false }) });
 let photoRequest = 0;
 const photoLoader = createPhotoLoader();
 
@@ -113,7 +113,7 @@ function closeAlbum() {
 }
 
 function paintPage() {
-  heroReveal?.dispose('language'); // Never animate a detached or freshly translated hero.
+  heroReveal?.dispose('language');
   const locale = getLang();
   const c = copyFor(locale);
   const oldAlbum = activeAlbum;
@@ -195,27 +195,18 @@ onLangChange(paintPage);
 paintPage();
 devMode = initDevMode({ navigate: navigatePortfolio, setTheme, beforeEnter: () => { heroReveal?.dispose('mode'); preview.close({ restoreFocus: false }); } });
 if (albumFromHash(location.hash, albums)) syncAlbum({ focus: true });
-// Load in parallel under the welcome. A missing/late hero module never gates
-// the page or welcome, and never collapses an already-exposed photograph.
+// Optional enhancement: no flag, welcome cover, greeting or page-input gate.
 import('./hero-reveal.js').then(({ createHeroReveal }) => {
-  if (['pending', 'playing'].includes(document.documentElement.dataset.entryBoot)) heroReveal = createHeroReveal();
-}).catch(() => {});
-// Optional motion must not gate the portfolio module, rendering or image readiness.
-import('./entry-intro.js').then(({ initEntryIntro }) => {
-  const start = () => {
-    const entry = initEntryIntro({ locale: getLang(), onExit: () => heroReveal?.prepare() });
-    entry.finished.then(({ played, reason }) => {
-      if (played && reason === 'complete') heroReveal?.play();
-      else heroReveal?.dispose(`entry-${reason}`);
-    }).catch(() => heroReveal?.dispose('failure'));
-  };
-  if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') { start(); return; }
-  // Only the optional welcome waits for reload's native restoration/layout frame.
-  const afterLoad = () => requestAnimationFrame(start);
-  if (document.readyState === 'complete') afterLoad();
-  else window.addEventListener('load', afterLoad, { once: true });
+  const root = document.documentElement;
+  if (root.dataset.heroBoot !== 'pending' || performance.now() >= 900) {
+    delete root.dataset.heroBoot;
+    return;
+  }
+  heroReveal = createHeroReveal();
+  heroReveal.ready.then(() => {
+    if (root.dataset.heroBoot !== 'pending' || performance.now() >= 900) { heroReveal.dispose('startup-expired'); return; }
+    if (heroReveal.prepare() && heroReveal.play()) root.dataset.heroBoot = 'playing';
+  }).catch(() => heroReveal.dispose('failure'));
 }).catch(() => {
-  // Optional module failure releases the early ground; normal controls still initialize.
-  heroReveal?.dispose('entry-module');
-  if (document.documentElement.dataset.entryBoot === 'pending') document.documentElement.dataset.entryBoot = 'bypassed';
+  delete document.documentElement.dataset.heroBoot;
 });

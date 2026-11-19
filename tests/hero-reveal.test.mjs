@@ -40,7 +40,7 @@ async function fixture(exercise, { decode = true, supported = true, throwAt = 0 
   }
   const reveal = createHeroReveal();
   try {
-    await Promise.resolve(); // Current responsive source has decoded, unless deliberately pending.
+    if (decode) await reveal.ready; // Unless deliberately testing a pending decode.
     await exercise({ reveal, motions, image, host, gui, document, window, reduced });
   } finally {
     reveal.dispose('test-cleanup');
@@ -60,7 +60,7 @@ test('the adaptation is a bounded horizontal aperture, not the Lab full-screen z
   assert.ok(!HERO_APERTURE.some(frame => 'transform' in frame || 'opacity' in frame));
 });
 
-test('prepare pauses first frames under the opaque welcome; play runs once and retires everything', async () => {
+test('prepare matches the initial hero frame; play runs once and retires everything', async () => {
   await fixture(async ({ reveal, motions, document }) => {
     assert.equal(reveal.prepare(), true);
     assert.equal(reveal.prepare(), false);
