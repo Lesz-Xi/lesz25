@@ -21,7 +21,7 @@ export function catalogFor(locale) {
       id: paperIds[index] || `paper-${index + 1}`, name: paper.name, description: c.papers[index], category: 'research', kind: 'source', href: paper.url, status: t(`res.${index}.kind`),
     })),
     ...albums.map((album) => ({
-      id: album.id, name: t(`album.${album.id}.title`), description: `${t(`album.${album.id}.place`)} / ${album.year}`, category: 'albums', kind: 'album', href: `#album-${album.id}`,
+      id: album.id, name: t(`album.${album.id}.title`), description: ['philippines', 'sunset'].includes(album.id) ? c.albumHome : `${t(`album.${album.id}.place`)} / ${album.year}`, category: 'albums', kind: 'album', href: `#album-${album.id}`,
     })),
   ];
 }

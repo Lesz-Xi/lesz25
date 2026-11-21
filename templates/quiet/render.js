@@ -37,7 +37,7 @@ export function renderSections(locale) {
   const albumOrder = ['switzerland', 'paris', 'philippines', 'nature', 'sunset', 'flowers'];
   const photos = albumOrder.map((id) => albums.find((album) => album.id === id)).map((album) => `<li><a class="album-card" href="/#photography" data-album="${album.id}">
     <img src="/quiet/${album.id}-thumb.webp" alt="${escapeHtml(t(`album.${album.id}.title`))}" sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1040px) calc((100vw - 236px) / 2), (max-width: 1280px) calc((100vw - 340px) / 3), 314px" width="600" height="450" loading="lazy" decoding="async">
-    <span class="album-name"><span class="link-label">${escapeHtml(t(`album.${album.id}.title`))}</span>${ARROW}</span><span class="meta">${escapeHtml(t(`album.${album.id}.place`))} / ${album.year}</span>
+    <span class="album-name"><span class="link-label">${escapeHtml(t(`album.${album.id}.title`))}</span>${ARROW}</span><span class="meta">${['philippines', 'sunset'].includes(album.id) ? escapeHtml(c.albumHome) : `${escapeHtml(t(`album.${album.id}.place`))} / ${album.year}`}</span>
   </a></li>`).join('');
   const contacts = socials.filter((social) => social.url && !social.url.startsWith('mailto:')).map((social) => `<li>${external(social.url, social.key)}</li>`).join('');
   return section('about', c.about, `<div class="about-copy"><p>${escapeHtml(c.aboutBody)}</p><p>${escapeHtml(c.designBody)}</p><p>${escapeHtml(c.purpose)}</p><a class="text-link" href="/templates/quiet/approach.html" data-read-approach><span class="link-label">${escapeHtml(c.fullPurpose)}</span>${ARROW}</a></div>`)

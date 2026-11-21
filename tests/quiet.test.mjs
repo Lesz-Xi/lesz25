@@ -390,6 +390,32 @@ test('English fallback is complete, accessible without scripts, and synchronized
   for (const [, source] of html.matchAll(/\bsrc="(\/(?:quiet|img)\/[^"\s]+)"/g)) assert.ok(existsSync(`${root}public${source}`));
 });
 
+test('Home replaces only the two Davao/year card captions in Quiet and Dev Mode', () => {
+  const homes = { en: 'Home', de: 'Zuhause', fr: 'Chez moi', it: 'Casa', zh: '家乡', ja: '故郷' };
+  for (const { code } of LANGUAGES) {
+    setLang(code);
+    assert.equal(COPY[code].albumHome, homes[code]);
+    const cards = [...renderSections(code).matchAll(/<a class="album-card"[\s\S]*?<\/a>/g)].map(([card]) => card);
+    const catalog = catalogFor(code).filter(record => record.category === 'albums');
+    for (const album of albums) {
+      const home = ['philippines', 'sunset'].includes(album.id);
+      const expected = home ? homes[code] : `${t(`album.${album.id}.place`)} / ${album.year}`;
+      const card = cards.find(card => card.includes(`data-album="${album.id}"`));
+      assert.ok(card?.includes(`<span class="meta">${escapeHtml(expected)}</span>`), `${code}/${album.id}`);
+      assert.equal(catalog.find(record => record.id === album.id)?.description, expected);
+      if (home) assert.equal(album.year, '2025', 'Display override does not erase the original album year');
+    }
+  }
+  setLang('en');
+  for (const path of ['index.html', 'templates/quiet/index.html']) {
+    const cards = [...read(path).matchAll(/<a class="album-card"[\s\S]*?<\/a>/g)].map(([card]) => card);
+    for (const id of ['philippines', 'sunset']) {
+      assert.ok(cards.find(card => card.includes(`data-album="${id}"`))?.includes('<span class="meta">Home</span>'), path);
+    }
+    assert.ok(cards.find(card => card.includes('data-album="flowers"'))?.includes('<span class="meta">Botanical Garden / 2025</span>'), path);
+  }
+});
+
 test('all six albums have image previews and local provenance; Notes has its own entry', () => {
   setLang('en');
   const content = renderSections('en');

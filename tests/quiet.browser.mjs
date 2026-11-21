@@ -143,6 +143,25 @@ try {
   assert.equal(await page.locator('#entry-intro').count(), 0);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.entryBoot), undefined);
   check('Country has no inline flag; the portfolio opens directly with no welcome cover');
+  for (const id of ['philippines', 'sunset']) assert.equal(await page.locator(`.album-card[data-album="${id}"] .meta`).textContent(), 'Home');
+  if (process.env.QUIET_CAPTURE === 'home-captions') {
+    await mkdir(output, { recursive: true });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      for (const theme of ['light', 'dark']) {
+        if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#quiet-theme').click();
+        await page.locator('#photography').scrollIntoViewIfNeeded();
+        await page.locator('.album-card img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+        const name = `home-captions-${width}-${theme}.png`;
+        await page.locator('.album-grid').screenshot({ path: resolve(output, name), animations: 'disabled' });
+        report.screenshots.push(name);
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (await page.locator('html').getAttribute('data-theme') !== 'light') await page.locator('#quiet-theme').click();
+    await page.locator('#quiet-theme').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))));
+    await page.evaluate(() => scrollTo(0, 0));
+  }
   if (profileCapture || heroCapture || curiosityCapture) {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -357,6 +376,7 @@ try {
         assert.equal(await page.locator('.relics-link').evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
         assert.equal(await page.locator('.paper-row').count(), 4);
         assert.equal(await page.locator('.album-card').count(), 6);
+        for (const id of ['philippines', 'sunset']) assert.equal(await page.locator(`.album-card[data-album="${id}"] .meta`).textContent(), COPY[lang].albumHome);
         await assertFooterLink(page);
         assert.equal(await page.locator('.identity .name').textContent(), 'Rhine Tague');
         assert.equal(await page.locator('[data-copy="original"]').count(), 0);
@@ -1139,6 +1159,8 @@ try {
   assert.equal(await nojsPage.locator('.identity-portrait').count(), 1);
   assert.equal(await nojsPage.locator('.location-flag').count(), 0);
   assert.equal(await nojsPage.locator('#entry-intro').count(), 0);
+  for (const id of ['philippines', 'sunset']) assert.equal(await nojsPage.locator(`.album-card[data-album="${id}"] .meta`).textContent(), 'Home');
+  assert.equal(await nojsPage.locator('.album-card[data-album="flowers"] .meta').textContent(), 'Botanical Garden / 2025');
   await assertFooterLink(nojsPage);
   assert.equal(await nojsPage.locator('.preferences').isVisible(), false);
   assert.equal(await nojsPage.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(33, 31, 28)');
