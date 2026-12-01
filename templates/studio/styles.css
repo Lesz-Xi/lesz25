@@ -25,12 +25,13 @@
   /* The night's ground: charcoal, chosen on the Canvas (1 Dec 2026, "Elegant and beautiful"), in place of
      near-black #100F0E. One value for every night: the pages, Home's and About's night half, a phone's. */
   --night: #272727;
-  --night-deep: #1E1E1E;
-  /* The night panel's two cut corners (Chief, 2026-12-02), after the XI Lab's panel chamfer: 45°, 18px
+  --night-deep: #1E1E1E;   /* deeper night, once: behind a project's phone still */
+  /* The night panel's cut corner (Chief, 2026-12-02), after the XI Lab's panel chamfer: 45°, 18px
      (xi_pro_lab/xi-lab-material.css, --lp-chamfer). The Lab cuts its rail's top right; Studio's night half stands
-     on the right, so it cuts the corners that face the day: top left and bottom left. */
+     on the right, so it cuts its top left, the corner that faces the day. Only the top: the bottom-left cut was
+     tried the same day and taken out at Chief's request. */
   --chamfer: 18px;
-  --chamfer-clip: polygon(var(--chamfer) 0, 100% 0, 100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer)), 0 var(--chamfer));   /* deeper night, once: behind a project's phone still */
+  --chamfer-clip: polygon(var(--chamfer) 0, 100% 0, 100% 100%, 0 100%, 0 var(--chamfer));
   --font: 'Switzer', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --read: 'Newsreader', Georgia, 'Times New Roman', serif;
 }

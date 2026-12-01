@@ -296,15 +296,16 @@ await check('daylight greys keep 4.5:1: the rail on day pages, and the Archive p
   assert.equal(await p.ev(`getComputedStyle(document.querySelector('.rail-nav .rail-link:not([aria-current])')).color`), 'rgb(115, 115, 111)');
 });
 
-await check('the night half cuts its two corners that face the day, 45° and 18 px: Home, About and a phone', async () => {
+await check('the night half cuts only its top-left corner, 45° and 18 px; its bottom left stays square: Home, About and a phone', async () => {
   const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
   const DAY = [250, 250, 248], NIGHT = [39, 39, 39];
   for (const hash of ['#/', '#about']) {
     await p.ev(`location.hash = "${hash}"; 1`); await sleep(900);
     const { L, H } = await p.ev(`(() => { const b = document.querySelector('.night-half').getBoundingClientRect(); return { L: Math.round(b.left), H: Math.round(b.bottom) }; })()`);
-    const seen = { topCut: await p.pixel(L + 3, 3), topIn: await p.pixel(L + 40, 3), side: await p.pixel(L + 3, Math.round(H / 2)), bottomCut: await p.pixel(L + 3, H - 4), bottomIn: await p.pixel(L + 40, H - 4) };
-    assert.ok(near(seen.topCut, DAY) && near(seen.bottomCut, DAY), `${hash}: the cut corners show the day (${JSON.stringify(seen)})`);
-    assert.ok(near(seen.topIn, NIGHT) && near(seen.side, NIGHT) && near(seen.bottomIn, NIGHT), `${hash}: the panel is whole beside them (${JSON.stringify(seen)})`);
+    const seen = { topCut: await p.pixel(L + 3, 3), topIn: await p.pixel(L + 40, 3), side: await p.pixel(L + 3, Math.round(H / 2)), bottomCorner: await p.pixel(L + 1, H - 2), bottomIn: await p.pixel(L + 40, H - 4) };
+    assert.ok(near(seen.topCut, DAY), `${hash}: the top-left cut shows the day (${JSON.stringify(seen)})`);
+    assert.ok(near(seen.bottomCorner, NIGHT), `${hash}: the bottom left is square, night to its corner (${JSON.stringify(seen)})`);
+    assert.ok(near(seen.topIn, NIGHT) && near(seen.side, NIGHT) && near(seen.bottomIn, NIGHT), `${hash}: the panel is whole beside the cut (${JSON.stringify(seen)})`);
   }
   const m = await page({ width: 390, height: 844, mobile: true });
   await m.go('#/'); await sleep(600);
@@ -313,6 +314,22 @@ await check('the night half cuts its two corners that face the day, 45° and 18 
   const phone = { cut: await m.pixel(3, T + 3), beside: await m.pixel(40, T + 3), below: await m.pixel(3, T + 40) };
   await m.close();
   assert.ok(near(phone.cut, DAY) && near(phone.beside, NIGHT) && near(phone.below, NIGHT), `a phone's stacked night cuts its top left too (${JSON.stringify(phone)})`);
+});
+
+await check('the tab icon is the Xi eye, served as SVG, with PNG fallbacks, ink by day and light in a dark browser', async () => {
+  const got = await p.ev(`Promise.all([...document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon]')].map(async (l) => {
+    const r = await fetch(l.href); return [l.getAttribute('href').split('?')[0], r.status, r.headers.get('content-type').split(';')[0]]; }))`);
+  assert.deepEqual(got, [['/studio/xi-eye.svg', 200, 'image/svg+xml'], ['/studio/xi-eye-32.png', 200, 'image/png'], ['/studio/xi-eye-180.png', 200, 'image/png']]);
+  const ink = async (scheme) => {
+    await p.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+    const c = await p.ev(`new Promise((ok) => { const i = new Image(); i.onload = () => { const k = document.createElement('canvas'); k.width = k.height = 64;
+      const g = k.getContext('2d'); g.drawImage(i, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let best = [0, 0, 0, 0];
+      for (let q = 0; q < d.length; q += 4) if (d[q + 3] > best[3]) best = [d[q], d[q + 1], d[q + 2], d[q + 3]]; ok(best); }; i.src = '/studio/xi-eye.svg?' + Math.random(); })`);
+    await p.s('Emulation.setEmulatedMedia', { features: [] });
+    return c.slice(0, 3);
+  };
+  assert.deepEqual(await ink('light'), [17, 17, 16], 'ink by day');
+  assert.deepEqual(await ink('dark'), [232, 229, 223], "Studio's night ink in a dark browser");
 });
 
 await check('photography has no tick column at its right edge', async () => {
