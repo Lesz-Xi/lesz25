@@ -240,8 +240,11 @@ test('the English edition in index.html matches its renderer', () => {
 test('lesz25.com/ serves Studio: the root rewrite points at Studio\'s built page', async () => {
   const { readFile } = await import('node:fs/promises');
   const vercel = JSON.parse(await readFile(`${root}vercel.json`, 'utf8'));
-  const rule = vercel.rewrites.find((r) => r.source === '/');
-  assert.equal(rule && rule.destination, '/templates/studio/index.html');
+  // A route, not a rewrite: Vercel serves an existing file (the root index.html, Quiet's copy) before any
+  // rewrite, but evaluates routes first, so / reaches Studio while the original files stay as they are.
+  assert.equal(vercel.rewrites, undefined, 'a rewrite would lose to the root index.html');
+  const rule = (vercel.routes || []).find((r) => r.src === '^/$');
+  assert.equal(rule && rule.dest, '/templates/studio/index.html');
   const config = (await import('../vite.config.js')).default;
   assert.equal(config.build.rollupOptions.input.studio, `${root}templates/studio/index.html`, 'and that page is built');
   const html = await readFile(`${root}templates/studio/index.html`, 'utf8');
