@@ -112,6 +112,7 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
   | `#photography`, `#photography/<album>` | Photography, and one album |
   | `#work`, `#work/<id>` | Selected work, and one project |
   | `#research` | Research |
+  | `#notes`, `#notes/<slug>` | Notes, and one note to read |
   | `#purpose` | Purpose |
   | `#about` | About |
 
@@ -185,6 +186,18 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 ### 4.5 Research (night): the galley
 - **Content:** the five papers from `src/data.js` with their translated kinds and lines.
 - **Layout:** each row reads kind · title (Newsreader) · line · ( Read ↗ ). Claim discipline has no link, so it shows none.
+
+### 4.5b Notes (night), and a note to read
+- **Added 2026-12-01 (Chief: "we forgot to integrate my personal notes").** Quiet's Notes section and its reader, brought into Studio.
+- **Notes** (`#notes`):
+  - the statement is Quiet's `notes` line;
+  - each note is a galley row: kind · date, title (Newsreader), its first line, and "( Read the note ↗ )".
+- **A note** (`#notes/<slug>`):
+  - the title, then "Field Note · Jul 2026";
+  - the essay whole, in the reading face, marked `lang="en"`, with its seven sources underlined and opening safely;
+  - "( Notes )" leads back.
+- **Source:** read from `renderArchive()` in `src/data.js`, as Quiet's reader does, and never rewritten. Only outside links and line breaks may pass; anything else stops the build.
+- **Language:** the words around the essay come from Quiet's six-language copy; the essay keeps its English.
 
 ### 4.6 Purpose (night), and My approach
 - **Purpose** (`#purpose`): the short purpose statement (Quiet's approved `purpose` copy), the six principles, and "( More on my approach ↗ )".

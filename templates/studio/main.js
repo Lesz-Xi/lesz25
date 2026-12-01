@@ -113,7 +113,8 @@ function route({ first = false } = {}) {
   teardown();
   view.innerHTML = renderPage(c, next);
   markRail(next.page, next.item);
-  const pageTitle = next.page === 'purpose' && next.item === 'approach' ? c.purpose.heading : c.words.nav[next.page];
+  const note = next.page === 'notes' && c.notes.find((n) => n.slug === next.item);
+  const pageTitle = next.page === 'purpose' && next.item === 'approach' ? c.purpose.heading : note ? note.title : c.words.nav[next.page];
   document.title = next.page === 'home' ? c.words.name : `${pageTitle} — ${c.words.name}`;
   current = next;
   window.scrollTo(0, scrollMemory.get(routeKey(next)) || 0);

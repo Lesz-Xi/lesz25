@@ -30,9 +30,9 @@
   --read: 'Newsreader', Georgia, 'Times New Roman', serif;
 }
 
-/* Day: what is seen. */
+/* Day: what is seen. The grey is #73736F, not #8E8E8A (Chief, 1 Dec 2026), so 11 px labels keep 4.5:1, as at night. */
 html, .is-day {
-  --ground: #FAFAF8; --ink: #111110; --grey: #8E8E8A; --soft: #6E6E6A; --hair: #E6E6E3;
+  --ground: #FAFAF8; --ink: #111110; --grey: #73736F; --soft: #6E6E6A; --hair: #E6E6E3;
   --plate: #E8E8E4; --surface: #F0F0ED; --accent: #B94708;
 }
 /* Night: what is reasoned and built. */
@@ -41,6 +41,8 @@ html[data-light="night"], .half-night {
   --ground: var(--night); --ink: #E8E5DF; --grey: rgba(232, 229, 223, .55); --soft: rgba(232, 229, 223, .62);
   --hair: rgba(232, 229, 223, .14); --plate: #363636; --surface: #323232; --accent: #FB923C;
 }
+/* The Archive's panel stands on the lighter surface, so its words carry their own greys to keep 4.5:1 there. */
+.panel { --grey: #6D6D69; --soft: #60605C; }
 
 html {
   background: var(--ground); color: var(--ink);
@@ -241,6 +243,12 @@ html[data-page="about"] { --night-w: 46vw; }
 .purpose > .action { margin: 40px 0 120px; }
 .purpose .statement + .principles { margin-top: 64px; }
 .approach .reading { margin-top: 48px; }
+/* A note reads like the approach: Newsreader in one column. Its sources are underlined, as prose links are. */
+.note .reading { margin-top: 48px; }
+.note .reading a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--grey); transition: text-decoration-color .2s var(--hover); }
+.note .reading a:hover, .note .reading a:focus-visible { text-decoration-color: var(--ink); }
+.note .reading .note-ending { margin-top: 12px; }
+.notes > .action { margin: 40px 0 120px; }
 
 /* ---------- Japanese and Chinese: break between phrases, not inside them ---------- */
 html:lang(ja) .statement, html:lang(ja) .line, html:lang(ja) .cap-l, html:lang(ja) .reading { word-break: auto-phrase; line-break: strict; }
