@@ -221,6 +221,9 @@ test('every language has its rail, its statements and the home halves, with no m
     for (const k of ['photography', 'work', 'research']) assert.ok(s[k].length > 4, `${code} ${k}`);
     assert.ok(c.statements.notes.length > 4 && c.words.readNote, `${code} notes`);
     assert.ok(c.words.homeDay && c.words.homeNight, code);
+    // One sentence across the hinge (Chief, 2026-12-02): the day half never ends the sentence; the night half does.
+    assert.match(c.words.homeDay, /[,，、]$/, `${code}: the day line runs on into the night`);
+    assert.match(c.words.homeNight, /[.。]$/, `${code}: the night line finishes it`);
     assert.equal(c.albums.length, 6);
     assert.ok(c.work.length >= 8, code);
   }
@@ -239,6 +242,7 @@ test('markup: one rail, the current page marked, every outside link opens safely
   const home = render.renderHome(c);
   assert.match(home, /href="#photography\/switzerland"/, 'home features Alpine Serenity');
   assert.match(home, /Alpine Serenity/);
+  assert.match(home, /I design and make photographs,<\/p>[\s\S]*and build software to study how systems reason\.<\/p>/, 'one sentence across the hinge');
   assert.match(home, /Continuous Valence-Corrected Intelligence/, 'home features the valence paper');
   assert.doesNotMatch(home, /Higher-Order Epistemic Ghost States|Kasumi/);
   assert.doesNotMatch(all, /%|scroll (up|down)/i, 'no readouts or narrated gestures');
@@ -371,7 +375,7 @@ test('threads: the six Chief confirmed, each shown on both ends in the rail\'s o
   assert.match(research, /id="paper-masa-methods-of-automated-scientific-analysis"[\s\S]*?href="#work\/wuweism"/);
   assert.match(research, /id="paper-continuous-valence-corrected-intelligence"[\s\S]*?href="#work\/twin-sparrow"/);
   assert.match(render.renderNotes(c, 'what-my-hands-knew-first'), /href="#work\/thesislens"/);
-  assert.match(render.renderNotes(c), /href="#work\/thesislens"/);
+  assert.doesNotMatch(render.renderNotes(c), /class="threads"/, 'the Notes list stays as it was (Chief, 2026-12-02); the thread lives on the note itself');
   assert.equal((work.match(/class="chain-next thread"/g) || []).length, 8, 'eight thread links in Selected work (Wu-Weism 1, Relics 2, Twin-Sparrow 2, 2041 1, Odysxi 1, ThesisLens 1)');
 });
 
