@@ -8,6 +8,8 @@ import { copyFor } from '../quiet/copy.js';
 import { TEMPLATES, TEMPLATE_URL } from './archive-data.js';
 import { studioCopy } from './copy.js';
 import { WORK_MEDIA } from './work-media.js';
+import { THREADS } from './threads.js';
+import { hrefOf } from './routes.js';
 
 // Home's two specimens, chosen by Chief (2026-12-01): an album by day, a paper by night.
 export const FEATURED_ALBUM = 'switzerland';
@@ -56,11 +58,31 @@ export const still = (slug, size = 's') =>
 // reads "Collections". Only that album; Philippines keeps the shared "Davao", and src/i18n.js is untouched.
 const PLACE = Object.freeze({ sunset: 'placeCollections' });
 
+// Each thread's far end as a link: the register it lives in (the rail's own word), its name, and where it opens.
+// An end that names nothing on the site stops the build: a thread must never point at nothing.
+function resolveThreads(c) {
+  const end = (key) => {
+    const [kind, ...rest] = key.split(':'); const id = rest.join(':');
+    if (kind === 'work') { const w = c.work.find((x) => x.id === id); if (w) return { kind: c.words.nav.work, name: w.name, href: hrefOf('work', w.id) }; }
+    if (kind === 'research') { const p = c.papers.find((x) => x.name === id); if (p) return { kind: c.words.nav.research, name: p.name, href: hrefOf('research', p.slug) }; }
+    if (kind === 'notes') { const n = c.notes.find((x) => x.slug === id); if (n) return { kind: c.words.nav.notes, name: n.title, href: hrefOf('notes', n.slug), lang: 'en' }; }
+    if (kind === 'archive') return { kind: c.words.nav.archive, name: 'Odysxi', href: hrefOf('archive') };
+    throw new Error(`A thread names ${key}, which is not on the site; inspect templates/studio/threads.js.`);
+  };
+  const out = {};
+  for (const { ends: [a, b] } of THREADS) {
+    const [ea, eb] = [end(a), end(b)];
+    if (a !== 'archive') (out[a] = out[a] || []).push(eb);
+    if (b !== 'archive') (out[b] = out[b] || []).push(ea);
+  }
+  return out;
+}
+
 export function content(locale) {
   const q = copyFor(locale);
   const s = studioCopy(locale);
   const plain = (label) => String(label).replace(/\s*[→›‹]\s*/g, '').trim();
-  return {
+  const c = {
     locale,
     words: {
       ...s,
@@ -81,7 +103,7 @@ export function content(locale) {
     // A project shows the stills captured from its public site; one without a site shows its head only.
     work: workFor(locale).map((w) => ({ ...w, status: w.statusKey ? t(w.statusKey) : '', shots: (WORK_MEDIA[w.id] && WORK_MEDIA[w.id].shots) || [] })),
     papers: research.map((r, i) => ({
-      name: r.name, url: r.url, kind: t(`res.${i}.kind`), line: (q.papers && q.papers[i]) || t(`res.${i}.desc`),
+      name: r.name, slug: slugOf(r.name), url: r.url, kind: t(`res.${i}.kind`), line: (q.papers && q.papers[i]) || t(`res.${i}.desc`),
     })),
     purpose: {
       statement: q.purpose,
@@ -97,4 +119,6 @@ export function content(locale) {
       label: c.key || (c.keyLabel ? t(c.keyLabel) : ''), value: c.label || (c.labelKey ? t(c.labelKey) : ''), url: c.url,
     })),
   };
+  c.threads = resolveThreads(c);
+  return c;
 }

@@ -111,7 +111,7 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
   | `#archive`, `#archive/<slug>` | Archive, and one template in focus |
   | `#photography`, `#photography/<album>` | Photography, and one album |
   | `#work`, `#work/<id>` | Selected work, and one project |
-  | `#research` | Research |
+  | `#research`, `#research/<paper>` | Research, and one paper's row in view (a thread's target) |
   | `#notes`, `#notes/<slug>` | Notes, and one note to read |
   | `#purpose` | Purpose |
   | `#about` | About |

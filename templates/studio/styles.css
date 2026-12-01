@@ -231,6 +231,14 @@ html[data-page="about"] { --night-w: 46vw; }
 @media (max-width: 1240px) { .work-map { display: none; } }
 .dossier .chain-next { margin-top: 72px; }
 .dossier .chain-next::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
+/* Threads (threads.js): a quiet line a link, in the voice of "( Next )", without its rule. */
+.threads { display: flex; flex-direction: column; gap: 6px; }
+.threads .chain-next { display: inline-flex; margin-top: 0; }
+.threads .chain-next::after { content: none; }
+.dossier .threads { margin-top: 56px; }
+.dossier .threads + .chain-next { margin-top: 40px; }
+.galley .threads { margin-top: 10px; }
+.note .threads { margin-top: 56px; }
 
 /* ---------- Research: the galley ---------- */
 .galley { margin: 96px 0 120px; border-bottom: 1px solid var(--hair); }
