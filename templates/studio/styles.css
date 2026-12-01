@@ -107,7 +107,6 @@ html[data-page="about"] { --night-w: 46vw; }
 .rail-aside { position: absolute; left: var(--edge); right: 0; }
 .rail-aside[data-for="archive"] { bottom: 56px; }
 .rail-aside[data-for="work"] { top: calc(var(--top) + 150px); }
-.aside-line { font-size: 11px; line-height: 16px; color: var(--grey); max-width: 200px; margin-bottom: 8px; }
 .aside-list a { display: block; font-size: 11px; line-height: 19px; color: var(--grey); transition: color .2s var(--hover); }
 .aside-list a:hover, .aside-list a[aria-current="true"] { color: var(--ink); }
 .rail-foot { position: absolute; left: var(--edge); bottom: 24px; font-size: 11px; line-height: 16px; color: var(--grey); transition: color .2s var(--hover); }
