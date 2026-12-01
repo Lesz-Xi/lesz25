@@ -1,0 +1,146 @@
+// Studio: one document, one rail that never reloads, and a light that changes with the mind
+// (DIRECTION.md). Routes are hashes; the page without JavaScript is the static English edition
+// written into index.html by scripts/studio-sync.mjs.
+import { getLang } from '../../src/i18n.js';
+import { content } from './content.js';
+import { parseRoute, lightOf, hrefOf } from './routes.js';
+import { renderRail, renderRailAside, renderPage } from './render.js';
+import { mountArchive } from './archive.js';
+import { mountRise } from './rise.js';
+import { mountWorkMap } from './workmap.js';
+import { armRiffle, prepareRiffle, relabel } from './riffle.js';
+
+const html = document.documentElement;
+const rail = document.querySelector('[data-rail]');
+const view = document.querySelector('#view');
+const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => reducedQuery.matches;
+const c = content(getLang());
+const scrollMemory = new Map();
+let current = null;
+let archive = null;
+let dossierWatch = null;
+let rise = null;
+let workMap = null;
+
+const routeKey = (r) => `${r.page}/${r.item}`;
+
+function setLight(light, instant) {
+  if (instant) html.classList.add('is-instant');
+  html.dataset.light = light;
+  if (instant) requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('is-instant')));
+}
+
+function markRail(page, item) {
+  for (const a of rail.querySelectorAll('.rail-nav [data-page]')) {
+    if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  const aside = rail.querySelector('[data-rail-aside]');
+  aside.dataset.for = page;
+  aside.innerHTML = renderRailAside(c, page, item);
+  if (page === 'archive') aside.querySelector('[data-archive-mode]').addEventListener('click', toggleIndex);
+  prepareRiffle(rail, { reduced });
+  rail.classList.remove('is-open');
+  rail.querySelector('.rail-menu').setAttribute('aria-expanded', 'false');
+}
+
+function toggleIndex(e) {
+  if (!archive) return;
+  const on = archive.setIndexMode(!archive.indexMode);
+  const b = e.currentTarget;
+  b.setAttribute('aria-pressed', String(on));
+  relabel(b, on ? c.words.field : c.words.index, { reduced });
+  window.scrollTo(0, 0);
+}
+
+function teardown() {
+  if (archive) { archive.destroy(); archive = null; }
+  if (dossierWatch) { dossierWatch.disconnect(); dossierWatch = null; }
+  if (rise) { rise.destroy(); rise = null; }
+  if (workMap) { workMap.destroy(); workMap = null; }
+}
+
+function mount(route) {
+  if (route.page === 'archive') {
+    archive = mountArchive(view.querySelector('.archive'), {
+      templates: c.templates, reduced: reduced(), initial: route.item,
+      onSelect: (slug) => { history.pushState(null, '', hrefOf('archive', slug)); current = { page: 'archive', item: slug }; },
+      onRelease: () => { history.pushState(null, '', hrefOf('archive')); current = { page: 'archive', item: '' }; },
+    });
+    if (reduced()) {
+      const b = rail.querySelector('[data-archive-mode]');
+      b.setAttribute('aria-pressed', 'true');
+      relabel(b, c.words.field, { reduced });
+    }
+    window.__studioArchive = archive;
+  }
+  if (route.page === 'photography') {
+    rise = mountRise(view.querySelector('.photo'), { reduced: reduced() });
+  }
+  if (route.page === 'work') {
+    dossierWatch = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) {
+        for (const a of rail.querySelectorAll('[data-work]')) {
+          if (a.dataset.work === en.target.dataset.workId) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        }
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    for (const d of view.querySelectorAll('.dossier')) dossierWatch.observe(d);
+    workMap = mountWorkMap(view.querySelector('.work'), { reduced: reduced() });
+    if (route.item) scrollToDossier(route.item, true);
+  }
+}
+
+function scrollToDossier(id, instant) {
+  const el = view.querySelector(`#work-${CSS.escape(id)}`);
+  if (el) el.scrollIntoView({ behavior: instant || reduced() ? 'auto' : 'smooth', block: 'start' });
+}
+
+function route({ first = false } = {}) {
+  const next = parseRoute(location.hash);
+  if (current && routeKey(current) === routeKey(next)) return;
+  // A move inside the same page keeps the page: the Archive flies, the dossiers scroll.
+  if (current && current.page === next.page && (next.page === 'archive' || next.page === 'work')) {
+    if (next.page === 'archive' && archive) { if (next.item) archive.select(next.item); else archive.release(); }
+    if (next.page === 'work' && next.item) scrollToDossier(next.item);
+    current = next;
+    return;
+  }
+  if (current) scrollMemory.set(routeKey(current), window.scrollY);
+  const lightChanges = !current || lightOf(current.page) !== lightOf(next.page);
+  html.dataset.page = next.page;
+  setLight(lightOf(next.page), first || reduced());
+  teardown();
+  view.innerHTML = renderPage(c, next);
+  markRail(next.page, next.item);
+  const pageTitle = next.page === 'purpose' && next.item === 'approach' ? c.purpose.heading : c.words.nav[next.page];
+  document.title = next.page === 'home' ? c.words.name : `${pageTitle} — ${c.words.name}`;
+  current = next;
+  window.scrollTo(0, scrollMemory.get(routeKey(next)) || 0);
+  mount(next);
+  prepareRiffle(view, { reduced });
+  if (!first) {
+    const h = view.querySelector('h1');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    if (!reduced()) view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: lightChanges ? 600 : 300, easing: 'cubic-bezier(.19,1,.22,1)' });
+  }
+}
+
+function boot() {
+  html.classList.add('js');
+  html.lang = getLang();
+  rail.innerHTML = renderRail(c);
+  rail.querySelector('.rail-menu').addEventListener('click', (e) => {
+    const open = !rail.classList.contains('is-open');
+    rail.classList.toggle('is-open', open);
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  armRiffle(document, { reduced });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  route({ first: true });
+  window.addEventListener('hashchange', () => route());
+  window.addEventListener('popstate', () => route());
+  window.__studio = { get route() { return current; }, get light() { return html.dataset.light; } };
+}
+
+boot();

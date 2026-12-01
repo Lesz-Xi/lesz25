@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en" data-light="hinge">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhine Tague — Studio</title>
+  <meta name="description" content="I design, build software, study how systems reason, and make photographs.">
+  <link rel="icon" href="/web_profile_code.svg?v=3" type="image/svg+xml">
+  <link rel="alternate icon" href="/web_profile_code.png?v=2" type="image/png">
+  <link rel="preload" href="/studio/fonts/switzer-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Set the light before the first paint, so a deep link never flashes the wrong ground.
+    (function () {
+      var p = location.hash.replace(/^#\/?/, '').split('/')[0];
+      var light = { archive: 'day', photography: 'day', work: 'night', research: 'night', purpose: 'night' }[p] || 'hinge';
+      var r = document.documentElement;
+      r.setAttribute('data-light', light);
+      r.classList.add('is-instant');
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <header class="rail" data-rail>
+    <!-- studio:rail:start -->
+<a class="brand" href="#/"><span class="w">Rhine Tague</span></a>
+    <button class="rail-menu" type="button" aria-expanded="false" aria-controls="rail-list"><span aria-hidden="true">(&nbsp;</span><span class="w">Menu</span><span aria-hidden="true">&nbsp;)</span></button>
+    <nav class="rail-nav" aria-label="Rhine Tague"><ul id="rail-list"><li><a class="rail-link" href="#archive" data-page="archive"><span aria-hidden="true">(&nbsp;</span><span class="w">Archive</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#photography" data-page="photography"><span aria-hidden="true">(&nbsp;</span><span class="w">Photography</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#work" data-page="work"><span aria-hidden="true">(&nbsp;</span><span class="w">Selected work</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#research" data-page="research"><span aria-hidden="true">(&nbsp;</span><span class="w">Research</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#purpose" data-page="purpose"><span aria-hidden="true">(&nbsp;</span><span class="w">Purpose</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#about" data-page="about"><span aria-hidden="true">(&nbsp;</span><span class="w">About</span><span aria-hidden="true">&nbsp;)</span></a></li></ul></nav>
+    <div class="rail-aside" data-rail-aside></div>
+    <a class="rail-foot" href="mailto:rltague@mcm.edu.ph">rltague@mcm.edu.ph</a>
+    <!-- studio:rail:end -->
+  </header>
+  <div class="night-half" aria-hidden="true"></div>
+  <main id="view" tabindex="-1">
+    <!-- studio:static:start -->
+<div class="static-page" id="/"><section class="hinge" aria-labelledby="home-h">
+    <h1 id="home-h" class="sr-only">Rhine Tague</h1>
+    <div class="half half-day">
+      <p class="statement">I design and make photographs.</p>
+      <a class="specimen" href="#photography/switzerland">
+        <span class="frame"><img src="/img/switzerland.webp" alt="" width="1600" height="1200" decoding="async"></span>
+        <span class="cap-t">Alpine Serenity</span><span class="cap-l">Switzerland</span>
+      </a>
+    </div>
+    <div class="half half-night">
+      <p class="statement">I build software and study how systems reason.</p>
+      <article class="paper"><p class="kind">Preprint · Affective Intelligence</p><h2 class="paper-title">Continuous Valence-Corrected Intelligence</h2><p class="line">A model exploring how ongoing affective feedback could guide intelligence.</p><a class="action" href="https://zenodo.org/records/20579513" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Read</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></article>
+    </div>
+  </section></div><div class="static-page" id="archive"><section class="archive" aria-labelledby="archive-h">
+    <h1 id="archive-h" class="sr-only">Archive</h1>
+    <div class="field" data-field aria-hidden="true"></div>
+    <ol class="ix" data-index><li class="ix-item" data-slug="midst" style="--i:0">
+      <button class="ix-pick" type="button" data-pick="midst" aria-describedby="ix-line-midst">
+        <span class="frame"><img src="/studio/archive/midst-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Midst</span>
+      </button>
+      <p class="cap-l" id="ix-line-midst">For a marketing product, set as nested squares: warm steps closing in on your brief at the centre.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=midst" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="locus" style="--i:1">
+      <button class="ix-pick" type="button" data-pick="locus" aria-describedby="ix-line-locus">
+        <span class="frame"><img src="/studio/archive/locus-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Locus</span>
+      </button>
+      <p class="cap-l" id="ix-line-locus">For an AI workspace, composed from a point: a red disc spreads out of the headline’s full stop like ink into paper.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=locus" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="ingle" style="--i:2">
+      <button class="ix-pick" type="button" data-pick="ingle" aria-describedby="ix-line-ingle">
+        <span class="frame"><img src="/studio/archive/ingle-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Ingle</span>
+      </button>
+      <p class="cap-l" id="ix-line-ingle">For a company that makes something for the home, set as a lexicon: one word a section, two lines defining it, one figure.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=ingle" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="kasumi" style="--i:3">
+      <button class="ix-pick" type="button" data-pick="kasumi" aria-describedby="ix-line-kasumi">
+        <span class="frame"><img src="/studio/archive/kasumi-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Kasumi</span>
+      </button>
+      <p class="cap-l" id="ix-line-kasumi">For a clinic of skin and face, set as a dark room with one measured opening: the picture is seen only through a small square of light that opens as you read.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=kasumi" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="sill" style="--i:4">
+      <button class="ix-pick" type="button" data-pick="sill" aria-describedby="ix-line-sill">
+        <span class="frame"><img src="/studio/archive/sill-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Sill</span>
+      </button>
+      <p class="cap-l" id="ix-line-sill">For a firm that runs private-market funds, set as a stage: flat scenery at three distances in a fixed dark frame, and one warm light on what you are reading.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=sill" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="alcove" style="--i:5">
+      <button class="ix-pick" type="button" data-pick="alcove" aria-describedby="ix-line-alcove">
+        <span class="frame"><img src="/studio/archive/alcove-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Alcove</span>
+      </button>
+      <p class="cap-l" id="ix-line-alcove">For a place to gather: the page is one mass, each section cut into it and lit along its top edge.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=alcove" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="datum" style="--i:6">
+      <button class="ix-pick" type="button" data-pick="datum" aria-describedby="ix-line-datum">
+        <span class="frame"><img src="/studio/archive/datum-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Datum</span>
+      </button>
+      <p class="cap-l" id="ix-line-datum">For an architecture studio that designs every building as a frame and what it holds, set out on a Swiss grid: four fields kept all the way down, and one red for the thing to press.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=datum" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="docket" style="--i:7">
+      <button class="ix-pick" type="button" data-pick="docket" aria-describedby="ix-line-docket">
+        <span class="frame"><img src="/studio/archive/docket-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Docket</span>
+      </button>
+      <p class="cap-l" id="ix-line-docket">For an app that keeps a freelancer’s clients, calls, tasks, hours and invoices in one place, drawn as a wall drawing is made from its written instructions: every section by its caption.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=docket" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="foliot" style="--i:8">
+      <button class="ix-pick" type="button" data-pick="foliot" aria-describedby="ix-line-foliot">
+        <span class="frame"><img src="/studio/archive/foliot-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Foliot</span>
+      </button>
+      <p class="cap-l" id="ix-line-foliot">For a company that trains AI models on a firm’s own work and measures them on a clock, set as a score: a faint staff under everything, the scroll its clock, and the name set letter by letter on a metronome’s beat.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=foliot" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="tare" style="--i:9">
+      <button class="ix-pick" type="button" data-pick="tare" aria-describedby="ix-line-tare">
+        <span class="frame"><img src="/studio/archive/tare-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Tare</span>
+      </button>
+      <p class="cap-l" id="ix-line-tare">For an exchange where every member’s cable is the same length, set as specimens on a lit, grained backdrop: the name where two rings meet, and an order’s road drawn ring by ring as you read.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=tare" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="meridian" style="--i:10">
+      <button class="ix-pick" type="button" data-pick="meridian" aria-describedby="ix-line-meridian">
+        <span class="frame"><img src="/studio/archive/meridian-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Meridian</span>
+      </button>
+      <p class="cap-l" id="ix-line-meridian">For an architecture studio, set under one long roof: every section stands under a slab that reaches past it, and the sun is the page’s full stop.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=meridian" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="gesso" style="--i:11">
+      <button class="ix-pick" type="button" data-pick="gesso" aria-describedby="ix-line-gesso">
+        <span class="frame"><img src="/studio/archive/gesso-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Gesso</span>
+      </button>
+      <p class="cap-l" id="ix-line-gesso">For a small design studio, laid out as a frieze: its work one band of wide panels you move along, and the panel you choose carries its picture into the piece’s own page.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=gesso" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="strake" style="--i:12">
+      <button class="ix-pick" type="button" data-pick="strake" aria-describedby="ix-line-strake">
+        <span class="frame"><img src="/studio/archive/strake-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Strake</span>
+      </button>
+      <p class="cap-l" id="ix-line-strake">For a small design studio, laid as a clinker hull is planked: each piece of work laps the one before by one land, so every piece you passed stays in view as its named edge.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=strake" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="partial" style="--i:13">
+      <button class="ix-pick" type="button" data-pick="partial" aria-describedby="ix-line-partial">
+        <span class="frame"><img src="/studio/archive/partial-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Partial</span>
+      </button>
+      <p class="cap-l" id="ix-line-partial">For one maker’s portfolio, measured like a monochord: every width a whole-number share of one string, each work the string stopped into as many lengths as its place.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=partial" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="stet" style="--i:14">
+      <button class="ix-pick" type="button" data-pick="stet" aria-describedby="ix-line-stet">
+        <span class="frame"><img src="/studio/archive/stet-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Stet</span>
+      </button>
+      <p class="cap-l" id="ix-line-stet">For one writer and editor, set as a printer’s galley proof: one long column of type, and in the margin, level with each line, where each piece ran.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=stet" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="cutaway" style="--i:15">
+      <button class="ix-pick" type="button" data-pick="cutaway" aria-describedby="ix-line-cutaway">
+        <span class="frame"><img src="/studio/archive/cutaway-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Cutaway</span>
+      </button>
+      <p class="cap-l" id="ix-line-cutaway">For a film studio, opened as a silent film is, on a title card under a lowered lamp: its films as cards in their own formats, and words beside a picture, never on it.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=cutaway" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="ply" style="--i:16">
+      <button class="ix-pick" type="button" data-pick="ply" aria-describedby="ix-line-ply">
+        <span class="frame"><img src="/studio/archive/ply-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Ply</span>
+      </button>
+      <p class="cap-l" id="ix-line-ply">For a product where an agent works beside you: two flat planes, yours and the agent’s, and wherever they overlap it prints ink.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=ply" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="kiln" style="--i:17">
+      <button class="ix-pick" type="button" data-pick="kiln" aria-describedby="ix-line-kiln">
+        <span class="frame"><img src="/studio/archive/kiln-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Kiln</span>
+      </button>
+      <p class="cap-l" id="ix-line-kiln">For a company that sells industrial heat, drawn as a chart of heat: one core at 950 °C, its lines of equal heat in ink that thins in steps.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=kiln" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="neap" style="--i:18">
+      <button class="ix-pick" type="button" data-pick="neap" aria-describedby="ix-line-neap">
+        <span class="frame"><img src="/studio/archive/neap-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Neap</span>
+      </button>
+      <p class="cap-l" id="ix-line-neap">For a small workshop that makes mechanical watches in numbered series: a walk from the name’s full stop to the watch, and the workshop’s proofs on one strip of film.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=neap" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="cella" style="--i:19">
+      <button class="ix-pick" type="button" data-pick="cella" aria-describedby="ix-line-cella">
+        <span class="frame"><img src="/studio/archive/cella-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Cella</span>
+      </button>
+      <p class="cap-l" id="ix-line-cella">For a workspace company, composed by scale: one word a section as wide as the page.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=cella" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="breve" style="--i:20">
+      <button class="ix-pick" type="button" data-pick="breve" aria-describedby="ix-line-breve">
+        <span class="frame"><img src="/studio/archive/breve-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">breve</span>
+      </button>
+      <p class="cap-l" id="ix-line-breve">For a product that turns an input into finished work, engraved as a score and played in the dark of a hall.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=breve" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="morrow" style="--i:21">
+      <button class="ix-pick" type="button" data-pick="morrow" aria-describedby="ix-line-morrow">
+        <span class="frame"><img src="/studio/archive/morrow-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Morrow</span>
+      </button>
+      <p class="cap-l" id="ix-line-morrow">For a product that works while its people are away: one colour in eight steps, from day into night as you read.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=morrow" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="kerf" style="--i:22">
+      <button class="ix-pick" type="button" data-pick="kerf" aria-describedby="ix-line-kerf">
+        <span class="frame"><img src="/studio/archive/kerf-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Kerf</span>
+      </button>
+      <p class="cap-l" id="ix-line-kerf">For settlement infrastructure, set as a book of spreads.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=kerf" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="loupe" style="--i:23">
+      <button class="ix-pick" type="button" data-pick="loupe" aria-describedby="ix-line-loupe">
+        <span class="frame"><img src="/studio/archive/loupe-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Loupe</span>
+      </button>
+      <p class="cap-l" id="ix-line-loupe">For an identity studio, laid out as a contact sheet: every piece of work a frame on black film, the chosen one boxed in red pencil and printed large.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=loupe" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li><li class="ix-item" data-slug="plumb" style="--i:24">
+      <button class="ix-pick" type="button" data-pick="plumb" aria-describedby="ix-line-plumb">
+        <span class="frame"><img src="/studio/archive/plumb-day-s.jpg" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
+        <span class="cap-t">Plumb</span>
+      </button>
+      <p class="cap-l" id="ix-line-plumb">For a company that sells an agent for production software: a page that holds still while one fault is read start to end, and the one line of code that caused it on black.</p>
+      <a class="action" href="https://www.odysxi.com/preview?slug=plumb" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+    </li></ol>
+    <aside class="panel" data-panel hidden aria-live="polite">
+      <div class="panel-top"><h2 class="panel-name" data-panel-name></h2><button class="rail-link panel-close" type="button" data-close><span aria-hidden="true">(&nbsp;</span><span class="w">Close</span><span aria-hidden="true">&nbsp;)</span></button></div>
+      <p class="panel-line" data-panel-line></p>
+      <div class="panel-foot">
+        <ul class="tags" data-panel-tags></ul>
+        <div class="panel-row"><a class="action" data-panel-open href="#" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Open the template</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a><span class="panel-src">Odysxi</span></div>
+      </div>
+    </aside>
+  </section></div><div class="static-page" id="photography"><section class="photo" aria-labelledby="photo-h">
+    <h1 id="photo-h" class="sr-only">Photography</h1>
+    <p class="statement">The photograph trains the eye to see what is actually there.</p>
+    <div class="pair"><a class="pcard a1" href="#photography/switzerland" data-rise data-album="switzerland"><span class="frame"><img src="/img/switzerland.webp" alt="" width="1600" height="1200" loading="eager" decoding="async" data-drift></span><span class="cap-t">Alpine Serenity</span><span class="cap-l">Switzerland</span></a><a class="pcard a2" href="#photography/paris" data-rise data-album="paris"><span class="frame"><img src="/img/paris.webp" alt="" width="1600" height="1200" loading="eager" decoding="async" data-drift></span><span class="cap-t">City of Light(s)</span><span class="cap-l">Paris</span></a></div><div class="pair"><a class="pcard b1" href="#photography/nature" data-rise data-album="nature"><span class="frame"><img src="/img/nature.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" data-drift></span><span class="cap-t">Nature</span><span class="cap-l">Collections</span></a><a class="pcard b2" href="#photography/sunset" data-rise data-album="sunset"><span class="frame"><img src="/img/sunset.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" data-drift></span><span class="cap-t">Sunrise &amp; Sunset</span><span class="cap-l">Davao</span></a></div><div class="pair"><a class="pcard c1" href="#photography/philippines" data-rise data-album="philippines"><span class="frame"><img src="/img/philippines.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" data-drift></span><span class="cap-t">Islands &amp; Icons</span><span class="cap-l">Davao</span></a><a class="pcard c2" href="#photography/flowers" data-rise data-album="flowers"><span class="frame"><img src="/img/flowers.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" data-drift></span><span class="cap-t">Flowers</span><span class="cap-l">Botanical Garden</span></a></div>
+  </section></div><div class="static-page" id="work"><section class="work" aria-labelledby="work-h">
+    <h1 id="work-h" class="sr-only">Selected work</h1>
+    <p class="statement">The code has to survive contact with reality.</p>
+    <article class="dossier" id="work-groundwork" data-work-id="groundwork">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">Groundwork</h2><p class="line">A source-linked research field guide with plain-language explanations, methodological distinctions, and practical templates.</p></div>
+        <p class="dh-meta">Research field guide</p>
+        <p class="dh-meta"></p>
+        <div class="dh-act"><a class="action" href="https://groundwork-six-ruddy.vercel.app/#top" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Visit</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div>
+      </header>
+      <div class="plates"><figure class="plate plate-wide" data-plate="groundwork-wide" data-thumb="/studio/work/groundwork-wide-t.webp" data-kind="wide"><img src="/studio/work/groundwork-wide.webp" alt="Groundwork, its home page" width="1440" height="900" loading="lazy" decoding="async"></figure><figure class="plate plate-deep" data-plate="groundwork-phone" data-thumb="/studio/work/groundwork-phone-t.webp" data-kind="phone"><span class="phone"><img src="/studio/work/groundwork-phone.webp" alt="Groundwork, on a phone" width="585" height="1266" loading="lazy" decoding="async"></span></figure><figure class="plate plate-raised" data-plate="groundwork-scroll" data-thumb="/studio/work/groundwork-scroll-t.webp" data-kind="scroll"><img src="/studio/work/groundwork-scroll.webp" alt="Groundwork, further down its home page" width="1440" height="900" loading="lazy" decoding="async"></figure></div>
+      <a class="chain-next" href="#work/odysxi"><span class="kind">Next</span> <span class="w">Odysxi</span></a>
+    </article><article class="dossier" id="work-odysxi" data-work-id="odysxi">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">Odysxi</h2><p class="line">A place to explore interface motion and landing-page templates.</p></div>
+        <p class="dh-meta">Wabi-sabi</p>
+        <p class="dh-meta"></p>
+        <div class="dh-act"><a class="action" href="https://www.odysxi.com/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Visit</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div>
+      </header>
+      <div class="plates"><figure class="plate plate-wide" data-plate="odysxi-wide" data-thumb="/studio/work/odysxi-wide-t.webp" data-kind="wide"><img src="/studio/work/odysxi-wide.webp" alt="Odysxi, its home page" width="1440" height="900" loading="lazy" decoding="async"></figure><figure class="plate plate-deep" data-plate="odysxi-phone" data-thumb="/studio/work/odysxi-phone-t.webp" data-kind="phone"><span class="phone"><img src="/studio/work/odysxi-phone.webp" alt="Odysxi, on a phone" width="585" height="1266" loading="lazy" decoding="async"></span></figure><figure class="plate plate-raised" data-plate="odysxi-scroll" data-thumb="/studio/work/odysxi-scroll-t.webp" data-kind="scroll"><img src="/studio/work/odysxi-scroll.webp" alt="Odysxi, further down its home page" width="1440" height="900" loading="lazy" decoding="async"></figure></div>
+      <a class="chain-next" href="#work/twin-sparrow"><span class="kind">Next</span> <span class="w">Twin-Sparrow</span></a>
+    </article><article class="dossier" id="work-twin-sparrow" data-work-id="twin-sparrow">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">Twin-Sparrow</h2><p class="line">A companion-agent runtime for sustained work, memory, and explanation.</p></div>
+        <p class="dh-meta">Shinkei</p>
+        <p class="dh-meta">In development</p>
+        <div class="dh-act"></div>
+      </header>
+      
+      <a class="chain-next" href="#work/2041"><span class="kind">Next</span> <span class="w">2041</span></a>
+    </article><article class="dossier" id="work-2041" data-work-id="2041">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">2041</h2><p class="line">A terminal workspace for companion-assisted software work.</p></div>
+        <p class="dh-meta">Kanso</p>
+        <p class="dh-meta">In development</p>
+        <div class="dh-act"></div>
+      </header>
+      
+      <a class="chain-next" href="#work/relics"><span class="kind">Next</span> <span class="w">Relics</span></a>
+    </article><article class="dossier" id="work-relics" data-work-id="relics">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">Relics</h2><p class="line">A developing reference for Twin-Sparrow’s TUI and 2041 (Aurelian): documentation, research notes, and a planned manuscript-based podcast on brittle AI and self-correcting intelligence.</p></div>
+        <p class="dh-meta">Ex-formation</p>
+        <p class="dh-meta"></p>
+        <div class="dh-act"><a class="action" href="https://relics.quest/#top" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Visit</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div>
+      </header>
+      <div class="plates"><figure class="plate plate-wide" data-plate="relics-wide" data-thumb="/studio/work/relics-wide-t.webp" data-kind="wide"><img src="/studio/work/relics-wide.webp" alt="Relics, its home page" width="1440" height="900" loading="lazy" decoding="async"></figure><figure class="plate plate-deep" data-plate="relics-phone" data-thumb="/studio/work/relics-phone-t.webp" data-kind="phone"><span class="phone"><img src="/studio/work/relics-phone.webp" alt="Relics, on a phone" width="585" height="1266" loading="lazy" decoding="async"></span></figure><figure class="plate plate-raised" data-plate="relics-scroll" data-thumb="/studio/work/relics-scroll-t.webp" data-kind="scroll"><img src="/studio/work/relics-scroll.webp" alt="Relics, further down its home page" width="1440" height="900" loading="lazy" decoding="async"></figure></div>
+      <a class="chain-next" href="#work/wuweism"><span class="kind">Next</span> <span class="w">Wu-Weism / MASA</span></a>
+    </article><article class="dossier" id="work-wuweism" data-work-id="wuweism">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">Wu-Weism / MASA</h2><p class="line">Tools for testing hypotheses, interventions, and counterfactuals.</p></div>
+        <p class="dh-meta">Ma</p>
+        <p class="dh-meta"></p>
+        <div class="dh-act"><a class="action" href="https://www.wuweism.com/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Visit</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div>
+      </header>
+      <div class="plates"><figure class="plate plate-wide" data-plate="wuweism-wide" data-thumb="/studio/work/wuweism-wide-t.webp" data-kind="wide"><img src="/studio/work/wuweism-wide.webp" alt="Wu-Weism / MASA, its home page" width="1440" height="900" loading="lazy" decoding="async"></figure><figure class="plate plate-deep" data-plate="wuweism-phone" data-thumb="/studio/work/wuweism-phone-t.webp" data-kind="phone"><span class="phone"><img src="/studio/work/wuweism-phone.webp" alt="Wu-Weism / MASA, on a phone" width="585" height="1266" loading="lazy" decoding="async"></span></figure><figure class="plate plate-raised" data-plate="wuweism-scroll" data-thumb="/studio/work/wuweism-scroll-t.webp" data-kind="scroll"><img src="/studio/work/wuweism-scroll.webp" alt="Wu-Weism / MASA, further down its home page" width="1440" height="900" loading="lazy" decoding="async"></figure></div>
+      <a class="chain-next" href="#work/tsra"><span class="kind">Next</span> <span class="w">Seismic Observation / TSRA</span></a>
+    </article><article class="dossier" id="work-tsra" data-work-id="tsra">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">Seismic Observation / TSRA</h2><p class="line">A seismic observation interface that keeps events and reports distinct.</p></div>
+        <p class="dh-meta">Kiroku</p>
+        <p class="dh-meta"></p>
+        <div class="dh-act"><a class="action" href="https://tectonic-strain-ratchet-analyzer.vercel.app/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Visit</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div>
+      </header>
+      <div class="plates"><figure class="plate plate-wide" data-plate="tsra-wide" data-thumb="/studio/work/tsra-wide-t.webp" data-kind="wide"><img src="/studio/work/tsra-wide.webp" alt="Seismic Observation / TSRA, its home page" width="1440" height="900" loading="lazy" decoding="async"></figure><figure class="plate plate-deep" data-plate="tsra-phone" data-thumb="/studio/work/tsra-phone-t.webp" data-kind="phone"><span class="phone"><img src="/studio/work/tsra-phone.webp" alt="Seismic Observation / TSRA, on a phone" width="585" height="1266" loading="lazy" decoding="async"></span></figure><figure class="plate plate-raised" data-plate="tsra-scroll" data-thumb="/studio/work/tsra-scroll-t.webp" data-kind="scroll"><img src="/studio/work/tsra-scroll.webp" alt="Seismic Observation / TSRA, further down its home page" width="1440" height="900" loading="lazy" decoding="async"></figure></div>
+      <a class="chain-next" href="#work/thesislens"><span class="kind">Next</span> <span class="w">ThesisLens</span></a>
+    </article><article class="dossier" id="work-thesislens" data-work-id="thesislens">
+      <header class="dossier-head">
+        <div class="dh-main"><h2 class="dh-name">ThesisLens</h2><p class="line">A writing workspace focused on academic drafts, revision, and documenting the writing process.</p></div>
+        <p class="dh-meta">Academic writing</p>
+        <p class="dh-meta"></p>
+        <div class="dh-act"><a class="action" href="https://thesislens.space/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Visit</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div>
+      </header>
+      <div class="plates"><figure class="plate plate-wide" data-plate="thesislens-wide" data-thumb="/studio/work/thesislens-wide-t.webp" data-kind="wide"><img src="/studio/work/thesislens-wide.webp" alt="ThesisLens, its home page" width="1440" height="900" loading="lazy" decoding="async"></figure><figure class="plate plate-deep" data-plate="thesislens-phone" data-thumb="/studio/work/thesislens-phone-t.webp" data-kind="phone"><span class="phone"><img src="/studio/work/thesislens-phone.webp" alt="ThesisLens, on a phone" width="585" height="1266" loading="lazy" decoding="async"></span></figure><figure class="plate plate-raised" data-plate="thesislens-scroll" data-thumb="/studio/work/thesislens-scroll-t.webp" data-kind="scroll"><img src="/studio/work/thesislens-scroll.webp" alt="ThesisLens, further down its home page" width="1440" height="900" loading="lazy" decoding="async"></figure></div>
+      <a class="chain-next" href="#work/groundwork"><span class="kind">Next</span> <span class="w">Groundwork</span></a>
+    </article>
+    <div class="work-map" data-work-map aria-hidden="true"></div>
+  </section></div><div class="static-page" id="research"><section class="research" aria-labelledby="research-h">
+    <h1 id="research-h" class="sr-only">Research</h1>
+    <p class="statement">The research asks why — and each register keeps the others honest.</p>
+    <ol class="galley"><li class="row"><p class="kind">Preprint · AI Alignment</p><h2 class="paper-title">Higher-Order Epistemic Ghost States</h2><p class="line">A proposal for constraining unsafe reasoning before an agent uses a tool.</p><div class="row-act"><a class="action" href="https://zenodo.org/records/22260729" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Read</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div></li><li class="row"><p class="kind">Preprint · Affective Intelligence</p><h2 class="paper-title">Continuous Valence-Corrected Intelligence</h2><p class="line">A model exploring how ongoing affective feedback could guide intelligence.</p><div class="row-act"><a class="action" href="https://zenodo.org/records/20579513" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Read</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div></li><li class="row"><p class="kind">White Paper · Causal AI</p><h2 class="paper-title">MASA — Methods of Automated Scientific Analysis</h2><p class="line">A method combining causal reasoning, memory, and critique.</p><div class="row-act"><a class="action" href="https://www.wuweism.com/masa-white-paper.html" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Read</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div></li><li class="row"><p class="kind">Preprint · Threat Assessment</p><h2 class="paper-title">Beyond Blame: School Violence &amp; Containment</h2><p class="line">An examination of school violence in the Philippines beyond single-cause blame.</p><div class="row-act"><a class="action" href="https://osf.io/preprints/socarxiv/hcdxq_v1" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">(&nbsp;</span><span class="w">Read</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a></div></li><li class="row"><p class="kind">Boundary · Posture</p><h2 class="paper-title">Claim discipline</h2><p class="line">Keeping each claim answerable — provenance, uncertainty, and boundary held visible.</p><div class="row-act"></div></li></ol>
+  </section></div><div class="static-page" id="purpose"><section class="purpose" aria-labelledby="purpose-h">
+    <h1 id="purpose-h" class="sr-only">Purpose</h1>
+    <p class="statement">I’m building toward intelligent systems that can explain, remember, and reason causally. Their answers should keep sources, evidence, and uncertainty visible, remain open to correction, and leave room for human judgment.</p>
+    <ol class="principles"><li>Truth before performance</li><li>Causality before narrative</li><li>Explanation before bluffing</li><li>Provenance over fluent confidence</li><li>Beauty aligned with truth</li><li>Claims that stay answerable</li></ol>
+    <a class="action" href="#purpose/approach"><span aria-hidden="true">(&nbsp;</span><span class="w">More on my approach</span><span aria-hidden="true">&nbsp;)</span><svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg></a>
+  </section></div><div class="static-page" id="purpose/approach"><section class="purpose approach" aria-labelledby="approach-h">
+      <h1 id="approach-h" class="statement">My approach</h1>
+      <div class="reading"><p>Everything here is one practice wearing three registers. The photograph trains the eye to see what is actually there. The code has to survive contact with reality. The research asks why — and each register keeps the others honest.</p><p>Across every project, one guardrail kept reappearing before it had a name: a system must never hand back a confident answer it cannot ground — and cannot be caught being wrong about. Fluency is cheap. The catch is the work.</p><p>The projects will change; the tools will change. The ground will not: truth — provenance kept visible, uncertainty kept honest, and every claim kept answerable.</p></div>
+      <a class="action" href="#purpose"><span aria-hidden="true">(&nbsp;</span><span class="w">Purpose</span><span aria-hidden="true">&nbsp;)</span></a>
+    </section></div><div class="static-page" id="about"><section class="hinge about" aria-labelledby="about-h">
+    <div class="half half-day">
+      <h1 id="about-h" class="statement">Rhine Tague</h1>
+      <img class="portrait" src="/quiet/xi-profile.webp" alt="" width="160" height="160" decoding="async">
+      <p class="about-body">I’m Rhine, a designer, photographer, and researcher based in the Philippines. My work brings together AI engineering, causal reasoning, and tools for research.</p>
+    </div>
+    <div class="half half-night">
+      <ol class="career"><li><span class="yr">2025–26</span><span class="nm">MASA / Wu-Weism</span><span class="nt">Causal AI workbench</span></li><li><span class="yr">2026</span><span class="nm">Twin-Sparrow</span><span class="nt">Companion-agent runtime</span></li><li><span class="yr">2026</span><span class="nm">2041</span><span class="nt">Terminal-native AI workspace</span></li><li><span class="yr">2026</span><span class="nm">Odysxi</span><span class="nt">Frontend motion craftbench &amp; templates</span></li><li><span class="yr">2025</span><span class="nm">Seismic Observation (TSRA)</span><span class="nt">Observational seismic interface</span></li><li><span class="yr">2025</span><span class="nm">ThesisLens</span><span class="nt">Academic-integrity surface</span></li><li><span class="yr">2025</span><span class="nm">SkillShift AI</span><span class="nt">Adaptive coaching system</span></li><li><span class="yr">2025</span><span class="nm">Universe Splitter</span><span class="nt">Many-worlds decision model</span></li><li><span class="yr">2026</span><span class="nm">Continuous Valence Research</span><span class="nt">Affective intelligence preprint</span></li><li><span class="yr">2026</span><span class="nm">Beyond Blame (SocArXiv)</span><span class="nt">School violence &amp; containment preprint</span></li><li><span class="yr">Present</span><span class="nm">Independent Practice</span><span class="nt">Building, seeing, asking why</span></li></ol>
+      <p class="line">For research, software, or photography—tell me what you’re working on.</p>
+      <ul class="contact"><li><span class="kind">Email</span><span><a href="mailto:rltague@mcm.edu.ph">rltague@mcm.edu.ph</a></span></li><li><span class="kind">Location</span><span>Philippines</span></li><li><span class="kind">GitHub</span><span><a href="https://github.com/Lesz-Xi" target="_blank" rel="noopener noreferrer">github.com/Lesz-Xi</a></span></li><li><span class="kind">LinkedIn</span><span><a href="https://linkedin.com/in/rhine-lesther-tague-4b604a246" target="_blank" rel="noopener noreferrer">in/rhine-lesther-tague</a></span></li><li><span class="kind">Instagram</span><span><a href="https://instagram.com/ichrhin3y" target="_blank" rel="noopener noreferrer">@ichrhin3y</a></span></li><li><span class="kind">X</span><span><a href="https://x.com/leszxix" target="_blank" rel="noopener noreferrer">@leszxix</a></span></li><li><span class="kind">Substack</span><span><a href="https://substack.com/@les1587833" target="_blank" rel="noopener noreferrer">@les1587833</a></span></li></ul>
+    </div>
+  </section></div>
+    <!-- studio:static:end -->
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

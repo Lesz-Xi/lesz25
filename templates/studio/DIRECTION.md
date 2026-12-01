@@ -1,0 +1,34 @@
+# Studio · Direction
+
+## Direction, chosen on the Canvas (1 Dec 2026)
+
+**How does the left rail hold two minds, Artistic and Intellectual, on every page?**
+
+- Chosen: **Home · Way 3 · Day and night**: The rail holds still and the light changes: Artistic pages in daylight, Intellectual pages at night; home stands on the hinge. (Claude Code (xi-lab-cloud))
+- Set aside: **Home · Way 1 · Stacked chapters**: One rail, two chapters: the mind you are in reads black, its pages grey, the other mind falls quiet. Nothing moves; attention moves. (Claude Code (xi-lab-cloud))
+- Set aside: **Home · Way 2 · Twin columns**: The two minds face each other across the rail; step into one and the other greys, so the split is always in view. (Claude Code (xi-lab-cloud))
+
+The ways not chosen keep their gestures here, so one can come along if the chosen way must change.
+
+Why: not given.
+Canvas: ?view=canvas&file=untitled-canvas&page=p34&node=ef4545a
+
+---
+
+## What follows from the choice (Claude's reading, not Chief's words — Chief may overrule any line)
+
+The section above is the Canvas record, copied word for word. This part applies the chosen law to every page so the build has one rule to follow.
+
+| Page | Light | Why |
+| --- | --- | --- |
+| Home | Hinge: half day, half night | "Home stands on the hinge." |
+| Archive (25 Odysxi templates) | Day | Artistic mind: work you look at. |
+| Photography | Day | Artistic mind. **This departs from the dark Saint-Louvent reference**: the composition is kept, the ground follows the law. |
+| Selected work | Night | The chosen home sets "I build software" on the night side. |
+| Research | Night | Intellectual mind. |
+| Purpose (named "Method" on the Canvas) | Night | Intellectual mind. Reuses the existing translated `nav.purpose` key and purpose copy. |
+| About | Hinge | Both minds are the one person. |
+
+- **Rail:** one plain list, no mind labels, the same on every page, in this order: ( ARCHIVE ) ( PHOTOGRAPHY ) ( SELECTED WORK ) ( RESEARCH ) ( PURPOSE ) ( ABOUT ). The current page is in full ink and marked by a small dot in the margin (Chief, 2026-12-01: a dot instead of an underline); the other items are mid grey.
+- **Changing mind:** the ground crosses over in 0.6 s while the rail stays put; the rail's ink changes with the ground. Moving between two pages of the same mind cross-fades only the content. With reduced motion, it changes at once.
+- **Accent:** only the link arrow, in the portfolio's own colour: `#B94708` by day, `#FB923C` at night.
