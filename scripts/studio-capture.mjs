@@ -1,5 +1,9 @@
 // Stills of Chief's own public project sites for Studio's Selected work (captured with Chief's approval).
 // Usage: node scripts/studio-capture.mjs [id ...]      (CHROME=/path/to/chrome to override)
+//        node scripts/studio-capture.mjs --cover <id>=<file> [--cover <id>=<file>]
+//   A project with no public site shows a cover Chief provides: his own picture, cropped to the frame
+//   measured for that exact file (COVERS, checked by its SHA-256), set on its own ground at 1440×900 and
+//   encoded as the captures are. Covers leave the site stills alone, and capturing sites leaves covers alone.
 // For each project with a public link: its home at 1440×900, the same page one window down, and its home
 // on a phone (390×844 at 1.5×); a small thumbnail of each for the map. Writes public/studio/work/* with
 // .json sidecars (source URL, date, viewport, bytes, sha256) and templates/studio/work-media.js.
@@ -20,7 +24,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const today = new Date().toISOString().slice(0, 10);
 
-const projects = workFor('en').filter((w) => w.url && (!only.length || only.includes(w.id)));
+// The frame of each cover, measured on the file Chief gave (2026-12-01): crop is [x, y, w, h] in its pixels,
+// ground fills what 16:10 leaves over. A different file needs measuring again, so it is refused.
+const COVERS = Object.freeze({
+  // The TUI's whole window, keeping its own padding; the white margin around it goes (its corner notches are
+  // #FFF on the window's #FBFBFA, too faint to see), and its own flat ground pads it to 16:10.
+  'twin-sparrow': { file: '3d1edc6fa40c8d3121a98980e19ec1bfbefe1d2d9dedf42d1d056b2b7c40c12c', crop: [14, 10, 2984, 1802], ground: '#FBFBFA' },
+  // The app full-bleed, less the white rows beneath it.
+  '2041': { file: '0f7e8a61342c62dab6a652bd129983b7a661ce15f5ff5230bb184ac72523a007', crop: [0, 0, 3020, 1887], ground: '#EDEDEA' },
+});
+const covers = [];
+for (let i = 0; i < only.length; i++) if (only[i] === '--cover') { const [id, ...f] = String(only[i + 1] || '').split('='); covers.push({ id, file: f.join('=') }); i++; }
+for (const c of covers) if (!COVERS[c.id] || !c.file) throw new Error(`--cover ${c.id}=${c.file}: no frame is measured for that project`);
+
+const projects = covers.length ? [] : workFor('en').filter((w) => w.url && (!only.length || only.includes(w.id)));
 await mkdir(out, { recursive: true });
 
 const port = 9800 + Math.floor(Math.random() * 100);
@@ -99,8 +116,41 @@ for (const p of projects) {
   }
 }
 
+// A cover: Chief's picture, cropped and set on its ground in a page of its own, encoded by Chrome as above.
+async function cover(id, file) {
+  const src = await readFile(file);
+  const frame = COVERS[id];
+  if (sha(src) !== frame.file) throw new Error(`${file} is not the picture measured for ${id}; measure its frame again`);
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  try {
+    const [x, y, w, h] = frame.crop;
+    const r = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+      const img = new Image(); img.src = 'data:image/png;base64,${src.toString('base64')}'; await img.decode();
+      const draw = (W, H, from) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = '${frame.ground}'; g.fillRect(0, 0, W, H);
+        if (from) { g.drawImage(from, 0, 0, W, H); return c; }
+        const s = Math.min(W / ${w}, H / ${h}), dw = ${w} * s, dh = ${h} * s;
+        g.drawImage(img, ${x}, ${y}, ${w}, ${h}, (W - dw) / 2, (H - dh) / 2, dw, dh); return c; };
+      const full = draw(1440, 900); const thumb = draw(120, 75, full);
+      return [full.toDataURL('image/webp', 0.82), thumb.toDataURL('image/webp', 0.7)].map((u) => u.split(',')[1]); })()` }, sessionId);
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'cover failed');
+    return { src, full: Buffer.from(r.result.value[0], 'base64'), thumb: Buffer.from(r.result.value[1], 'base64') };
+  } finally { await send('Target.closeTarget', { targetId }).catch(() => {}); }
+}
+for (const { id, file } of covers) {
+  const { src, full, thumb } = await cover(id, file);
+  const name = file.split('/').pop();
+  for (const [f, buf] of [[`${id}-app.webp`, full], [`${id}-app-t.webp`, thumb]]) {
+    await writeFile(join(out, f), buf);
+    await writeFile(join(out, `${f}.json`), `${JSON.stringify({ source: `Chief's own picture (${name})`, sourceSha256: sha(src), crop: COVERS[id].crop, ground: COVERS[id].ground, captured: today, viewport: '1440x900@1', bytes: buf.length, sha256: sha(buf) }, null, 2)}\n`);
+  }
+  media[id] = { source: `Chief's own picture (${name})`, cover: true, captured: today, shots: ['app'] };
+  console.log(`cover ${id} from ${name} (${full.length} bytes)`);
+}
+
 await writeFile(join(root, 'templates/studio/work-media.js'),
-  `// GENERATED by scripts/studio-capture.mjs: stills of Chief's own public project sites, captured with approval.\n// Review each before shipping; remove a project's entry to show its dossier without pictures.\nexport const WORK_MEDIA = Object.freeze(${JSON.stringify(media, null, 2)});\n`);
+  `// GENERATED by scripts/studio-capture.mjs: stills of Chief's own public project sites, captured with approval,\n// and covers Chief gave for projects with no public site (--cover).\n// Review each before shipping; remove a project's entry to show its dossier without pictures.\nexport const WORK_MEDIA = Object.freeze(${JSON.stringify(media, null, 2)});\n`);
 ws.close();
 const exited = new Promise((r) => chrome.once('exit', r));
 chrome.kill();

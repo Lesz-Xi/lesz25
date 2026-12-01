@@ -1,0 +1,15 @@
+{
+  "source": "Chief's own picture (twin-sparrow-feat.png)",
+  "sourceSha256": "3d1edc6fa40c8d3121a98980e19ec1bfbefe1d2d9dedf42d1d056b2b7c40c12c",
+  "crop": [
+    14,
+    10,
+    2984,
+    1802
+  ],
+  "ground": "#FBFBFA",
+  "captured": "2026-12-01",
+  "viewport": "1440x900@1",
+  "bytes": 11972,
+  "sha256": "12306e9880c20ab8bc0952bc4c78320c51623ae216474ca0999f2822c32c17ac"
+}

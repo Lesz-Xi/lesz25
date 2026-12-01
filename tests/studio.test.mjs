@@ -256,13 +256,23 @@ test('selected work: each captured still has its thumbnail and provenance; the m
   const ids = Object.keys(WORK_MEDIA);
   assert.ok(ids.length >= 6, ids.join());
   for (const id of ids) {
-    assert.match(WORK_MEDIA[id].source, /^https:\/\//);
+    const m = WORK_MEDIA[id];
+    assert.ok(/^https:\/\//.test(m.source) || (m.cover && /^Chief's own picture \(/.test(m.source)), `${id}: a public site, or a cover Chief gave`);
     for (const kind of WORK_MEDIA[id].shots) for (const f of [`${id}-${kind}.webp`, `${id}-${kind}-t.webp`]) {
       await access(`${root}public/studio/work/${f}`); await access(`${root}public/studio/work/${f}.json`);
     }
   }
+  // Twin-Sparrow and 2041 have no public site: each shows the cover Chief gave (2026-12-01), as its first plate.
+  for (const id of ['twin-sparrow', '2041']) {
+    assert.deepEqual(WORK_MEDIA[id].shots, ['app'], id);
+    const meta = JSON.parse(await (await import('node:fs/promises')).readFile(`${root}public/studio/work/${id}-app.webp.json`, 'utf8'));
+    assert.match(meta.sourceSha256, /^[0-9a-f]{64}$/, `${id}: the source picture is fingerprinted`);
+    assert.equal(meta.viewport, '1440x900@1');
+  }
   setLang('en');
   const html = render.renderWork(content('en'));
+  assert.match(html, /<figure class="plate plate-wide" data-plate="twin-sparrow-app"[^>]*><img src="\/studio\/work\/twin-sparrow-app\.webp" alt="Twin-Sparrow, the app at work"/);
+  assert.match(html, /data-plate="2041-app"[^>]*><img [^>]*alt="2041, the app at work"/);
   assert.equal((html.match(/class="plate /g) || []).length, ids.reduce((n, id) => n + WORK_MEDIA[id].shots.length, 0));
   for (const m of html.matchAll(/<img [^>]*>/g)) assert.match(m[0], /alt="[^"]+"/, 'every plate is described');
   assert.equal(frameBox([]), null);

@@ -20,7 +20,7 @@
 
   By §4.2's rule, no WebGL fallback is needed. Not yet confirmed on the physical display.
 - **Still open (Chief's decisions):**
-  - pictures for Twin-Sparrow and 2041 (no public site);
+  - ~~pictures for Twin-Sparrow and 2041 (no public site)~~: covers Chief gave, added 2026-12-01 (`ASSETS.md`);
   - a language switch;
   - whether Studio replaces Quiet at `/`.
 - **Checks:**
@@ -227,6 +227,7 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 1. **Images for Selected work.** None of the eight projects has images in this repo.
    - **With a public site** (Groundwork, Odysxi, Relics, Wu-Weism, Seismic Observation, ThesisLens): I could capture stills from them if you approve.
    - **No public site** (Twin-Sparrow, 2041): these need images from you.
+   - **Done (2026-12-01):** the public sites were captured with Chief's approval, and Twin-Sparrow and 2041 show the covers Chief gave (`ASSETS.md`).
    - **Until then:** the dossiers ship with only their head row and the Visit link.
 2. **Where "Open the template" goes.** I plan `https://www.odysxi.com/preview.html?slug=<slug>` (the fitting room) and will check that it answers before linking.
 3. **Font.** Switzer, self-hosted, unless you hold a Neue Montreal or Suisse licence you'd rather use.

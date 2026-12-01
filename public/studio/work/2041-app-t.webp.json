@@ -1,0 +1,15 @@
+{
+  "source": "Chief's own picture (2041.png)",
+  "sourceSha256": "0f7e8a61342c62dab6a652bd129983b7a661ce15f5ff5230bb184ac72523a007",
+  "crop": [
+    0,
+    0,
+    3020,
+    1887
+  ],
+  "ground": "#EDEDEA",
+  "captured": "2026-12-01",
+  "viewport": "1440x900@1",
+  "bytes": 1516,
+  "sha256": "ee77f2a95b51068f312bd29271bff9719f1946139a8c7dbc60b0c60af5c017f0"
+}

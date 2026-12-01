@@ -5,7 +5,7 @@
 // they are the products' own words.
 export const STUDIO_COPY = Object.freeze({
   en: {
-    shotHome: 'its home page', shotScroll: 'further down its home page', shotPhone: 'on a phone',
+    shotHome: 'its home page', shotScroll: 'further down its home page', shotPhone: 'on a phone', shotApp: 'the app at work',
     homeDay: 'I design and make photographs.',
     homeNight: 'I build software and study how systems reason.',
     archiveCaption: 'Twenty-five templates, made for Odysxi.',
@@ -16,7 +16,7 @@ export const STUDIO_COPY = Object.freeze({
     name: 'Rhine Tague',
   },
   de: {
-    shotHome: 'die Startseite', shotScroll: 'weiter unten auf der Startseite', shotPhone: 'auf dem Smartphone',
+    shotHome: 'die Startseite', shotScroll: 'weiter unten auf der Startseite', shotPhone: 'auf dem Smartphone', shotApp: 'die App bei der Arbeit',
     homeDay: 'Ich gestalte und fotografiere.',
     homeNight: 'Ich entwickle Software und untersuche, wie Systeme schlussfolgern.',
     archiveCaption: 'Fünfundzwanzig Vorlagen, gemacht für Odysxi.',
@@ -27,7 +27,7 @@ export const STUDIO_COPY = Object.freeze({
     name: 'Rhine Tague',
   },
   fr: {
-    shotHome: 'sa page d’accueil', shotScroll: 'plus bas sur sa page d’accueil', shotPhone: 'sur un téléphone',
+    shotHome: 'sa page d’accueil', shotScroll: 'plus bas sur sa page d’accueil', shotPhone: 'sur un téléphone', shotApp: 'l’application au travail',
     homeDay: 'Je fais du design et des photographies.',
     homeNight: 'Je développe des logiciels et j’étudie le raisonnement des systèmes.',
     archiveCaption: 'Vingt-cinq modèles, faits pour Odysxi.',
@@ -38,7 +38,7 @@ export const STUDIO_COPY = Object.freeze({
     name: 'Rhine Tague',
   },
   it: {
-    shotHome: 'la sua home page', shotScroll: 'più in basso nella home page', shotPhone: 'su un telefono',
+    shotHome: 'la sua home page', shotScroll: 'più in basso nella home page', shotPhone: 'su un telefono', shotApp: 'l’app al lavoro',
     homeDay: 'Mi occupo di design e fotografo.',
     homeNight: 'Sviluppo software e studio come ragionano i sistemi.',
     archiveCaption: 'Venticinque template, fatti per Odysxi.',
@@ -49,7 +49,7 @@ export const STUDIO_COPY = Object.freeze({
     name: 'Rhine Tague',
   },
   zh: {
-    shotHome: '首页', shotScroll: '首页靠下的部分', shotPhone: '手机上的样子',
+    shotHome: '首页', shotScroll: '首页靠下的部分', shotPhone: '手机上的样子', shotApp: '应用的工作画面',
     homeDay: '我做设计，也拍摄照片。',
     homeNight: '我开发软件，研究系统如何推理。',
     archiveCaption: '二十五个模板，为 Odysxi 而做。',
@@ -60,7 +60,7 @@ export const STUDIO_COPY = Object.freeze({
     name: 'Rhine Tague',
   },
   ja: {
-    shotHome: 'ホームページ', shotScroll: 'ホームページの下の方', shotPhone: 'スマートフォンで',
+    shotHome: 'ホームページ', shotScroll: 'ホームページの下の方', shotPhone: 'スマートフォンで', shotApp: '作業中のアプリ画面',
     homeDay: 'デザインをし、写真を撮っています。',
     homeNight: 'ソフトウェアをつくり、システムがどう推論するかを研究しています。',
     archiveCaption: 'Odysxi のためにつくった二十五のテンプレート。',
