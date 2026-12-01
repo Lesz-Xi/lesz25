@@ -1,0 +1,67 @@
+# Studio · Design
+
+*The law of the page: what every Studio screen is made of. Direction: [DIRECTION.md](DIRECTION.md). Values live in `styles.css`; this file says what they are for. Change a value there, and its reason here.*
+
+## The light
+
+The rail holds still and the light changes. **Day** is for what is seen (Archive, Photography). **Night** is for what is reasoned and built (Selected work, Research, Purpose). The **hinge** is both, half and half (Home, About). Changing mind crosses the ground over in 0.6 s; the light's colours are registered with `@property`, so they fade rather than jump.
+
+| Token | Day | Night | For |
+| --- | --- | --- | --- |
+| `--ground` | `#FAFAF8` | `#100F0E` | The page |
+| `--ink` | `#111110` | `#E8E5DF` | Words, the current rail item, the map frame |
+| `--grey` | `#8E8E8A` | `rgba(232,229,223,.5)` | "Not now": the other rail items, kinds, places |
+| `--soft` | `#6E6E6A` | `rgba(232,229,223,.62)` | Body lines under a title |
+| `--hair` | `#E6E6E3` | `rgba(232,229,223,.14)` | Rules inside a chapter |
+| `--plate` | `#E8E8E4` | `#1E1C1A` | A picture's place before it loads |
+| `--surface` | `#F0F0ED` | `#1A1918` | The Archive's panel; a raised plate |
+| `--accent` | `#B94708` | `#FB923C` | **Only** the link arrow ↗: the portfolio's own colour |
+
+- **The hinge's night half:** a fixed panel (`.night-half`, 36 vw) that stays put while the page scrolls.
+- **Deeper night:** `#080807`, used once, behind a project's phone still.
+
+## Type
+
+- **Faces:**
+  - **Switzer** 400 and 500 (ITF FFL) for everything.
+  - **Newsreader** (OFL) for what is read: paper titles and the Purpose page's paragraphs.
+- **Sizes:**
+
+  | Size | For |
+  | --- | --- |
+  | 11 | Rail, labels, actions, kinds; capitals with `.02em` tracking, set ( like this ) |
+  | 13 | Body; 500 weight and `.045em` capitals for photo captions |
+  | 19 | Purpose's reading paragraphs (Newsreader) |
+  | 24 | Paper titles (Newsreader) |
+  | 28 | The one statement on a page (24 on a phone) |
+
+- **Rank:** comes from place and ink, not from adding sizes. There is no bold and no italic.
+
+## Space
+
+- **Rail and content:** the rail sits 32 px from the left (`--edge`). Content starts at `--content-x`, `clamp(300px, 26.5vw, 400px)`.
+- **Vertical position:** the statement and the rail list share one height (`--top`, `max(160px, 22.8svh)`).
+- **Grid:** Photography uses twelve columns with 24 px gutters and three staggered rhythms. Dossiers are 860 px wide at most.
+- **Edges:** square, or a 2 px radius on pictures and the panel. Chapters change ground; inside a chapter, a hairline. No shadows, no cards.
+
+## Motion
+
+| What moves | How | What it says | Reduced motion |
+| --- | --- | --- | --- |
+| The light | Ground and ink cross over, 0.6 s, `cubic-bezier(.19,1,.22,1)` | You changed mind | At once |
+| A page | Fades in, 0.3 s (0.6 s when the light changes) | Arrived | At once |
+| Rail hover | Grey → ink, 0.2 s | Available | Same, no transition |
+| Archive | Scroll through depth, drag with momentum, cursor lean ±120 px; a click flies 1.2 s `cubic-bezier(.771,.029,.189,1.007)` and the panel wipes in 0.45 s | This one | Opens as the flat Index; flights are instant |
+| Photography | The second card of a pair rises 1.15× as fast; the picture drifts ±5.5 % in its frame; captions ink in from 0.1 | They settle at the middle | Still |
+| Ridge and map | The current tick lengthens; the map's frame follows the view, 0.35 s | Where you are | No transition |
+
+- **Nothing plays by itself:** every movement answers scrolling, dragging, pointing or a click.
+- **What is refused:** readouts, counters, percentages and hints that narrate a gesture.
+
+## Breakpoints
+
+| Width | What changes |
+| --- | --- |
+| ≤ 1240 px | The work map hides |
+| ≤ 1100 px | The ridge hides |
+| ≤ 860 px | Phone layout: the rail folds into "( Menu )"; hinge pages stack day over night; Photography takes one column with half the rise; the Archive zooms out (0.45) and keeps at most 48 cards |

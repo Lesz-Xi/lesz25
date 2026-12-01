@@ -165,6 +165,14 @@ html[data-light="hinge"] .night-half { opacity: 1; }
 .photo:not(.is-album) .a2 .frame, .photo:not(.is-album) .b1 .frame, .photo:not(.is-album) .c1 .frame { aspect-ratio: 3 / 2; }
 .is-album .frame img { height: auto; }
 .pcard:hover .frame img { opacity: .9; }
+.ridge { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; align-items: flex-end; }
+.tick { position: relative; display: block; width: 28px; height: 14px; }
+.tick::before { content: ''; position: absolute; right: 0; top: 7px; height: 1px; width: 10px; background: var(--grey); transition: width .35s var(--ease), background-color .35s var(--ease); }
+.tick[aria-current="true"]::before, .tick:hover::before, .tick:focus-visible::before { width: 16px; background: var(--ink); }
+.tick:focus-visible { outline: none; }
+.tick .tip { position: absolute; right: 26px; top: 50%; transform: translateY(calc(-50% + 4px)); white-space: nowrap; font-size: 11px; line-height: 16px; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.tick:hover .tip, .tick:focus-visible .tip { opacity: 1; transform: translateY(-50%); }
+@media (max-width: 1100px) { .ridge { display: none; } }
 .chain { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12svh 0 96px; }
 .chain-next { display: flex; align-items: center; gap: 14px; color: var(--ink); }
 .chain-next .kind { font-size: 11px; color: var(--grey); }
@@ -218,7 +226,7 @@ html:lang(zh) .statement, html:lang(zh) .line { line-break: strict; }
 
 /* ---------- without JavaScript: every page in turn ---------- */
 html:not(.js) .static-page { border-bottom: 1px solid var(--hair); }
-html:not(.js) .night-half { display: none; }
+html:not(.js) .night-half, html:not(.js) .ridge, html:not(.js) .work-map { display: none; }
 html:not(.js) .hinge { grid-template-columns: 1fr; }
 
 /* ---------- a phone ---------- */
@@ -252,5 +260,5 @@ html:not(.js) .hinge { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html, .night-half, .rail-link, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l { transition: none !important; }
+  html, .night-half, .rail-link, .frame img, .map-frame, .tick::before, .tick .tip, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l { transition: none !important; }
 }

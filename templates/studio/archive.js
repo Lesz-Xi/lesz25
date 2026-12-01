@@ -25,7 +25,9 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
   const nodes = new Map();           // plane key → element
   let windowKey = '';
   let mode = 'idle';                 // idle | flying | focused
-  let focusPlane = null;
+  // The template in focus, held by its plane's key and place, never by object: a cube that leaves the
+  // window and comes back is rebuilt as new objects with the same keys (the field is deterministic).
+  let focus = null;                  // { key, slug, chunk, x, y, z }
   let flight = null;                 // { from, to, start, dur, wash: [a,b], turn: [a,b], done }
   let wash = 0, turn = 0, reveal = reduced ? 1 : 0;
   let intro = reduced ? null : { start: performance.now(), dur: 2600 };
@@ -41,6 +43,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     if (key === windowKey) return;
     windowKey = key;
     const want = new Set(keys.map((k) => k.join(',')));
+    if (focus) want.add(focus.chunk);
     for (const k of chunks.keys()) if (!want.has(k)) {
       for (const p of chunks.get(k)) { const n = nodes.get(p.key); if (n) { n.remove(); nodes.delete(p.key); } }
       chunks.delete(k);
@@ -68,7 +71,9 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     img.alt = '';
     img.decoding = 'async';
     img.draggable = false;
-    img.src = still(p.slug, 's');
+    const isFocus = focus && p.key === focus.key;
+    img.src = still(p.slug, isFocus ? 'm' : 's');
+    if (isFocus) n.classList.add('is-focus');
     n.appendChild(img);
     fieldEl.appendChild(n);
     nodes.set(p.key, n);
@@ -89,25 +94,31 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     visible.sort((u, v) => u.pr.d - v.pr.d);
     const cap = narrow() ? MAX_CARDS_NARROW : MAX_CARDS_WIDE;
     visible.forEach(({ p, pr, a }, i) => {
-      if (i >= cap && p !== focusPlane) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; return; }
+      const isFocus = focus && p.key === focus.key;
+      if (i >= cap && !isFocus) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; return; }
       const n = nodeFor(p);
       const tx = pr.x - (p.w - pr.w) / 2, ty = pr.y - (p.h - pr.h) / 2;
       let rot = '';
-      if (focusPlane && p !== focusPlane && turn > 0.001) {
-        const { yaw, pitch } = turnToward(p, focusPlane);
+      if (focus && !isFocus && turn > 0.001) {
+        const { yaw, pitch } = turnToward(p, focus);
         rot = ` perspective(1600px) rotateY(${(yaw * turn).toFixed(2)}deg) rotateX(${(pitch * turn).toFixed(2)}deg)`;
       }
       n.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${pr.s.toFixed(4)})${rot}`;
       n.style.opacity = a.toFixed(3);
       n.style.zIndex = String(100000 - Math.round(pr.d));
-      n.style.setProperty('--wash', p === focusPlane ? '0' : (wash * 0.8).toFixed(3));
+      n.style.setProperty('--wash', isFocus ? '0' : (wash * 0.8).toFixed(3));
       n.style.visibility = 'visible';
     });
   }
 
   // ---------- time ----------
+  // The engine's own cost per frame (physics, culling, DOM writes), kept for the last 240 frames so a
+  // check can read it; the browser's own paint and composite are measured from outside.
+  const costs = new Float32Array(240);
+  let costAt = 0, costN = 0;
   function tick(now) {
     if (!alive) return;
+    const t0 = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (intro) {
@@ -129,7 +140,13 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     }
     ensureWindow();
     draw();
+    costs[costAt] = performance.now() - t0; costAt = (costAt + 1) % costs.length; costN = Math.min(costN + 1, costs.length);
     raf = requestAnimationFrame(tick);
+  }
+  function costStats() {
+    const v = Array.from(costs.slice(0, costN)).sort((a, b) => a - b);
+    const q = (p) => (v.length ? v[Math.min(v.length - 1, Math.floor(p * v.length))] : 0);
+    return { frames: v.length, p50: +q(0.5).toFixed(3), p95: +q(0.95).toFixed(3), max: +(v[v.length - 1] || 0).toFixed(3) };
   }
 
   function fly(to, { dur = 1200, ease = EASE_FLIGHT, washTo = wash, turnTo = turn, done = () => {} } = {}) {
@@ -169,8 +186,8 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     if (intro) { initial = slug; return; }
     const p = nearestPlane(slug);
     if (!p) return;
-    if (focusPlane && focusPlane !== p) unmark(focusPlane);
-    focusPlane = p;
+    if (focus && focus.key !== p.key) unmark(focus.key);
+    focus = { key: p.key, slug: p.slug, chunk: p.key.split(',').slice(0, 3).join(','), x: p.x, y: p.y, z: p.z };
     mode = 'flying';
     const vw = window.innerWidth, vh = window.innerHeight;
     const f = narrow()
@@ -188,17 +205,17 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     if (fromUser) onSelect(slug);
   }
 
-  function unmark(p) { const n = nodes.get(p.key); if (n) n.classList.remove('is-focus'); }
+  function unmark(key) { const n = nodes.get(key); if (n) n.classList.remove('is-focus'); }
 
   function release({ fromUser = false } = {}) {
-    if (mode === 'idle' || !focusPlane) return;
+    if (mode === 'idle' || !focus) return;
     hidePanel(false);
     const back = { x: s.cam.x, y: s.cam.y, z: s.cam.z + FIELD.focal };
     mode = 'flying';
-    const was = focusPlane;
+    const was = focus.key;
     fly(back, {
       washTo: 0, turnTo: 0,
-      done: () => { unmark(was); focusPlane = null; mode = 'idle'; settleAt(back); },
+      done: () => { unmark(was); focus = null; mode = 'idle'; settleAt(back); },
     });
     if (fromUser) onRelease();
   }
@@ -306,7 +323,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
   function setIndexMode(on) {
     indexMode = on;
     root.classList.toggle('is-index', on);
-    if (on) { hidePanel(true); if (focusPlane) { unmark(focusPlane); focusPlane = null; mode = 'idle'; wash = 0; turn = 0; flight = null; } }
+    if (on) { hidePanel(true); if (focus) { unmark(focus.key); focus = null; mode = 'idle'; wash = 0; turn = 0; flight = null; } }
     return on;
   }
 
@@ -330,7 +347,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     release: () => release(),
     setIndexMode,
     get indexMode() { return indexMode; },
-    get state() { return { mode, focus: focusPlane && focusPlane.slug, cam: { ...s.cam }, cards: [...nodes.values()].filter((n) => n.style.visibility === 'visible').length }; },
+    get state() { return { mode, focus: focus && focus.slug, focusKey: focus && focus.key, cam: { ...s.cam }, cards: [...nodes.values()].filter((n) => n.style.visibility === 'visible').length, cost: costStats() }; },
     destroy() {
       alive = false;
       cancelAnimationFrame(raf);

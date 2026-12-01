@@ -1,12 +1,27 @@
 # Studio · Plan
 
-*Status (2026-12-01): approved by Chief. **All six stages are built and verified.** Waiting on Chief's review of the build and of the drafted translations.*
-- **Still open (deliberately):**
-  - Twin-Sparrow and 2041 have no pictures (no public site).
-  - There is no language switch (Studio follows Quiet's saved language).
-  - Japanese and Chinese layouts are tested in code but not yet seen in a browser.
+*Status (2026-12-01): approved by Chief. **All six stages are built and verified; every item of this plan is in.** Waiting on Chief's review of the build and of the drafted translations.*
+- **Closed in the follow-up:**
+  - Photography's ridge;
+  - `DESIGN.md`;
+  - the Archive's frame budget, measured;
+  - the rise checked at three scroll positions;
+  - Japanese, Chinese and German seen in a browser.
+- **Fixed then:** the visual pass found a deep-linked template drawn washed-out behind its panel. Focus is now held by the plane's key and its chunk is pinned, guarded by a browser check.
+- **Measured, headless Chrome at DPR 2, continuous scroll and pointer for 5 s:**
+
+  | Measure | Result |
+  | --- | --- |
+  | Frames | 301, all at 16.7 ms; none over 20 ms |
+  | Archive engine, per frame | 0.2 ms median, 0.4 ms at the 95th percentile |
+
+  By §4.2's rule, no WebGL fallback is needed. Not yet confirmed on the physical display.
+- **Still open (Chief's decisions):**
+  - pictures for Twin-Sparrow and 2041 (no public site);
+  - a language switch;
+  - whether Studio replaces Quiet at `/`.
 - **Checks:**
-  - `npm test` (Quiet's 53 and Studio's 13 tests) and `node tests/studio.browser.mjs` (15) against the built `dist/`;
+  - `npm test` (Quiet's 53 and Studio's 13 tests) and `node tests/studio.browser.mjs` (20) against the built `dist/`;
   - `node scripts/studio-boundary.mjs`, `node scripts/studio-assets.mjs --check` and `node scripts/studio-sync.mjs --check`.
 
 *Sketches: XI canvas, page "Portfolio · Two Minds" (`p34`). Direction: [DIRECTION.md](DIRECTION.md).*

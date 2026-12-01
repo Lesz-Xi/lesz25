@@ -32,7 +32,7 @@ const send = (method, params = {}, sessionId) => new Promise((res, rej) => { con
 
 const problems = [];
 const results = [];
-async function page({ width = 1512, height = 982, reduced = false, mobile = false } = {}) {
+async function page({ width = 1512, height = 982, reduced = false, mobile = false, dpr = 1, lang = '' } = {}) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
@@ -43,8 +43,9 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
     if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') problems.push(`console: ${d.params.args.map((a) => a.value || a.description).join(' ')}`);
     if (d.method === 'Network.responseReceived' && d.params.response.status >= 400) problems.push(`HTTP ${d.params.response.status}: ${d.params.response.url}`);
   });
-  await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
   if (reduced) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  if (lang) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('rhine-lang', ${JSON.stringify(lang)}); } catch (e) {}` });
   const ev = async (expression) => { const r = await s('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || expression); return r.result.value; };
   const go = async (hash) => { await s('Page.navigate', { url: BASE + hash }); await sleep(500); };
   const mouse = (type, x, y, extra = {}) => s('Input.dispatchMouseEvent', { type, x, y, ...extra });
@@ -61,6 +62,12 @@ async function check(name, fn) {
   try { await fn(); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name}: ${e.message}`); }
 }
 
+const FOCUS_SHOWN = `(() => { const k = window.__studioArchive.state.focusKey; const n = k && document.querySelector('.field .card[data-key="' + k + '"]');
+  if (!n) return 'no card for the focused template';
+  const b = n.getBoundingClientRect();
+  if (n.style.visibility !== 'visible') return 'hidden'; if (+n.style.opacity < 0.9) return 'faint ' + n.style.opacity;
+  if (n.style.getPropertyValue('--wash') !== '0') return 'washed ' + n.style.getPropertyValue('--wash'); if (b.width < 300) return 'small ' + b.width;
+  return 'shown'; })()`;
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 const p = await page();
 
@@ -109,11 +116,27 @@ await check('photography: the second card of a pair rises faster, the picture dr
   const top = await read();
   await p.ev('window.scrollTo(0, 700); 1'); await sleep(400);
   const lower = await read();
+  await p.ev('window.scrollTo(0, 1400); 1'); await sleep(400);
+  const lowest = await read();
   assert.equal(top.a, 0); assert.equal(lower.a, 0, 'the first card moves with the page');
   assert.ok(lower.b < top.b - 40, `the second card should rise (${top.b} → ${lower.b})`);
+  assert.ok(lowest.b <= lower.b, `and keep rising, never fall back (${lower.b} → ${lowest.b})`);
+  await p.ev('window.scrollTo(0, 700); 1'); await sleep(300);
   assert.notEqual(top.img, lower.img, 'the picture drifts inside its frame');
   assert.ok(await p.ev('document.querySelectorAll(".pcard .is-inked").length') >= 2);
   await p.shot('04b-photography-scrolled');
+  await p.ev('window.scrollTo(0, 0); 1');
+});
+
+await check('photography: the ridge names each album and brings it to the middle', async () => {
+  await p.ev('location.hash = "#/"; 1'); await sleep(300);
+  await p.ev('location.hash = "#photography"; 1'); await sleep(700);
+  assert.equal(await p.ev('document.querySelectorAll("[data-ridge] .tick").length'), 6);
+  assert.equal(await p.ev('document.querySelector("[data-ridge] [aria-current]").dataset.ridgeTo'), 'switzerland');
+  await p.ev('document.querySelector("[data-ridge-to=sunset]").click(); 1'); await sleep(1400);
+  const mid = await p.ev(`(() => { const b = document.querySelector('[data-album=sunset]').getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - innerHeight / 2); })()`);
+  assert.ok(mid < 120, `sunset should sit near the middle (${mid}px off)`);
+  assert.equal(await p.ev('document.querySelector("[data-ridge] [aria-current]").dataset.ridgeTo'), 'sunset');
   await p.ev('window.scrollTo(0, 0); 1');
 });
 
@@ -157,6 +180,27 @@ await check('archive: drag pans with momentum', async () => {
   assert.ok(x1 > xr, 'it keeps coasting after release');
 });
 
+const perf = {};
+await check('archive: frame budget under continuous scroll and drag (measured, not assumed)', async () => {
+  const p = await page({ dpr: 2 });
+  await p.go('#archive'); await sleep(3200);
+  await p.ev(`window.__frames = []; (function loop(t) { window.__frames.push(t); if (window.__frames.length < 2000) requestAnimationFrame(loop); })(performance.now()); 1`);
+  const start = Date.now();
+  let i = 0;
+  while (Date.now() - start < 5000) {
+    await p.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 900, y: 500, deltaX: 0, deltaY: i % 40 < 20 ? 60 : -60 });
+    if (i % 10 === 0) await p.mouse('mouseMoved', 700 + (i % 50) * 8, 420 + (i % 30) * 6);
+    i++; await sleep(16);
+  }
+  const frames = await p.ev(`(() => { const f = window.__frames; const d = []; for (let k = 1; k < f.length; k++) d.push(f[k] - f[k - 1]); d.sort((a, b) => a - b);
+    const q = (x) => d[Math.min(d.length - 1, Math.floor(x * d.length))]; return { n: d.length, p50: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), over20: d.filter((x) => x > 20).length }; })()`);
+  const st = await p.ev('window.__studioArchive.state');
+  Object.assign(perf, { frames, engine: st.cost, cards: st.cards, dpr: await p.ev('devicePixelRatio') });
+  results.push(`info archive perf: ${JSON.stringify(perf)}`);
+  await p.close();
+  assert.ok(st.cost.p95 < 8, `engine p95 ${st.cost.p95} ms should stay under half a 60 Hz frame`);
+});
+
 await check('archive: a click flies to a template, the panel opens, Escape lets it go', async () => {
   const target = await p.ev(`(() => { const cs = [...document.querySelectorAll('.field .card')].filter(c => c.style.visibility === 'visible' && +c.style.opacity > .5);
     const r = cs.map(c => c.getBoundingClientRect()).filter(b => b.left > 420 && b.width > 60 && b.right < innerWidth && b.top > 0 && b.bottom < innerHeight);
@@ -168,6 +212,7 @@ await check('archive: a click flies to a template, the panel opens, Escape lets 
   await sleep(1900);
   const st = await p.ev('window.__studioArchive.state');
   assert.equal(st.mode, 'focused');
+  assert.equal(await p.ev(FOCUS_SHOWN), 'shown');
   assert.match(await p.ev('location.hash'), new RegExp(`^#archive/${st.focus}$`));
   assert.equal(await p.ev('document.querySelector("[data-panel]").hidden'), false);
   assert.ok(await p.ev('document.querySelector("[data-panel-open]").href.startsWith("https://www.odysxi.com/preview?slug=")'));
@@ -200,6 +245,7 @@ await check('a deep link to a template lands on it after the entrance', async ()
   const q = await page();
   await q.go('#archive/meridian'); await sleep(4600);
   assert.equal((await q.ev('window.__studioArchive.state')).focus, 'meridian');
+  assert.equal(await q.ev(FOCUS_SHOWN), 'shown', 'the deep-linked template is drawn in focus');
   await q.close();
 });
 
@@ -233,13 +279,37 @@ await check('a phone: the rail folds into a menu that opens over the page', asyn
   await m.close();
 });
 
+for (const lang of ['ja', 'zh', 'de']) {
+  await check(`${lang}: the rail, statements and panel are in ${lang}, nothing wraps or overflows`, async () => {
+    const q = await page({ lang });
+    await q.go('#/'); await sleep(700);
+    assert.equal(await q.ev('document.documentElement.lang'), lang);
+    const railWraps = await q.ev('[...document.querySelectorAll(".rail-nav .rail-link")].filter((a) => a.getBoundingClientRect().height > 24).length');
+    assert.equal(railWraps, 0, 'a rail item wraps');
+    const overflow = await q.ev('[...document.querySelectorAll(".statement, .line, .paper-title")].filter((e) => e.scrollWidth > e.clientWidth + 1).length');
+    assert.equal(overflow, 0, 'text overflows its box');
+    await q.shot(`11-${lang}-home`);
+    for (const hash of ['#research', '#work', '#photography']) {
+      await q.ev(`location.hash = "${hash}"; 1`); await sleep(500);
+      assert.equal(await q.ev('[...document.querySelectorAll(".statement, .line, .paper-title, .cap-l, .dh-meta")].filter((e) => e.scrollWidth > e.clientWidth + 1).length'), 0, `${hash} overflows`);
+    }
+    await q.shot(`12-${lang}-photography`);
+    await q.go('#archive/kasumi'); await sleep(4600);
+    assert.equal(await q.ev('document.querySelector("[data-panel]").hidden'), false);
+    assert.equal(await q.ev(FOCUS_SHOWN), 'shown');
+    assert.equal(await q.ev('document.querySelector("[data-panel] .panel-close").getBoundingClientRect().height <= 24'), true, 'the panel words wrap');
+    await q.shot(`13-${lang}-archive-focus`);
+    await q.close();
+  });
+}
+
 await check('no page errors, console errors or failed requests', async () => {
   assert.deepEqual(problems, []);
 });
 
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;
-console.log(`\n${results.length - failed} passed, ${failed} failed`);
+console.log(`\n${results.filter((r) => r.startsWith('ok')).length} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
 ws.close();
 const exited = new Promise((r) => chrome.once('exit', r));

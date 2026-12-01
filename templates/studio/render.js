@@ -103,6 +103,7 @@ export function renderPhotography(c, albumId = '') {
     <h1 id="photo-h" class="sr-only">${esc(c.words.nav.photography)}</h1>
     <p class="statement">${esc(c.statements.photography)}</p>
     ${pairs(cards)}
+    <nav class="ridge" data-ridge aria-label="${esc(c.words.allAlbums)}">${c.albums.map((a) => `<button class="tick" type="button" data-ridge-to="${esc(a.id)}" aria-label="${esc(`${a.title}, ${a.place}`)}"><span class="tip" aria-hidden="true">${esc(a.title)}</span></button>`).join('')}</nav>
   </section>`;
 }
 

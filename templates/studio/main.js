@@ -8,6 +8,7 @@ import { renderRail, renderRailAside, renderPage } from './render.js';
 import { mountArchive } from './archive.js';
 import { mountRise } from './rise.js';
 import { mountWorkMap } from './workmap.js';
+import { mountRidge } from './ridge.js';
 
 const html = document.documentElement;
 const rail = document.querySelector('[data-rail]');
@@ -21,6 +22,7 @@ let archive = null;
 let dossierWatch = null;
 let rise = null;
 let workMap = null;
+let ridge = null;
 
 const routeKey = (r) => `${r.page}/${r.item}`;
 
@@ -56,6 +58,7 @@ function teardown() {
   if (dossierWatch) { dossierWatch.disconnect(); dossierWatch = null; }
   if (rise) { rise.destroy(); rise = null; }
   if (workMap) { workMap.destroy(); workMap = null; }
+  if (ridge) { ridge.destroy(); ridge = null; }
 }
 
 function mount(route) {
@@ -72,7 +75,10 @@ function mount(route) {
     }
     window.__studioArchive = archive;
   }
-  if (route.page === 'photography') rise = mountRise(view.querySelector('.photo'), { reduced: reduced() });
+  if (route.page === 'photography') {
+    rise = mountRise(view.querySelector('.photo'), { reduced: reduced() });
+    ridge = mountRidge(view.querySelector('.photo'), { reduced: reduced() });
+  }
   if (route.page === 'work') {
     dossierWatch = new IntersectionObserver((entries) => {
       for (const en of entries) if (en.isIntersecting) {
