@@ -29,6 +29,14 @@ export function renderRailAside(c, page, item = '') {
   return '';
 }
 
+// ---------- threads: where one piece meets another (threads.js) ----------
+// The far end's register, then its name: the same voice as "( Next ) Relics", so a thread reads as a way on.
+function threads(c, key) {
+  const list = c.threads[key] || [];
+  if (!list.length) return '';
+  return `<ul class="threads">${list.map((t) => `<li><a class="chain-next thread" href="${esc(t.href)}"><span class="kind">${esc(t.kind)}</span> <span class="w"${t.lang ? ` lang="${t.lang}"` : ''}>${esc(t.name)}</span></a></li>`).join('')}</ul>`;
+}
+
 // ---------- pages ----------
 function paper(p, c) {
   const link = p.url ? `<a class="action" href="${esc(p.url)}" ${ext}>${bracket(c.words.read)}${ARROW}</a>` : '';
@@ -137,6 +145,7 @@ export function renderWork(c) {
         <div class="dh-act">${visit}</div>
       </header>
       ${w.shots.length ? `<div class="plates">${plates(w, c)}</div>` : ''}
+      ${threads(c, `work:${w.id}`)}
       <a class="chain-next" href="${hrefOf('work', next.id)}"><span class="kind">${esc(c.words.next)}</span> <span class="w">${esc(next.name)}</span></a>
     </article>`;
   }).join('');
@@ -151,7 +160,7 @@ export function renderWork(c) {
 export function renderResearch(c) {
   const rows = c.papers.map((p) => {
     const link = p.url ? `<a class="action" href="${esc(p.url)}" ${ext}>${bracket(c.words.read)}${ARROW}</a>` : '';
-    return `<li class="row"><p class="kind">${esc(p.kind)}</p><h2 class="paper-title">${esc(p.name)}</h2><p class="line">${esc(p.line)}</p><div class="row-act">${link}</div></li>`;
+    return `<li class="row" id="paper-${esc(p.slug)}"><p class="kind">${esc(p.kind)}</p><h2 class="paper-title">${esc(p.name)}</h2><div class="row-text"><p class="line">${esc(p.line)}</p>${threads(c, `research:${p.name}`)}</div><div class="row-act">${link}</div></li>`;
   }).join('');
   return `<section class="research" aria-labelledby="research-h">
     <h1 id="research-h" class="sr-only">${esc(c.words.nav.research)}</h1>
@@ -173,10 +182,11 @@ export function renderNotes(c, item = '') {
         <p class="statement-sub">${esc(meta)}</p>
         <div class="reading">${body}</div>
       </article>
+      ${threads(c, `notes:${note.slug}`)}
       <a class="action" href="${hrefOf('notes')}">${bracket(c.words.nav.notes)}</a>
     </section>`;
   }
-  const rows = c.notes.map((n) => `<li class="row"><p class="kind" lang="en">${esc([n.kind, n.date].filter(Boolean).join(' · '))}</p><h2 class="paper-title" lang="en">${esc(n.title)}</h2><p class="line" lang="en">${esc(n.preview)}</p><div class="row-act"><a class="action" href="${hrefOf('notes', n.slug)}">${bracket(c.words.readNote)}${ARROW}</a></div></li>`).join('');
+  const rows = c.notes.map((n) => `<li class="row"><p class="kind" lang="en">${esc([n.kind, n.date].filter(Boolean).join(' · '))}</p><h2 class="paper-title" lang="en">${esc(n.title)}</h2><div class="row-text"><p class="line" lang="en">${esc(n.preview)}</p>${threads(c, `notes:${n.slug}`)}</div><div class="row-act"><a class="action" href="${hrefOf('notes', n.slug)}">${bracket(c.words.readNote)}${ARROW}</a></div></li>`).join('');
   return `<section class="notes" aria-labelledby="notes-h">
     <h1 id="notes-h" class="sr-only">${esc(c.words.nav.notes)}</h1>
     <p class="statement">${esc(c.statements.notes)}</p>

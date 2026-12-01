@@ -228,6 +228,23 @@ await check('selected work: plates on changing grounds; the map frame follows th
   await p.ev('window.scrollTo(0, 0); 1');
 });
 
+await check('threads: a project leads to its paper, its row in view; Odysxi crosses into the day', async () => {
+  await p.ev('location.hash = "#work/wuweism"; 1'); await sleep(1200);
+  const link = '#work-wuweism .threads a[href="#research/masa-methods-of-automated-scientific-analysis"]';
+  // Riffle splits the name into letters and keeps the word for assistive tech in .sr-only: read that.
+  assert.equal(await p.ev(`(() => { const a = document.querySelector('${link}'); return a.querySelector('.kind').textContent + ' ' + (a.querySelector('.sr-only') || a.querySelector('.w')).textContent; })()`), 'Research MASA — Methods of Automated Scientific Analysis', 'the thread names the register, then the piece');
+  await p.ev(`document.querySelector('${link}').click(); 1`); await sleep(1300);
+  const row = await p.ev(`(() => { const r = document.querySelector('#paper-masa-methods-of-automated-scientific-analysis').getBoundingClientRect();
+    return { hash: location.hash, light: document.documentElement.dataset.light, inView: r.top >= 0 && r.bottom <= innerHeight,
+      back: !!document.querySelector('#paper-masa-methods-of-automated-scientific-analysis .threads a[href="#work/wuweism"]') }; })()`);
+  assert.deepEqual(row, { hash: '#research/masa-methods-of-automated-scientific-analysis', light: 'night', inView: true, back: true });
+  await p.shot('22-thread-to-paper');
+  await p.ev('location.hash = "#work/odysxi"; 1'); await sleep(1200);
+  await p.ev(`document.querySelector('#work-odysxi .threads a[href="#archive"]').click(); 1`); await sleep(1000);
+  assert.deepEqual(await p.ev('[location.hash, document.documentElement.dataset.light]'), ['#archive', 'day'], 'the thread crosses the light');
+  await p.ev('location.hash = "#research"; 1'); await sleep(900);
+});
+
 await check('purpose: More on my approach opens Studio\'s own approach page, at night, and leads back', async () => {
   await p.ev('location.hash = "#purpose"; 1'); await sleep(600);
   assert.equal(await p.ev('document.querySelector(".purpose > .action").getAttribute("href")'), '#purpose/approach');

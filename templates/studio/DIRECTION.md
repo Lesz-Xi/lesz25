@@ -53,3 +53,28 @@ Canvas: ?view=canvas&file=untitled-canvas&page=p34&node=n867c28
 **What follows (Claude's reading):** the night ground is one value, `--night` in `styles.css`. The other night shades follow it:
 - the plate is now `#363636` and the surface `#323232`, each still a step above the ground;
 - the deeper night behind a phone still is now `#1E1E1E`, a step below.
+
+---
+
+## Threads (2026-12-02)
+
+**Asked:** "if there's one thing that you would love to integrate to my portfolio: what will it be and why?" (Chief, `/think-different`).
+**Proposed by Claude:** threads. Purpose says "each register keeps the others honest", but no page showed two registers meeting: every link stayed inside its own section. A thread is one quiet line on a piece that names where it meets another.
+**Chief:** "Perfect. Yes, do it" (confirming the five candidate rows, six threads, including the one that rested on Claude's inference).
+
+- **Product soul:** each piece shows where it meets another, and only where Chief has confirmed the meeting.
+- **Cut:**
+  - no graph view;
+  - no automatic "related";
+  - no counts;
+  - no new rail item;
+  - nothing toward Photography until Chief names a thread there.
+- **The threads (`threads.js`, each with its basis):**
+  - Wu-Weism / MASA ↔ the MASA white paper;
+  - Relics ↔ Twin-Sparrow;
+  - Relics ↔ 2041;
+  - Odysxi ↔ the Archive, the one that crosses from night into day;
+  - "What My Hands Knew First" ↔ ThesisLens;
+  - Twin-Sparrow ↔ Continuous Valence-Corrected Intelligence.
+- **Acceptance test:** a first-time visitor, asked how the research relates to what he builds, names a specific pair.
+- **Canvas:** page `p34`, "Threads · Selected work · Wu-Weism leads to its paper" and "Threads · Research · the paper leads back".

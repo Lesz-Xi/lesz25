@@ -70,6 +70,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 | Map | The map's frame follows the view, 0.35 s | Where you are | No transition |
 
 - **The field moves on the compositor:** while the Archive moves, a card changes only its transform, opacity and visibility. Its depth order (its own z), size and picture are written once. The rest of the field recedes during focus by fading to 20 %, never by a painted wash. A card fades in only once its still is decoded, so no card is ever drawn without its picture. The window of cubes is measured from where planes really sit and from the view's own width, so cards come and go only out of sight (the flicker on clicking and closing, fixed 2026-12-01).
+- **Threads** (`threads.js`, Chief, 2026-12-02): a piece that meets another names it in one line, in the voice of "( Next )": the far end's register in grey (the rail's own word), then its name in ink. They appear at a dossier's foot above Next, under a paper's or note's line, and at the end of a note. A thread to the Archive crosses the light. No counts and no graph.
 - **Nothing plays by itself:** every movement answers scrolling, dragging, pointing or a click.
 - **What is refused:** readouts, counters, percentages and hints that narrate a gesture.
 - **No scrollbars:** hidden everywhere (Chief, 2026-12-01). Pages still scroll natively; on Selected work the map says where you are.

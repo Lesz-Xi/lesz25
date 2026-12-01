@@ -12,6 +12,7 @@ const field = await import('../templates/studio/field.js');
 const { LANGUAGES, setLang, t } = await import('../src/i18n.js');
 const { content, statements, still } = await import('../templates/studio/content.js');
 const { renderArchive } = await import('../src/data.js');
+const { THREADS } = await import('../templates/studio/threads.js');
 const render = await import('../templates/studio/render.js');
 const { TEMPLATES } = await import('../templates/studio/archive-data.js');
 const { WORK_MEDIA } = await import('../templates/studio/work-media.js');
@@ -343,6 +344,35 @@ test('Sunrise & Sunset reads "Collections" in Studio; Philippines keeps "Davao";
   assert.equal(t('album.sunset.place'), 'Davao', 'the original portfolio still says Davao');
   assert.match(render.renderPhotography(c, 'sunset'), /<p class="statement-sub">Collections<\/p>/);
   assert.match(render.renderPhotography(c), /<span class="cap-t">Sunrise &amp; Sunset<\/span><span class="cap-l">Collections<\/span>/);
+});
+
+test('threads: the six Chief confirmed, each shown on both ends in the rail\'s own words, none pointing at nothing', () => {
+  assert.equal(THREADS.length, 6);
+  for (const th of THREADS) assert.ok(th.basis && th.ends.length === 2, JSON.stringify(th));
+  assert.match(THREADS.find((th) => th.ends.includes('research:Continuous Valence-Corrected Intelligence')).basis, /confirmed by Chief/, 'the inferred one says whose word it rests on');
+  for (const { code } of LANGUAGES) {
+    setLang(code);
+    const c = content(code); // throws if a thread names something the site does not have
+    for (const [key, list] of Object.entries(c.threads)) for (const t of list) {
+      assert.ok([c.words.nav.work, c.words.nav.research, c.words.nav.notes, c.words.nav.archive].includes(t.kind), `${code} ${key}: ${t.kind}`);
+      assert.match(t.href, /^#(work|research|notes|archive)/);
+    }
+  }
+  setLang('en');
+  const c = content('en');
+  const work = render.renderWork(c), research = render.renderResearch(c);
+  const dossier = (id) => work.slice(work.indexOf(`id="work-${id}"`), work.indexOf('</article>', work.indexOf(`id="work-${id}"`)));
+  assert.match(dossier('wuweism'), /href="#research\/masa-methods-of-automated-scientific-analysis"/);
+  assert.match(dossier('odysxi'), /href="#archive"><span class="kind">Archive<\/span> <span class="w">Odysxi<\/span>/, 'the one thread that crosses into the day');
+  assert.match(dossier('relics'), /href="#work\/twin-sparrow"[\s\S]*href="#work\/2041"/);
+  assert.match(dossier('twin-sparrow'), /href="#work\/relics"[\s\S]*href="#research\/continuous-valence-corrected-intelligence"/);
+  assert.match(dossier('thesislens'), /href="#notes\/what-my-hands-knew-first"/);
+  assert.doesNotMatch(dossier('groundwork'), /class="threads"/, 'a piece with no confirmed thread shows none');
+  assert.match(research, /id="paper-masa-methods-of-automated-scientific-analysis"[\s\S]*?href="#work\/wuweism"/);
+  assert.match(research, /id="paper-continuous-valence-corrected-intelligence"[\s\S]*?href="#work\/twin-sparrow"/);
+  assert.match(render.renderNotes(c, 'what-my-hands-knew-first'), /href="#work\/thesislens"/);
+  assert.match(render.renderNotes(c), /href="#work\/thesislens"/);
+  assert.equal((work.match(/class="chain-next thread"/g) || []).length, 8, 'eight thread links in Selected work (Wu-Weism 1, Relics 2, Twin-Sparrow 2, 2041 1, Odysxi 1, ThesisLens 1)');
 });
 
 test('purpose leads to its own approach page inside Studio; the contact address is Studio\'s', () => {

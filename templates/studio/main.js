@@ -89,6 +89,13 @@ function mount(route) {
     workMap = mountWorkMap(view.querySelector('.work'), { reduced: reduced() });
     if (route.item) scrollToDossier(route.item, true);
   }
+  if (route.page === 'research' && route.item) scrollToPaper(route.item, true);
+}
+
+// A thread to a paper opens Research with that paper's row in the middle of the window.
+function scrollToPaper(slug, instant) {
+  const el = view.querySelector(`#paper-${CSS.escape(slug)}`);
+  if (el) el.scrollIntoView({ behavior: instant || reduced() ? 'auto' : 'smooth', block: 'center' });
 }
 
 function scrollToDossier(id, instant) {
@@ -100,9 +107,10 @@ function route({ first = false } = {}) {
   const next = parseRoute(location.hash);
   if (current && routeKey(current) === routeKey(next)) return;
   // A move inside the same page keeps the page: the Archive flies, the dossiers scroll.
-  if (current && current.page === next.page && (next.page === 'archive' || next.page === 'work')) {
+  if (current && current.page === next.page && (next.page === 'archive' || next.page === 'work' || next.page === 'research')) {
     if (next.page === 'archive' && archive) { if (next.item) archive.select(next.item); else archive.release(); }
     if (next.page === 'work' && next.item) scrollToDossier(next.item);
+    if (next.page === 'research' && next.item) scrollToPaper(next.item);
     current = next;
     return;
   }
