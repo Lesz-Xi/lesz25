@@ -21,6 +21,15 @@
 - **Departs from Mubien:** Mubien lets the same template repeat in view. Studio shows each template at most once on screen, places one card a cell, and deals a new arrangement each visit.
 - **One deliberate change:** decay is scaled by elapsed time, so the glide feels the same at any refresh rate.
 
+## The tab icon: the Xi eye
+- **Source:** Chief's own mark, study 04 "Xi eye" on the XI Lab Canvas (`untitled-canvas`, page `p8` "Odysxi Logo", node `nfa433d`, the sheet "Three more, from the name"): Ξ drawn as an eye, its top and bottom bars bent into lids, the middle bar the pupil. Chosen for Studio's tab on 2026-12-02 in place of the shared `>_` mark (`/web_profile_code.svg`, which the original portfolio keeps).
+- **Redrawn as a vector:** the sheet is a picture on the Canvas, and the Lab has no vector of this study, so `public/studio/xi-eye.svg` is redrawn from measurements of the sheet at 2×:
+  - each lid is a 110° arc of radius 39.6 at stroke 7.5, with ends cut square to the arc;
+  - the pupil is a 23.8 × 7.2 bar.
+  - It matches the sheet's proportions: width to height 1.276 against 1.275, the pupil 0.33 of the width against 0.34, the stroke 0.107 against 0.108.
+- **Colour:** ink `#111110` by day; Studio's night ink `#E8E5DF` in a dark browser.
+- **PNG fallbacks:** `xi-eye-32.png` (ink on clear) and `xi-eye-180.png` (the home-screen icon, ink on the day ground), drawn from the SVG by Chrome with `node scripts/studio-icon.mjs`.
+
 ## Selected work: Chief's own project sites
 - **Sources:** Groundwork, Odysxi, Relics, Wu-Weism, Seismic Observation (TSRA) and ThesisLens, each from its public link in Quiet's work records. Captured 2026-12-01 with Chief's approval by `node scripts/studio-capture.mjs` in a fresh headless Chrome profile (no cookies, no sign-in).
 - **Three stills each, with a thumbnail for the map:**

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-38 -38 76 76">
+  <!-- The Xi eye: Ξ drawn as an eye, its top and bottom bars bent into lids, the middle bar the pupil.
+       Chief's mark, study 04 on the XI Lab Canvas (untitled-canvas, page p8, node nfa433d, "Three more, from the name"),
+       redrawn as a vector from that sheet: each lid a 110° arc of radius 39.6 with square ends, the pupil a 23.8 × 7.2 bar.
+       Ink by day, Studio's night ink in a dark browser. -->
+  <style>.m{fill:none;stroke:#111110;stroke-width:7.5}.p{fill:#111110}@media (prefers-color-scheme:dark){.m{stroke:#E8E5DF}.p{fill:#E8E5DF}}</style>
+  <path class="m" d="M-32.4-7A39.575 39.575 0 0 1 32.4-7"/>
+  <path class="m" d="M-32.4 7A39.575 39.575 0 0 0 32.4 7"/>
+  <rect class="p" x="-11.9" y="-3.6" width="23.8" height="7.2"/>
+</svg>
