@@ -360,6 +360,20 @@ test('purpose leads to its own approach page inside Studio; the contact address 
   assert.doesNotMatch(all, /gmail/i, 'the old address is gone from Studio');
 });
 
+test('the tab shows the Xi eye: Studio\'s own icon, with its PNG fallbacks; the shared >_ mark stays for the original', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(`${root}templates/studio/index.html`, 'utf8');
+  const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"?]+)/g)].map((m) => m[1]);
+  assert.deepEqual(icons, ['/studio/xi-eye.svg', '/studio/xi-eye-32.png', '/studio/xi-eye-180.png']);
+  assert.doesNotMatch(html, /web_profile_code/, 'Studio no longer uses the shared >_ mark');
+  for (const f of icons) await access(`${root}public${f}`);
+  const svg = await readFile(`${root}public/studio/xi-eye.svg`, 'utf8');
+  assert.equal((svg.match(/<path class="m"/g) || []).length, 2, 'two lids');
+  assert.match(svg, /<rect class="p"/, 'and the pupil');
+  assert.match(svg, /prefers-color-scheme:dark/, 'it turns light in a dark browser');
+  await access(`${root}public/web_profile_code.svg`);
+});
+
 test('the English edition in index.html matches its renderer', () => {
   assert.match(run('scripts/studio-sync.mjs', '--check'), /matches its renderer/);
 });
