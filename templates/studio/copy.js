@@ -6,6 +6,7 @@
 export const STUDIO_COPY = Object.freeze({
   en: {
     shotHome: 'its home page', shotScroll: 'further down its home page', shotPhone: 'on a phone', shotApp: 'the app at work',
+    placeCollections: 'Collections',
     homeDay: 'I design and make photographs.',
     homeNight: 'I build software and study how systems reason.',
     openTemplate: 'Open the template',
@@ -16,6 +17,7 @@ export const STUDIO_COPY = Object.freeze({
   },
   de: {
     shotHome: 'die Startseite', shotScroll: 'weiter unten auf der Startseite', shotPhone: 'auf dem Smartphone', shotApp: 'die App bei der Arbeit',
+    placeCollections: 'Sammlungen',
     homeDay: 'Ich gestalte und fotografiere.',
     homeNight: 'Ich entwickle Software und untersuche, wie Systeme schlussfolgern.',
     openTemplate: 'Vorlage öffnen',
@@ -26,6 +28,7 @@ export const STUDIO_COPY = Object.freeze({
   },
   fr: {
     shotHome: 'sa page d’accueil', shotScroll: 'plus bas sur sa page d’accueil', shotPhone: 'sur un téléphone', shotApp: 'l’application au travail',
+    placeCollections: 'Collections',
     homeDay: 'Je fais du design et des photographies.',
     homeNight: 'Je développe des logiciels et j’étudie le raisonnement des systèmes.',
     openTemplate: 'Ouvrir le modèle',
@@ -36,6 +39,7 @@ export const STUDIO_COPY = Object.freeze({
   },
   it: {
     shotHome: 'la sua home page', shotScroll: 'più in basso nella home page', shotPhone: 'su un telefono', shotApp: 'l’app al lavoro',
+    placeCollections: 'Collezioni',
     homeDay: 'Mi occupo di design e fotografo.',
     homeNight: 'Sviluppo software e studio come ragionano i sistemi.',
     openTemplate: 'Apri il template',
@@ -46,6 +50,7 @@ export const STUDIO_COPY = Object.freeze({
   },
   zh: {
     shotHome: '首页', shotScroll: '首页靠下的部分', shotPhone: '手机上的样子', shotApp: '应用的工作画面',
+    placeCollections: '合集',
     homeDay: '我做设计，也拍摄照片。',
     homeNight: '我开发软件，研究系统如何推理。',
     openTemplate: '打开模板',
@@ -56,6 +61,7 @@ export const STUDIO_COPY = Object.freeze({
   },
   ja: {
     shotHome: 'ホームページ', shotScroll: 'ホームページの下の方', shotPhone: 'スマートフォンで', shotApp: '作業中のアプリ画面',
+    placeCollections: 'コレクション',
     homeDay: 'デザインをし、写真を撮っています。',
     homeNight: 'ソフトウェアをつくり、システムがどう推論するかを研究しています。',
     openTemplate: 'テンプレートを開く',
