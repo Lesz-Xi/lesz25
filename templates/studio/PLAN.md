@@ -41,7 +41,11 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 
 - **Boundary check:** `scripts/studio-boundary.mjs` fails if any path in the first row differs from `origin/main`. It runs in Studio's checks.
 - **No new dependencies:** no Three.js, GSAP, Lenis or framework. The work is vanilla ES modules and Vite, as the project already requires.
-- **No commit, push or deploy** without Chief's word. `/` stays Quiet; Studio lives at `/templates/studio/` until Chief decides otherwise.
+- **No commit, push or deploy** without Chief's word.
+- **Where it lives (Chief, 2026-12-01):** https://lesz25.com/ now serves Studio. `vercel.json` rewrites `/` to Studio's built page, so the original portfolio's files (root `index.html`, Quiet, its sync and tests) stay as they were.
+  - Quiet remains at `/templates/quiet/` and ocean at `/templates/ocean/`.
+  - Locally, `npm run dev` still shows Quiet at `/`; Studio is at `/templates/studio/`.
+  - Undo by deleting `vercel.json`.
 
 ---
 
