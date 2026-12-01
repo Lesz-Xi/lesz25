@@ -78,3 +78,17 @@ Canvas: ?view=canvas&file=untitled-canvas&page=p34&node=n867c28
   - Twin-Sparrow ↔ Continuous Valence-Corrected Intelligence.
 - **Acceptance test:** a first-time visitor, asked how the research relates to what he builds, names a specific pair.
 - **Canvas:** page `p34`, "Threads · Selected work · Wu-Weism leads to its paper" and "Threads · Research · the paper leads back".
+
+---
+
+## Home's two lines (2026-12-02)
+
+**Asked:** "is there a way we can polish this that would ideally make the sentence or context ideally connected?" (Chief, `/think-different`). Sketched on the Canvas as fork `k01b141`, "How should Home's two lines read as one thought across the hinge?", each way drawn from the real Home page.
+
+- Chosen: **Way 1 · One sentence across the hinge** (Chief, in conversation: "I like way 1, Chief"). The day line ends on a comma, so you cross into the night to finish it: "I design and make photographs, / and build software to study how systems reason." It is closest to the approved description; "to study" makes the software the way he studies.
+- Set aside: **Way 2 · By day, by night**. The lines name the light they stand in, so the site's own law joins them. Plain and symmetrical, but it risks the "by day a banker" ring.
+- Set aside: **Way 3 · To see, to ask why**. Each line ends on its purpose, in Purpose's own words. The halves join by parallel: the most meaning, and the most words. This was Claude's pick.
+
+The ways not chosen keep their gestures here, so one can come along if the chosen way must change.
+
+The five translations are Claude's drafts, each one sentence across the hinge, for Chief's review.
