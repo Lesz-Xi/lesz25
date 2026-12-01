@@ -52,6 +52,10 @@ export const workStill = (id, kind, thumb = false) => `/studio/work/${id}-${kind
 export const still = (slug, size = 's') =>
   (size === 'm' ? `/studio/archive/${slug}-day-m.webp` : `/studio/archive/${slug}-day-s.jpg`);
 
+// Where Studio names an album's place differently from the shared records (Chief, 2026-12-01): Sunrise & Sunset
+// reads "Collections". Only that album; Philippines keeps the shared "Davao", and src/i18n.js is untouched.
+const PLACE = Object.freeze({ sunset: 'placeCollections' });
+
 export function content(locale) {
   const q = copyFor(locale);
   const s = studioCopy(locale);
@@ -72,7 +76,7 @@ export function content(locale) {
     notes: notes(),
     templates: TEMPLATES.map((tpl) => ({ ...tpl, href: TEMPLATE_URL(tpl.slug), tierLabel: tpl.tier === 'flagship' ? s.flagship : s.standard })),
     albums: albums.map((a) => ({
-      id: a.id, title: t(`album.${a.id}.title`), place: t(`album.${a.id}.place`), cover: a.cover, images: a.images,
+      id: a.id, title: t(`album.${a.id}.title`), place: PLACE[a.id] ? s[PLACE[a.id]] : t(`album.${a.id}.place`), cover: a.cover, images: a.images,
     })),
     // A project shows the stills captured from its public site; one without a site shows its head only.
     work: workFor(locale).map((w) => ({ ...w, status: w.statusKey ? t(w.statusKey) : '', shots: (WORK_MEDIA[w.id] && WORK_MEDIA[w.id].shots) || [] })),

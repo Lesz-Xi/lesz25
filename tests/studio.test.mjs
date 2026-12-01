@@ -9,7 +9,7 @@ globalThis.document = globalThis.document || { documentElement: {}, querySelecto
 
 const { parseRoute, lightOf, hrefOf, PAGES } = await import('../templates/studio/routes.js');
 const field = await import('../templates/studio/field.js');
-const { LANGUAGES, setLang } = await import('../src/i18n.js');
+const { LANGUAGES, setLang, t } = await import('../src/i18n.js');
 const { content, statements, still } = await import('../templates/studio/content.js');
 const { renderArchive } = await import('../src/data.js');
 const render = await import('../templates/studio/render.js');
@@ -328,6 +328,21 @@ test('notes: Chief\'s essay is carried whole from the original, read on its own 
   assert.match(render.renderStatic(c), /id="notes\/what-my-hands-knew-first"/, 'readable without JavaScript too');
   for (const { code } of LANGUAGES) { setLang(code); const k = content(code); assert.match(render.renderNotes(k, n.slug), /<article lang="en">/, code); }
   setLang('en');
+});
+
+test('Sunrise & Sunset reads "Collections" in Studio; Philippines keeps "Davao"; the shared record is untouched', () => {
+  for (const { code } of LANGUAGES) {
+    setLang(code);
+    const c = content(code);
+    const place = (id) => c.albums.find((a) => a.id === id).place;
+    assert.ok(place('sunset') && place('sunset') === c.words.placeCollections, `${code} sunset`);
+    assert.equal(place('philippines'), t('album.philippines.place'), `${code} philippines`);
+  }
+  setLang('en');
+  const c = content('en');
+  assert.equal(t('album.sunset.place'), 'Davao', 'the original portfolio still says Davao');
+  assert.match(render.renderPhotography(c, 'sunset'), /<p class="statement-sub">Collections<\/p>/);
+  assert.match(render.renderPhotography(c), /<span class="cap-t">Sunrise &amp; Sunset<\/span><span class="cap-l">Collections<\/span>/);
 });
 
 test('purpose leads to its own approach page inside Studio; the contact address is Studio\'s', () => {

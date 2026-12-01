@@ -56,7 +56,9 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
   };
   const shot = async (name) => { if (!SHOTS) return; const r = await s('Page.captureScreenshot', { format: 'png' }); await writeFile(join(SHOTS, `${name}.png`), Buffer.from(r.data, 'base64')); };
   const close = () => send('Target.closeTarget', { targetId });
-  return { s, ev, go, mouse, key, shot, close };
+  // Wait for a condition in the page, up to ms, instead of guessing a beat (a cold production load is slower).
+  const until = async (expression, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expression)) return true; await sleep(50); } return false; };
+  return { s, ev, go, mouse, key, shot, close, until };
 }
 async function check(name, fn) {
   try { await fn(); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name}: ${e.message}`); }
@@ -493,8 +495,10 @@ await check('a phone: a tap flies to a template above its panel, without flicker
 for (const lang of ['ja', 'zh', 'de']) {
   await check(`${lang}: the rail, statements and panel are in ${lang}, nothing wraps or overflows`, async () => {
     const q = await page({ lang });
-    await q.go('#/'); await sleep(700);
-    assert.equal(await q.ev('document.documentElement.lang'), lang);
+    await q.go('#/');
+    // A stored language applies once Studio's script runs: about 0.66 s on a cold load of the live site, 0.25 s warm.
+    assert.ok(await q.until(`document.documentElement.lang === '${lang}'`), `the page never turned ${lang}`);
+    await sleep(300);
     const railWraps = await q.ev('[...document.querySelectorAll(".rail-nav .rail-link")].filter((a) => a.getBoundingClientRect().height > 24).length');
     assert.equal(railWraps, 0, 'a rail item wraps');
     const overflow = await q.ev('[...document.querySelectorAll(".statement, .line, .paper-title")].filter((e) => e.scrollWidth > e.clientWidth + 1).length');
