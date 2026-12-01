@@ -15,7 +15,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 | `--hair` | `#E6E6E3` | `rgba(232,229,223,.14)` | Rules inside a chapter |
 | `--plate` | `#E8E8E4` | `#1E1C1A` | A picture's place before it loads |
 | `--surface` | `#F0F0ED` | `#1A1918` | The Archive's panel; a raised plate |
-| `--accent` | `#B94708` | `#FB923C` | **Only** the link arrow ↗: the portfolio's own colour |
+| `--accent` | `#B94708` | `#FB923C` | The link arrow ↗, and a label's letters only while Riffle runs: the portfolio's own colour |
 
 - **The hinge's night half:** a fixed panel (`.night-half`, 36 vw) that stays put while the page scrolls.
 - **Deeper night:** `#080807`, used once, behind a project's phone still.
@@ -51,17 +51,19 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 | The light | Ground and ink cross over, 0.6 s, `cubic-bezier(.19,1,.22,1)` | You changed mind | At once |
 | A page | Fades in, 0.3 s (0.6 s when the light changes) | Arrived | At once |
 | Rail hover | Grey → ink, 0.2 s | Available | Same, no transition |
+| The dot | A 4 px ink dot grows in the margin left of a label, 0.35 s: on the current page and project, and on any nav item or button under the pointer or focus. It replaces every underline | This one | At once |
+| Riffle (the Lab's `core-riffle`) | On hover, focus or a touch press, each letter of a nav or button label runs through the word's own letters (4–6 turns, 0.045 s each, 0.03 s apart, left to right) and lands on itself, in the accent while it runs; letters keep their widths | Alive, ready | Nothing riffles |
 | Archive | Scroll through depth, drag with momentum, cursor lean ±120 px; a click flies 1.2 s `cubic-bezier(.771,.029,.189,1.007)` and the panel wipes in 0.45 s | This one | Opens as the flat Index; flights are instant |
 | Photography | The second card of a pair rises 1.15× as fast; the picture drifts ±5.5 % in its frame; captions ink in from 0.1 | They settle at the middle | Still |
-| Ridge and map | The current tick lengthens; the map's frame follows the view, 0.35 s | Where you are | No transition |
+| Map | The map's frame follows the view, 0.35 s | Where you are | No transition |
 
 - **Nothing plays by itself:** every movement answers scrolling, dragging, pointing or a click.
 - **What is refused:** readouts, counters, percentages and hints that narrate a gesture.
+- **No scrollbars:** hidden everywhere (Chief, 2026-12-01). Pages still scroll natively; on Selected work the map says where you are.
 
 ## Breakpoints
 
 | Width | What changes |
 | --- | --- |
 | ≤ 1240 px | The work map hides |
-| ≤ 1100 px | The ridge hides |
 | ≤ 860 px | Phone layout: the rail folds into "( Menu )"; hinge pages stack day over night; Photography takes one column with half the rise; the Archive zooms out (0.45) and keeps at most 48 cards |

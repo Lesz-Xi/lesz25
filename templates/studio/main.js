@@ -8,7 +8,7 @@ import { renderRail, renderRailAside, renderPage } from './render.js';
 import { mountArchive } from './archive.js';
 import { mountRise } from './rise.js';
 import { mountWorkMap } from './workmap.js';
-import { mountRidge } from './ridge.js';
+import { armRiffle, prepareRiffle, relabel } from './riffle.js';
 
 const html = document.documentElement;
 const rail = document.querySelector('[data-rail]');
@@ -22,7 +22,6 @@ let archive = null;
 let dossierWatch = null;
 let rise = null;
 let workMap = null;
-let ridge = null;
 
 const routeKey = (r) => `${r.page}/${r.item}`;
 
@@ -40,6 +39,7 @@ function markRail(page, item) {
   aside.dataset.for = page;
   aside.innerHTML = renderRailAside(c, page, item);
   if (page === 'archive') aside.querySelector('[data-archive-mode]').addEventListener('click', toggleIndex);
+  prepareRiffle(rail, { reduced });
   rail.classList.remove('is-open');
   rail.querySelector('.rail-menu').setAttribute('aria-expanded', 'false');
 }
@@ -49,7 +49,7 @@ function toggleIndex(e) {
   const on = archive.setIndexMode(!archive.indexMode);
   const b = e.currentTarget;
   b.setAttribute('aria-pressed', String(on));
-  b.querySelector('.w').textContent = on ? c.words.field : c.words.index;
+  relabel(b, on ? c.words.field : c.words.index, { reduced });
   window.scrollTo(0, 0);
 }
 
@@ -58,7 +58,6 @@ function teardown() {
   if (dossierWatch) { dossierWatch.disconnect(); dossierWatch = null; }
   if (rise) { rise.destroy(); rise = null; }
   if (workMap) { workMap.destroy(); workMap = null; }
-  if (ridge) { ridge.destroy(); ridge = null; }
 }
 
 function mount(route) {
@@ -71,13 +70,12 @@ function mount(route) {
     if (reduced()) {
       const b = rail.querySelector('[data-archive-mode]');
       b.setAttribute('aria-pressed', 'true');
-      b.querySelector('.w').textContent = c.words.field;
+      relabel(b, c.words.field, { reduced });
     }
     window.__studioArchive = archive;
   }
   if (route.page === 'photography') {
     rise = mountRise(view.querySelector('.photo'), { reduced: reduced() });
-    ridge = mountRidge(view.querySelector('.photo'), { reduced: reduced() });
   }
   if (route.page === 'work') {
     dossierWatch = new IntersectionObserver((entries) => {
@@ -110,14 +108,17 @@ function route({ first = false } = {}) {
   }
   if (current) scrollMemory.set(routeKey(current), window.scrollY);
   const lightChanges = !current || lightOf(current.page) !== lightOf(next.page);
+  html.dataset.page = next.page;
   setLight(lightOf(next.page), first || reduced());
   teardown();
   view.innerHTML = renderPage(c, next);
   markRail(next.page, next.item);
-  document.title = next.page === 'home' ? c.words.name : `${c.words.nav[next.page]} — ${c.words.name}`;
+  const pageTitle = next.page === 'purpose' && next.item === 'approach' ? c.purpose.heading : c.words.nav[next.page];
+  document.title = next.page === 'home' ? c.words.name : `${pageTitle} — ${c.words.name}`;
   current = next;
   window.scrollTo(0, scrollMemory.get(routeKey(next)) || 0);
   mount(next);
+  prepareRiffle(view, { reduced });
   if (!first) {
     const h = view.querySelector('h1');
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -134,6 +135,7 @@ function boot() {
     rail.classList.toggle('is-open', open);
     e.currentTarget.setAttribute('aria-expanded', String(open));
   });
+  armRiffle(document, { reduced });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   route({ first: true });
   window.addEventListener('hashchange', () => route());

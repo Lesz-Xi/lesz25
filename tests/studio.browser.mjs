@@ -76,6 +76,12 @@ await check('home stands on the hinge: day half, night half, rail', async () => 
   assert.equal(await p.ev('document.documentElement.dataset.light'), 'hinge');
   assert.equal(await p.ev('getComputedStyle(document.querySelector(".night-half")).opacity'), '1');
   assert.equal(await p.ev('document.querySelectorAll(".rail-nav [data-page]").length'), 6);
+  const spec = await p.ev(`(() => { const f = document.querySelector('.specimen .frame').getBoundingClientRect(); const i = document.querySelector('.specimen img');
+    return { w: f.width, h: f.height, loaded: i.complete && i.naturalWidth > 0, href: document.querySelector('.specimen').getAttribute('href'), paper: document.querySelector('.half-night .paper-title').textContent }; })()`);
+  assert.ok(spec.w > spec.h * 1.2, `the feature card is landscape (${spec.w}×${spec.h})`);
+  assert.ok(spec.loaded, 'the feature photograph loads');
+  assert.equal(spec.href, '#photography/switzerland');
+  assert.equal(spec.paper, 'Continuous Valence-Corrected Intelligence');
   await p.shot('01-home');
 });
 
@@ -83,13 +89,49 @@ await check('the rail holds still across pages; the light changes with the mind'
   await p.ev('window.__railMark = document.querySelector("[data-rail]"); window.__railBox = JSON.stringify(document.querySelector(".rail-nav").getBoundingClientRect()); 1');
   const seen = {};
   for (const [hash, light] of [['#research', 'night'], ['#photography', 'day'], ['#work', 'night'], ['#about', 'hinge'], ['#purpose', 'night']]) {
-    await p.ev(`location.hash = "${hash}"; 1`); await sleep(250);
+    await p.ev(`location.hash = "${hash}"; 1`); await sleep(500); // past the 0.35 s dot transition
     seen[hash] = await p.ev('document.documentElement.dataset.light');
     assert.equal(seen[hash], light, `${hash} should be ${light}`);
     assert.ok(await p.ev('window.__railMark === document.querySelector("[data-rail]")'), 'the rail element was replaced');
     assert.equal(await p.ev('JSON.stringify(document.querySelector(".rail-nav").getBoundingClientRect())'), await p.ev('window.__railBox'), 'the rail moved');
     assert.equal(await p.ev(`document.querySelector('.rail-nav [aria-current="page"]').dataset.page`), hash.slice(1));
+    const mark = await p.ev(`(() => { const a = document.querySelector('.rail-nav [aria-current="page"]'); const d = getComputedStyle(a, '::before');
+      return { underline: getComputedStyle(a.querySelector('.w')).textDecorationLine, w: d.width, r: d.borderRadius, others: [...document.querySelectorAll('.rail-nav .rail-link:not([aria-current])')].map((x) => getComputedStyle(x, '::before').transform) }; })()`);
+    assert.equal(mark.underline, 'none', 'the current page is not underlined');
+    assert.equal(mark.w, '4px', 'a small dot marks it'); assert.equal(mark.r, '50%');
+    assert.ok(mark.others.every((t) => t === 'matrix(0, 0, 0, 0, 0, 0)'), `only the current page has a dot: ${mark.others}`);
+    assert.equal(await p.ev('getComputedStyle(document.documentElement).scrollbarWidth + getComputedStyle(document.body).scrollbarWidth'), 'nonenone', 'no scrollbar');
   }
+});
+
+await check('riffle: a hovered label runs through its own letters in the accent and lands, without moving', async () => {
+  await p.ev('location.hash = "#research"; 1'); await sleep(700);
+  const box = await p.ev(`(() => { const a = document.querySelector('.rail-nav [data-page=photography]'); const b = a.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; })()`);
+  await p.mouse('mouseMoved', 900, 600); await sleep(100);
+  await p.mouse('mouseMoved', box.x, box.y); await sleep(90);
+  const mid = await p.ev(`(() => { const a = document.querySelector('.rail-nav [data-page=photography]');
+    return { running: a.querySelectorAll('.rf-c.is-running').length, shown: [...a.querySelectorAll('.rf-c')].map((c) => c.textContent).join(''), color: getComputedStyle(a.querySelector('.rf-c.is-running') || a).color,
+      w: a.getBoundingClientRect().width, name: a.querySelector('.sr-only').textContent, dot: getComputedStyle(a, '::before').transform }; })()`);
+  await p.shot('14-riffle-mid');
+  assert.ok(mid.running > 0, 'letters are running');
+  assert.notEqual(mid.shown, 'Photography', 'the word is mid-riffle');
+  assert.equal(mid.color, 'rgb(251, 146, 60)', 'in the accent while it runs (night)');
+  assert.ok(Math.abs(mid.w - box.w) < 0.5, `the word never moves (${box.w} → ${mid.w})`);
+  assert.equal(mid.name, 'Photography', 'assistive technology still reads the word');
+  assert.notEqual(mid.dot, 'matrix(0, 0, 0, 0, 0, 0)', 'a hovered nav item gets the dot');
+  await sleep(700);
+  const end = await p.ev(`(() => { const a = document.querySelector('.rail-nav [data-page=photography]'); return { running: a.querySelectorAll('.rf-c.is-running').length, shown: [...a.querySelectorAll('.rf-c')].map((c) => c.textContent).join('') }; })()`);
+  assert.equal(end.running, 0); assert.equal(end.shown, 'Photography', 'it lands on itself');
+});
+
+await check('buttons: a hovered action gets the dot, never an underline', async () => {
+  const b = await p.ev(`(() => { const a = document.querySelector('.galley .action'); const r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await p.mouse('mouseMoved', b.x, b.y); await sleep(450);
+  const st = await p.ev(`(() => { const a = document.querySelector('.galley .action'); return { dot: getComputedStyle(a, '::before').transform, w: getComputedStyle(a, '::before').width, line: getComputedStyle(a.querySelector('.w')).textDecorationLine }; })()`);
+  await p.shot('15-button-dot');
+  assert.equal(st.dot, 'matrix(1, 0, 0, 1, 0, 0)'); assert.equal(st.w, '4px'); assert.equal(st.line, 'none');
+  await p.mouse('mouseMoved', 900, 900); await sleep(400);
+  assert.equal(await p.ev(`getComputedStyle(document.querySelector('.galley .action'), '::before').transform`), 'matrix(0, 0, 0, 0, 0, 0)', 'the dot leaves with the pointer');
 });
 
 await check('research is the galley; work chains eight dossiers; photography pairs six albums', async () => {
@@ -128,18 +170,6 @@ await check('photography: the second card of a pair rises faster, the picture dr
   await p.ev('window.scrollTo(0, 0); 1');
 });
 
-await check('photography: the ridge names each album and brings it to the middle', async () => {
-  await p.ev('location.hash = "#/"; 1'); await sleep(300);
-  await p.ev('location.hash = "#photography"; 1'); await sleep(700);
-  assert.equal(await p.ev('document.querySelectorAll("[data-ridge] .tick").length'), 6);
-  assert.equal(await p.ev('document.querySelector("[data-ridge] [aria-current]").dataset.ridgeTo'), 'switzerland');
-  await p.ev('document.querySelector("[data-ridge-to=sunset]").click(); 1'); await sleep(1400);
-  const mid = await p.ev(`(() => { const b = document.querySelector('[data-album=sunset]').getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - innerHeight / 2); })()`);
-  assert.ok(mid < 120, `sunset should sit near the middle (${mid}px off)`);
-  assert.equal(await p.ev('document.querySelector("[data-ridge] [aria-current]").dataset.ridgeTo'), 'sunset');
-  await p.ev('window.scrollTo(0, 0); 1');
-});
-
 await check('selected work: plates on changing grounds; the map frame follows the scroll', async () => {
   await p.ev('location.hash = "#work"; 1'); await sleep(900);
   assert.ok(await p.ev('document.querySelectorAll(".plate").length') >= 18);
@@ -154,6 +184,31 @@ await check('selected work: plates on changing grounds; the map frame follows th
   await p.ev('window.scrollTo(0, 0); 1');
 });
 
+await check('purpose: More on my approach opens Studio\'s own approach page, at night, and leads back', async () => {
+  await p.ev('location.hash = "#purpose"; 1'); await sleep(600);
+  assert.equal(await p.ev('document.querySelector(".purpose > .action").getAttribute("href")'), '#purpose/approach');
+  await p.ev('document.querySelector(".purpose > .action").click(); 1'); await sleep(700);
+  assert.equal(await p.ev('location.hash'), '#purpose/approach');
+  assert.equal(await p.ev('location.pathname'), '/templates/studio/', 'still in Studio');
+  assert.equal(await p.ev('document.documentElement.dataset.light'), 'night');
+  assert.equal(await p.ev('document.querySelector("#view h1").textContent'), 'My approach');
+  assert.equal(await p.ev('document.querySelectorAll(".approach .reading p").length'), 3);
+  assert.equal(await p.ev(`document.querySelector('.rail-nav [aria-current="page"]').dataset.page`), 'purpose');
+  assert.equal(await p.ev('document.title'), 'My approach — Rhine Tague');
+  assert.equal(await p.ev('document.activeElement.id'), 'approach-h', 'focus moved to the heading');
+  assert.equal(await p.ev('getComputedStyle(document.activeElement).outlineStyle'), 'none', 'the focused heading draws no ring');
+  await p.shot('17-approach');
+  await p.ev('document.querySelector(".approach > .action").click(); 1'); await sleep(600);
+  assert.equal(await p.ev('location.hash'), '#purpose');
+  assert.equal(await p.ev('document.querySelector(".rail-foot").textContent'), 'rltague@mcm.edu.ph');
+  assert.equal(await p.ev('document.querySelector(".rail-foot").getAttribute("href")'), 'mailto:rltague@mcm.edu.ph');
+});
+
+await check('photography has no tick column at its right edge', async () => {
+  await p.ev('location.hash = "#photography"; 1'); await sleep(500);
+  assert.equal(await p.ev('document.querySelectorAll(".ridge, .tick").length'), 0);
+});
+
 await check('archive: the field fills after its entrance, scroll moves through depth', async () => {
   await p.ev('location.hash = "#archive"; 1'); await sleep(3200);
   assert.equal(await p.ev('document.documentElement.dataset.light'), 'day');
@@ -166,6 +221,22 @@ await check('archive: the field fills after its entrance, scroll moves through d
   const z1 = (await p.ev('window.__studioArchive.state')).cam.z;
   assert.ok(z1 - z0 > 300, `wheel moved z by ${z1 - z0}`);
   await p.shot('06-archive-after-scroll');
+});
+
+const UNIQUE_ON_SCREEN = `(() => { const on = [...document.querySelectorAll('.field .card')].filter((c) => c.style.visibility === 'visible' && +c.style.opacity > 0.05);
+  const slugs = on.map((c) => c.dataset.slug); const dup = slugs.filter((x, i) => slugs.indexOf(x) !== i); return { n: slugs.length, dup }; })()`;
+await check('archive: never two of the same template on screen, at rest or moving', async () => {
+  const samples = [];
+  for (let k = 0; k < 24; k++) {
+    if (k % 3 === 0) await p.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 900, y: 500, deltaX: k % 2 ? 40 : -40, deltaY: k % 6 < 3 ? 160 : -120 });
+    if (k % 4 === 1) { await p.mouse('mousePressed', 900, 500, { button: 'left', clickCount: 1 }); for (let i = 1; i <= 6; i++) { await p.mouse('mouseMoved', 900 - i * 25, 500 + i * 8, { button: 'left', buttons: 1 }); await sleep(16); } await p.mouse('mouseReleased', 750, 548, { button: 'left', clickCount: 1 }); }
+    await sleep(150);
+    samples.push(await p.ev(UNIQUE_ON_SCREEN));
+  }
+  const bad = samples.filter((x) => x.dup.length);
+  assert.equal(bad.length, 0, `duplicates seen: ${JSON.stringify(bad.slice(0, 3))}`);
+  assert.ok(Math.min(...samples.map((x) => x.n)) >= 6, `the field stays full (${samples.map((x) => x.n).join(',')})`);
+  await p.shot('18-archive-unique');
 });
 
 await check('archive: drag pans with momentum', async () => {
@@ -237,6 +308,7 @@ await check('archive: the Index lays the 25 flat', async () => {
   await p.key('Escape', 'Escape'); await sleep(1400);
   await p.ev('document.querySelector("[data-archive-mode]").click(); 1'); await sleep(300);
   assert.ok(await p.ev('document.querySelector(".archive").classList.contains("is-index")'));
+  assert.equal(await p.ev('document.querySelector("[data-archive-mode] .sr-only").textContent + "|" + [...document.querySelectorAll("[data-archive-mode] .rf-c")].map((x) => x.textContent).join("")'), 'Field|Field', 'the toggle says Field, split for riffle');
   assert.equal(await p.ev('[...document.querySelectorAll(".ix-item")].filter(li => li.getBoundingClientRect().width > 100).length'), 25);
   await p.shot('08-archive-index');
 });
@@ -258,6 +330,15 @@ await check('reduced motion: the Archive opens as the Index; the light changes a
   await r.close();
 });
 
+await check('reduced motion: nothing riffles', async () => {
+  const r = await page({ reduced: true });
+  await r.go('#research'); await sleep(400);
+  const b = await r.ev(`(() => { const a = document.querySelector('.rail-nav [data-page=archive]').getBoundingClientRect(); return { x: a.left + a.width / 2, y: a.top + a.height / 2 }; })()`);
+  await r.mouse('mouseMoved', b.x, b.y); await sleep(120);
+  assert.equal(await r.ev('document.querySelectorAll(".rf-c.is-running").length'), 0);
+  await r.close();
+});
+
 await check('reduced motion: photographs hold still', async () => {
   const r = await page({ reduced: true });
   await r.go('#photography'); await sleep(400);
@@ -275,6 +356,7 @@ await check('a phone: the rail folds into a menu that opens over the page', asyn
   await m.shot('09-phone-menu');
   await m.ev('document.querySelector("[data-page=archive]").click(); 1'); await sleep(3200);
   assert.ok((await m.ev('window.__studioArchive.state')).cards >= 3);
+  assert.deepEqual((await m.ev(UNIQUE_ON_SCREEN)).dup, [], 'no repeats on a phone either');
   await m.shot('10-phone-archive');
   await m.close();
 });
@@ -299,6 +381,25 @@ for (const lang of ['ja', 'zh', 'de']) {
     assert.equal(await q.ev(FOCUS_SHOWN), 'shown');
     assert.equal(await q.ev('document.querySelector("[data-panel] .panel-close").getBoundingClientRect().height <= 24'), true, 'the panel words wrap');
     await q.shot(`13-${lang}-archive-focus`);
+    await q.close();
+  });
+}
+
+for (const [w, h] of [[1512, 982], [1512, 860], [1440, 800]]) {
+  await check(`about: the whole record and contact fit one screen at ${w}×${h}, nothing to scroll`, async () => {
+    const q = await page({ width: w, height: h, lang: 'en' }); // earlier checks leave another language stored
+    await q.go('#about'); await sleep(700);
+    const m = await q.ev(`(() => { const last = [...document.querySelectorAll('.contact li')].pop().getBoundingClientRect();
+      return { scroll: document.documentElement.scrollHeight - innerHeight, lastBottom: last.bottom, vh: innerHeight,
+        rows: document.querySelectorAll('.career li').length, cut: [...document.querySelectorAll('.career .nm, .career .nt')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent), tall: [...document.querySelectorAll('.career li > span')].filter((c) => c.getBoundingClientRect().height > 24).map((c) => c.textContent + ' ' + Math.round(c.getBoundingClientRect().height)),
+        rowH: [...document.querySelectorAll('.career li')].map((li) => Math.round(li.getBoundingClientRect().height * 10) / 10),
+        email: [...document.querySelectorAll('.contact a')].some((a) => a.href === 'mailto:rltague@mcm.edu.ph'), place: document.querySelector('.contact').textContent.includes('Philippines') }; })()`);
+    assert.ok(m.scroll <= 1, `the page scrolls by ${m.scroll}px`);
+    assert.ok(m.lastBottom <= m.vh, `the contact list ends at ${m.lastBottom} of ${m.vh}`);
+    assert.deepEqual(m.tall, [], `every career line is one line (rows ${m.rowH.join(',')})`);
+    assert.deepEqual(m.cut, [], 'no project name or note is cut short');
+    assert.ok(m.rows >= 11 && m.email && m.place, `record, email and location are all there (${JSON.stringify({ rows: m.rows, email: m.email, place: m.place })})`);
+    if (w === 1512 && h === 860) await q.shot('16-about-compact');
     await q.close();
   });
 }

@@ -9,8 +9,13 @@ import { TEMPLATES, TEMPLATE_URL } from './archive-data.js';
 import { studioCopy } from './copy.js';
 import { WORK_MEDIA } from './work-media.js';
 
-export const FEATURED_TEMPLATE = 'kasumi';
-export const EMAIL = socials.find((s) => s.url.startsWith('mailto:'));
+// Home's two specimens, chosen by Chief (2026-12-01): an album by day, a paper by night.
+export const FEATURED_ALBUM = 'switzerland';
+export const FEATURED_PAPER = 'Continuous Valence-Corrected Intelligence';
+// Studio's contact address (Chief, 2026-12-01). The shared records keep the original portfolio's own.
+export const STUDIO_EMAIL = 'rltague@mcm.edu.ph';
+export const EMAIL = { label: STUDIO_EMAIL, url: `mailto:${STUDIO_EMAIL}` };
+const studioSocials = socials.map((s) => (s.url.startsWith('mailto:') ? { ...s, ...EMAIL } : s));
 
 // purpose.p1 holds four sentences; Studio gives one to each page. Chinese joins them with '；'.
 export function statements() {
@@ -51,6 +56,8 @@ export function content(locale) {
       name: r.name, url: r.url, kind: t(`res.${i}.kind`), line: (q.papers && q.papers[i]) || t(`res.${i}.desc`),
     })),
     purpose: {
+      statement: q.purpose,
+      heading: q.approachHeading,
       paragraphs: ['purpose.p1', 'purpose.p2', 'purpose.p3'].map(t),
       principles: [0, 1, 2, 3, 4, 5].map((i) => t(`purpose.pr${i}`)),
     },
@@ -58,7 +65,7 @@ export function content(locale) {
     career: career.map((c, i) => ({
       year: c.year || t('career.present'), name: c.name || t(c.nameKey), note: t(`career.${i}.note`),
     })),
-    contact: socials.map((c) => ({
+    contact: studioSocials.map((c) => ({
       label: c.key || (c.keyLabel ? t(c.keyLabel) : ''), value: c.label || (c.labelKey ? t(c.labelKey) : ''), url: c.url,
     })),
   };

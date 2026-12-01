@@ -29,6 +29,6 @@ The section above is the Canvas record, copied word for word. This part applies 
 | Purpose (named "Method" on the Canvas) | Night | Intellectual mind. Reuses the existing translated `nav.purpose` key and purpose copy. |
 | About | Hinge | Both minds are the one person. |
 
-- **Rail:** one plain list, no mind labels, the same on every page, in this order: ( ARCHIVE ) ( PHOTOGRAPHY ) ( SELECTED WORK ) ( RESEARCH ) ( PURPOSE ) ( ABOUT ). The current page is underlined and in full ink; the other items are mid grey.
+- **Rail:** one plain list, no mind labels, the same on every page, in this order: ( ARCHIVE ) ( PHOTOGRAPHY ) ( SELECTED WORK ) ( RESEARCH ) ( PURPOSE ) ( ABOUT ). The current page is in full ink and marked by a small dot in the margin (Chief, 2026-12-01: a dot instead of an underline); the other items are mid grey.
 - **Changing mind:** the ground crosses over in 0.6 s while the rail stays put; the rail's ink changes with the ground. Moving between two pages of the same mind cross-fades only the content. With reduced motion, it changes at once.
 - **Accent:** only the link arrow, in the portfolio's own colour: `#B94708` by day, `#FB923C` at night.

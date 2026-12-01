@@ -122,9 +122,9 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 ## 4. Pages
 
 ### 4.1 Home: the hinge
-- **Layout:** the left half is day, with "I design and make photographs." and one template from the Archive. The right half is night, with "I build software and study how systems reason." and the newest paper.
+- **Layout:** the left half is day, with "I design and make photographs." and Chief's feature photograph, **Alpine Serenity** (Switzerland), at its own landscape proportion (4:3, uncropped), linking to the album. The right half is night, with "I build software and study how systems reason." and the featured paper, **Continuous Valence-Corrected Intelligence**.
+- **Choices:** both are Chief's, made on 2026-12-01, replacing Kasumi and Higher-Order Epistemic Ghost States. They are set in `content.js` (`FEATURED_ALBUM`, `FEATURED_PAPER`).
 - **Copy:** both halves come from the approved description, "I design, build software, study how systems reason, and make photographs."
-- **Interaction:** each half links to its first page, Archive and Selected work.
 - **Phone:** the day half sits above the night half.
 
 ### 4.2 Archive (day): the field of 25 templates
@@ -132,7 +132,13 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 - **Stills:** `public/studio/archive/<slug>-day-s.jpg` (720×450) for the field and `<slug>-day-m.webp` (1440×900) for focus. `scripts/studio-assets.mjs` copies them from `odysxi/shots/shelf/`, each with a `.json` sidecar (source path, SHA-256), as Quiet does in its `ASSETS.md`.
 - **Engine: our own code, CSS 3D on real DOM elements.**
   - **Gesture rebuilt, not copied:** it rebuilds Mubien's gesture from the measured constants in `portfolio-redesign-inspirations/mubien.com-archive--2026-12-01-1702/motion-constants.json`. None of Mubien's code or media is used, and the file credits it in a comment.
-  - **The world:** 3100 px chunks with 5 cards each, placed by a hash of the chunk's coordinates so the same place always shows the same templates. Neighbours avoid repeating a template.
+  - **The world:** 3100 px chunks with 5 cards each.
+  - **Placement (revised 2026-12-01, at Chief's word: no repeats on screen, properly scattered):**
+    - Each card takes its own cell of the chunk (8 cells), somewhere in its middle 70 %, so cards never pile up.
+    - Chunks that share a face draw from different groups of five templates.
+    - **One card a template is ever shown** (`chooseShown`): other copies fade out, and a new one waits until the old one has gone.
+    - The arrangement is random per visit (a session seed) and holds while you browse.
+    - Measured over 300 camera positions: repeats on screen fell from every frame (2,045 repeated cards) to none.
   - **Camera:** a perspective container. Scroll moves through depth, drag pans with momentum, and the cursor leans the view up to ±120 px.
   - **Visibility:** cards fade with distance (fully visible to 2400 px, gone at 3600 px). Only cards in view are kept in the page, at most 96 on desktop and 48 on a phone.
   - **Frame rate:** all decay is scaled by elapsed time (`v *= decay ** (dt*60)`), so the feel is the same at 60 and 120 Hz. Mubien's own does not do this.
@@ -156,7 +162,7 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
   - Each caption inks in once (opacity 0.1 → 1, 0.6 s).
   - It is tied to scrolling only: nothing plays by itself.
   - One `requestAnimationFrame` loop moves only transforms, on cards currently in view.
-- **Ridge:** tick marks at the right, one per album, as buttons that jump to it.
+- **Ridge:** built, then removed at Chief's word (2026-12-01): the tick column read as a vertical hairline at the page's right edge.
 - **Album page** (`#photography/<id>`): the album's photographs in the same rhythm, then the next album.
 
 ### 4.4 Selected work (night): one dossier per project
@@ -173,13 +179,16 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 - **Content:** the five papers from `src/data.js` with their translated kinds and lines.
 - **Layout:** each row reads kind · title (Newsreader) · line · ( Read ↗ ). Claim discipline has no link, so it shows none.
 
-### 4.6 Purpose (night)
-- **Content:** the existing `purpose.p1–p3` copy and the six principles, set in the reading measure.
-- **Link:** to the existing Approach essay (`/templates/quiet/approach.html`), which stays read only.
+### 4.6 Purpose (night), and My approach
+- **Purpose** (`#purpose`): the short purpose statement (Quiet's approved `purpose` copy), the six principles, and "( More on my approach ↗ )".
+- **My approach** (`#purpose/approach`): Studio's own reading page (Chief, 2026-12-01; it used to leave for Quiet's `approach.html`). It holds the heading and the three `purpose.p1–p3` paragraphs in the reading face, and "( Purpose )" leads back. The rail keeps Purpose marked.
+- **Language:** all six languages, from the existing translated copy.
+- **Studio never links to another edition.**
 
 ### 4.7 About (hinge)
 - **Day half:** the profile (`public/quiet/xi-profile.webp`) and who you are.
-- **Night half:** the career list and contact links from `src/data.js`.
+- **Night half:** the whole record, one line a project, and the contact list, in one screen at a laptop's height. The night half is 46 vw here.
+- **Contact address:** `rltague@mcm.edu.ph` (Chief, 2026-12-01), in the contact list and the rail's foot. It is set in `content.js`; the shared records keep the original portfolio's own address.
 
 ---
 

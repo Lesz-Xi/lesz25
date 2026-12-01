@@ -8,7 +8,6 @@ export const FIELD = Object.freeze({
   focal: 600,            // camera distance at which 1 world unit is 1 CSS px
   chunk: 3100,           // the world is cut into cubes this wide
   perChunk: 5,           // templates hung in each cube
-  spread: 2.45,          // how far past its cube a template may hang
   minH: 400, maxH: 750, maxHNarrow: 450,
   aspect: 1.6,           // the stills are 16:10
   fadeStart: 2400, fadeEnd: 3600,
@@ -21,9 +20,9 @@ export const FIELD = Object.freeze({
 });
 
 // --- deterministic randomness: the same place always holds the same templates ---
-export function hash3(x, y, z) {
+export function hash3(x, y, z, seed = 0) {
   let h = 0x811c9dc5;
-  for (const n of [x, y, z]) {
+  for (const n of [x, y, z, seed]) {
     h ^= n | 0; h = Math.imul(h, 0x01000193);
     h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12;
   }
@@ -47,28 +46,49 @@ function shuffled(n, rand) {
   return a;
 }
 
-// The templates hung in one cube. `crowd(t, x, y, z)` says how crowded template t already is near a point
-// (inverse-square over its copies nearby); the least crowded of three candidates is hung, so neighbours
-// rarely repeat. Cubes are built in a fixed order, so the field is the same however it is reached.
-export function chunkPlanes(cx, cy, cz, count, { maxH = FIELD.maxH, crowd = () => 0 } = {}) {
-  const rand = rng(hash3(cx, cy, cz));
-  const order = shuffled(count, rng(hash3(cx + 7919, cy - 104729, cz + 1299709)));
-  const reach = (FIELD.chunk / 2 - 100) * FIELD.spread;
+// The templates hung in one cube, the same for the same cube and seed (a visit's seed, so each visit is its own
+// arrangement). Scattered, not piled: the cube is cut into eight cells and each template takes its own cell,
+// somewhere in its middle 70 %. Neighbouring cubes draw from different fives: the templates are dealt into
+// groups of five, and a cube's group is (x + 2y + 4z) mod the number of groups, so cubes that share a face
+// never share a template (with 25 templates, five groups). One card a template on screen is chooseShown's job.
+export function chunkPlanes(cx, cy, cz, count, { maxH = FIELD.maxH, seed = 0 } = {}) {
+  const rand = rng(hash3(cx, cy, cz, seed));
+  const per = Math.min(FIELD.perChunk, count);
+  const groups = Math.max(1, Math.ceil(count / per));
+  const deck = shuffled(count, rng(hash3(7919, -104729, 1299709, seed)));
+  const g = (((cx + 2 * cy + 4 * cz + seed) % groups) + groups) % groups;
+  const hand = Array.from({ length: per }, (_, k) => deck[(g * per + k) % count]);
+  const order = shuffled(per, rand).map((k) => hand[k]);
+  const cells = shuffled(8, rand);
+  const half = FIELD.chunk / 2;
   const planes = [];
-  for (let i = 0; i < FIELD.perChunk; i++) {
+  for (let i = 0; i < per; i++) {
+    const cell = cells[i];
+    const at = (c, bit) => c * FIELD.chunk - half + (bit + 0.15 + 0.7 * rand()) * half;
     const h = FIELD.minH + rand() * (maxH - FIELD.minH);
-    const x = cx * FIELD.chunk + (rand() * 2 - 1) * reach;
-    const y = cy * FIELD.chunk + (rand() * 2 - 1) * reach;
-    const z = cz * FIELD.chunk + (rand() * 2 - 1) * reach;
-    let pick = order[i % count], best = Infinity;
-    for (let k = 0; k < Math.min(3, count); k++) {
-      const t = order[(i + k) % count];
-      const c = crowd(t, x, y, z) + planes.filter((p) => p.t === t).length * 1e9;
-      if (c < best) { best = c; pick = t; }
-    }
-    planes.push({ key: `${cx},${cy},${cz},${i}`, t: pick, x, y, z, h, w: h * FIELD.aspect });
+    const x = at(cx, cell & 1), y = at(cy, (cell >> 1) & 1), z = at(cz, (cell >> 2) & 1);
+    planes.push({ key: `${cx},${cy},${cz},${i}`, t: order[i], x, y, z, h, w: h * FIELD.aspect });
   }
   return planes;
+}
+
+// One card a template on screen. cands: the planes in view this frame, { key, t, weight } (weight: how much of
+// the screen it holds). owners (Map t → key) carries the choice between frames: a shown card keeps its place while
+// it stays in view; when it leaves, the most prominent other copy takes over. pinned (a key) always wins its
+// template (the one in focus). Returns the keys allowed to show.
+export function chooseShown(cands, owners, pinned = '') {
+  const byT = new Map();
+  for (const c of cands) { if (!byT.has(c.t)) byT.set(c.t, []); byT.get(c.t).push(c); }
+  const shown = new Set();
+  for (const [t, list] of byT) {
+    let owner = owners.get(t);
+    if (pinned && list.some((c) => c.key === pinned)) owner = pinned;
+    else if (!list.some((c) => c.key === owner && c.weight > 0)) owner = list.reduce((a, b) => (b.weight > a.weight ? b : a)).key;
+    owners.set(t, owner);
+    shown.add(owner);
+  }
+  for (const t of [...owners.keys()]) if (!byT.has(t)) owners.delete(t);
+  return shown;
 }
 
 // The cubes that can hold something the camera sees: two either side, from the far fade to the camera.

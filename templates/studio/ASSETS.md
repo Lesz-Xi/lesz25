@@ -18,6 +18,7 @@
 ## The Archive's gesture
 - **Source:** the field is studied from Mubien's archive (mubien.com/archive, 2026-12-01). The study and its measured constants are in `portfolio-redesign-inspirations/mubien.com-archive--2026-12-01-1702/`.
 - **Rebuilt, not copied:** the hashing, placement, projection, timing and DOM renderer are Studio's own (`field.js`, `archive.js`), and nothing of Mubien's code or media is used.
+- **Departs from Mubien:** Mubien lets the same template repeat in view. Studio shows each template at most once on screen, places one card a cell, and deals a new arrangement each visit.
 - **One deliberate change:** decay is scaled by elapsed time, so the glide feels the same at any refresh rate.
 
 ## Selected work: Chief's own project sites

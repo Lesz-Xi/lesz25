@@ -3,15 +3,25 @@
 // (see field.js). Scroll moves through depth, drag pans with momentum, the cursor leans the view,
 // a click flies to a template and opens its panel. The Index shows the same 25 as a flat list.
 import {
-  FIELD, chunkPlanes, chunkWindow, createState, step, project, presence, frame, turnToward, EASE_FLIGHT, EASE_OUT,
+  FIELD, chunkPlanes, chooseShown, chunkWindow, createState, step, project, presence, frame, turnToward, EASE_FLIGHT, EASE_OUT,
 } from './field.js';
 import { still } from './content.js';
 
 const MAX_CARDS_WIDE = 96, MAX_CARDS_NARROW = 48;
 const lerpK = (rate, k) => 1 - (1 - rate) ** k;
+
+// A visit's arrangement: random, and held for the rest of the visit (sessionStorage), so the field stays put while
+// you browse and a template can be found again; a new visit deals a new field.
+export function sessionSeed() {
+  try {
+    let v = sessionStorage.getItem('studio-field-seed');
+    if (!v) { v = String(crypto.getRandomValues(new Uint32Array(1))[0]); sessionStorage.setItem('studio-field-seed', v); }
+    return Number(v) >>> 0;
+  } catch { return (Math.random() * 2 ** 32) >>> 0; }
+}
 const mix = (a, b, p) => a + (b - a) * p;
 
-export function mountArchive(root, { templates, reduced = false, initial = '', onSelect = () => {}, onRelease = () => {} }) {
+export function mountArchive(root, { templates, reduced = false, initial = '', seed = sessionSeed(), onSelect = () => {}, onRelease = () => {} }) {
   const fieldEl = root.querySelector('[data-field]');
   const panel = root.querySelector('[data-panel]');
   const index = root.querySelector('[data-index]');
@@ -23,6 +33,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
   const s = createState();
   const chunks = new Map();          // "x,y,z" → planes
   const nodes = new Map();           // plane key → element
+  const owners = new Map();          // template index → the key of the one card showing it
   let windowKey = '';
   let mode = 'idle';                 // idle | flying | focused
   // The template in focus, held by its plane's key and place, never by object: a cube that leaves the
@@ -51,7 +62,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
     for (const k of keys) {
       const id = k.join(',');
       if (!chunks.has(id)) {
-        const planes = chunkPlanes(k[0], k[1], k[2], templates.length, { maxH: narrow() ? FIELD.maxHNarrow : FIELD.maxH });
+        const planes = chunkPlanes(k[0], k[1], k[2], templates.length, { maxH: narrow() ? FIELD.maxHNarrow : FIELD.maxH, seed });
         planes.forEach((p) => { p.reveal = 0; p.slug = slugs[p.t]; });
         chunks.set(id, planes);
       }
@@ -82,14 +93,30 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
 
   function draw() {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const visible = [];
+    // 1. What is in view, and how much of the screen each holds.
+    const seen = [];
     for (const planes of chunks.values()) for (const p of planes) {
       const pr = project(p, s.cam, vw, vh, 80, zoom());
       const o = pr ? presence(p, s.cam) : 0;
-      p.reveal += ((o > 0 ? 1 : 0) - p.reveal) * 0.18;
-      const a = o * p.reveal * reveal;
-      if (!pr || a < 0.004) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; continue; }
-      visible.push({ p, pr, a });
+      p.pr = pr; p.o = o;
+      if (pr && o > 0.004) seen.push({ key: p.key, t: p.t, weight: o * pr.w * pr.h });
+    }
+    // 2. One card a template: every other copy fades out, and a new choice waits until the old one has gone,
+    //    so two of the same never show together.
+    const shown = chooseShown(seen, owners, focus ? focus.key : '');
+    const lingering = new Map();     // template → the most a copy that is not its card is still showing
+    for (const planes of chunks.values()) for (const p of planes) {
+      if (!shown.has(p.key) && p.reveal > (lingering.get(p.t) || 0)) lingering.set(p.t, p.reveal);
+    }
+    const visible = [];
+    for (const planes of chunks.values()) for (const p of planes) {
+      const mine = shown.has(p.key) && p.o > 0;
+      const target = mine && (lingering.get(p.t) || 0) < 0.04 ? 1 : 0;
+      p.reveal += (target - p.reveal) * (target ? 0.18 : 0.35);
+      if (p.reveal < 0.002) p.reveal = 0;
+      const a = p.o * p.reveal * reveal;
+      if (!p.pr || a < 0.004) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; continue; }
+      visible.push({ p, pr: p.pr, a });
     }
     visible.sort((u, v) => u.pr.d - v.pr.d);
     const cap = narrow() ? MAX_CARDS_NARROW : MAX_CARDS_WIDE;
@@ -162,7 +189,11 @@ export function mountArchive(root, { templates, reduced = false, initial = '', o
   }
 
   // The plane showing a template nearest the middle of the view, building the field around it if need be.
+  // The plane to open for a template: the card already showing it, else the copy nearest the view.
   function nearestPlane(slug) {
+    const t = bySlug.has(slug) ? bySlug.get(slug).i : -1;
+    const ownerKey = owners.get(t);
+    if (ownerKey) for (const planes of chunks.values()) for (const p of planes) if (p.key === ownerKey && p.z < s.cam.z - FIELD.near * 2) return p;
     let best = null, bestD = Infinity;
     for (const planes of chunks.values()) for (const p of planes) {
       if (p.slug !== slug) continue;

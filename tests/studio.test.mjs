@@ -16,6 +16,7 @@ const { TEMPLATES } = await import('../templates/studio/archive-data.js');
 const { WORK_MEDIA } = await import('../templates/studio/work-media.js');
 const { riseOffset, driftOffset, RISE } = await import('../templates/studio/rise.js');
 const { frameBox } = await import('../templates/studio/workmap.js');
+const { riffleSchedule, RIFFLE } = await import('../templates/studio/riffle.js');
 const root = new URL('../', import.meta.url).pathname;
 const run = (script, ...args) => execFileSync('node', [script, ...args], { cwd: root, encoding: 'utf8' });
 
@@ -39,13 +40,54 @@ test('the field is the same wherever it is reached, and a cube never hangs one t
   assert.deepEqual(a, b);
   assert.equal(a.length, field.FIELD.perChunk);
   assert.equal(new Set(a.map((p) => p.t)).size, a.length);
-  const reach = (field.FIELD.chunk / 2 - 100) * field.FIELD.spread;
   for (const p of a) {
-    assert.ok(Math.abs(p.x - 3 * field.FIELD.chunk) <= reach);
+    assert.ok(Math.abs(p.x - 3 * field.FIELD.chunk) <= field.FIELD.chunk / 2, 'a template stays inside its own cube');
     assert.ok(p.h >= field.FIELD.minH && p.h <= field.FIELD.maxH);
     assert.ok(Math.abs(p.w / p.h - field.FIELD.aspect) < 1e-9);
   }
   assert.notDeepEqual(field.chunkPlanes(3, -2, 8, 25).map((p) => p.t), a.map((p) => p.t));
+});
+
+test('the field is scattered: each template in its own cell, and cubes that share a face share no template', () => {
+  const C = field.FIELD.chunk;
+  let closest = Infinity, shared = 0, checked = 0;
+  for (let n = 0; n < 400; n++) {
+    const cx = (n * 7) % 23 - 11, cy = (n * 13) % 19 - 9, cz = (n * 5) % 17 - 8;
+    const a = field.chunkPlanes(cx, cy, cz, 25, { seed: 12345 });
+    for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+      closest = Math.min(closest, Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y, a[i].z - a[j].z));
+    }
+    const mine = new Set(a.map((p) => p.t));
+    for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      checked++;
+      if (field.chunkPlanes(cx + dx, cy + dy, cz + dz, 25, { seed: 12345 }).some((p) => mine.has(p.t))) shared++;
+    }
+  }
+  assert.ok(closest >= 0.3 * C / 2 - 1, `two templates in one cube came within ${closest.toFixed(0)} (cells keep them ≥ ${(0.3 * C / 2).toFixed(0)} apart)`);
+  assert.equal(shared, 0, `${shared} of ${checked} face neighbours share a template`);
+  const one = field.chunkPlanes(2, 2, 2, 25, { seed: 1 }).map((p) => p.t).join();
+  assert.equal(field.chunkPlanes(2, 2, 2, 25, { seed: 1 }).map((p) => p.t).join(), one, 'the same visit, the same field');
+  const others = [2, 3, 4, 5, 6].map((sd) => field.chunkPlanes(2, 2, 2, 25, { seed: sd }).map((p) => p.t).join());
+  assert.ok(others.some((o) => o !== one), 'another visit, another field');
+});
+
+test('one card a template: copies never show together, a shown card holds while in view, focus wins', () => {
+  const owners = new Map();
+  const frame1 = [{ key: 'a', t: 1, weight: 10 }, { key: 'b', t: 1, weight: 50 }, { key: 'c', t: 2, weight: 5 }];
+  let shown = field.chooseShown(frame1, owners);
+  assert.deepEqual([...shown].sort(), ['b', 'c'], 'the most prominent copy shows');
+  shown = field.chooseShown([{ key: 'a', t: 1, weight: 90 }, { key: 'b', t: 1, weight: 1 }, { key: 'c', t: 2, weight: 5 }], owners);
+  assert.ok(shown.has('b') && !shown.has('a'), 'a shown card keeps its place while still in view (no flicker)');
+  shown = field.chooseShown([{ key: 'a', t: 1, weight: 90 }, { key: 'c', t: 2, weight: 5 }], owners);
+  assert.ok(shown.has('a'), 'when it leaves the view, another copy takes over');
+  shown = field.chooseShown([{ key: 'a', t: 1, weight: 90 }, { key: 'd', t: 1, weight: 1 }], owners, 'd');
+  assert.ok(shown.has('d') && !shown.has('a'), 'the template in focus wins');
+  for (let n = 0; n < 200; n++) {
+    const cands = Array.from({ length: 60 }, (_, i) => ({ key: `k${n}-${i}`, t: (i * 7 + n) % 25, weight: (i * 37 + n * 11) % 97 }));
+    const out = field.chooseShown(cands, owners);
+    const ts = [...out].map((k) => cands.find((c) => c.key === k).t);
+    assert.equal(new Set(ts).size, ts.length, 'never two of one template');
+  }
 });
 
 test('the glide feels the same at 60 and 120 Hz', () => {
@@ -122,6 +164,11 @@ test('markup: one rail, the current page marked, every outside link opens safely
   const all = render.renderStatic(c);
   for (const m of all.matchAll(/<a [^>]*href="https?:[^"]*"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/, m[0]);
   assert.equal(render.esc('<b>"x"&</b>'), '&lt;b&gt;&quot;x&quot;&amp;&lt;/b&gt;');
+  const home = render.renderHome(c);
+  assert.match(home, /href="#photography\/switzerland"/, 'home features Alpine Serenity');
+  assert.match(home, /Alpine Serenity/);
+  assert.match(home, /Continuous Valence-Corrected Intelligence/, 'home features the valence paper');
+  assert.doesNotMatch(home, /Higher-Order Epistemic Ghost States|Kasumi/);
   assert.doesNotMatch(all, /%|scroll (up|down)/i, 'no readouts or narrated gestures');
 });
 
@@ -149,6 +196,41 @@ test('selected work: each captured still has its thumbnail and provenance; the m
   for (const m of html.matchAll(/<img [^>]*>/g)) assert.match(m[0], /alt="[^"]+"/, 'every plate is described');
   assert.equal(frameBox([]), null);
   assert.deepEqual(frameBox([{ left: 10, top: 20, width: 48, height: 30 }, { left: 62, top: 20, width: 14, height: 30 }], 3), { left: 7, top: 17, width: 72, height: 36 });
+});
+
+test('riffle keeps the Lab contract: 4 + (i mod 3) turns, 0.045 s apart, from i × 0.03 s, landing on itself', () => {
+  const word = 'Rhine Tague';
+  const ev = riffleSchedule(word);
+  const letters = Array.from(word).filter((ch) => ch.trim());
+  Array.from(word).forEach((ch, i) => {
+    const mine = ev.filter((e) => e.i === i);
+    if (!ch.trim()) { assert.equal(mine.length, 0, 'a space never turns'); return; }
+    const turns = 4 + (i % 3);
+    assert.equal(mine.length, turns + 1);
+    mine.forEach((e, t) => {
+      assert.equal(e.at, i * RIFFLE.stagger + t * RIFFLE.step);
+      if (t < turns) { assert.equal(e.char, letters[(i + 2 * t + 1) % letters.length]); assert.equal(e.running, true); }
+    });
+    const last = mine[mine.length - 1];
+    assert.equal(last.char, ch, 'lands on itself'); assert.equal(last.running, false);
+  });
+  assert.deepEqual(riffleSchedule('   '), []);
+  for (let k = 1; k < ev.length; k++) assert.ok(ev[k].at >= ev[k - 1].at, 'in time order');
+});
+
+test('purpose leads to its own approach page inside Studio; the contact address is Studio\'s', () => {
+  setLang('en');
+  const c = content('en');
+  const purpose = render.renderPurpose(c);
+  assert.match(purpose, /href="#purpose\/approach"/, 'More on my approach stays in Studio');
+  const approach = render.renderPurpose(c, 'approach');
+  assert.match(approach, /My approach/);
+  for (const p of c.purpose.paragraphs) assert.ok(approach.includes(render.esc(p)), 'the approach holds its three paragraphs');
+  assert.match(approach, /href="#purpose"/, 'and a way back');
+  const all = render.renderStatic(c) + render.renderRail(c);
+  assert.doesNotMatch(all, /templates\/quiet|templates\/ocean/, 'Studio never sends a reader to another edition');
+  assert.match(all, /mailto:rltague@mcm\.edu\.ph/);
+  assert.doesNotMatch(all, /gmail/i, 'the old address is gone from Studio');
 });
 
 test('the English edition in index.html matches its renderer', () => {

@@ -1,7 +1,7 @@
 // Studio's markup as strings: used live by main.js and, in English, by scripts/studio-sync.mjs
 // for the page that stands without JavaScript. Every value is escaped; nothing here touches the DOM.
 import { PAGES, hrefOf } from './routes.js';
-import { EMAIL, FEATURED_TEMPLATE, still, workStill } from './content.js';
+import { EMAIL, FEATURED_ALBUM, FEATURED_PAPER, still, workStill } from './content.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ext = 'target="_blank" rel="noopener noreferrer"';
@@ -11,7 +11,7 @@ const bracket = (label) => `<span aria-hidden="true">(&nbsp;</span><span class="
 // ---------- the rail ----------
 export function renderRail(c, page = 'home') {
   const items = PAGES.map((p) => `<li><a class="rail-link" href="${hrefOf(p)}" data-page="${p}"${p === page ? ' aria-current="page"' : ''}>${bracket(c.words.nav[p])}</a></li>`).join('');
-  return `<a class="brand" href="#/">${esc(c.words.name)}</a>
+  return `<a class="brand" href="#/"><span class="w">${esc(c.words.name)}</span></a>
     <button class="rail-menu" type="button" aria-expanded="false" aria-controls="rail-list">${bracket(c.words.menu)}</button>
     <nav class="rail-nav" aria-label="${esc(c.words.name)}"><ul id="rail-list">${items}</ul></nav>
     <div class="rail-aside" data-rail-aside></div>
@@ -36,19 +36,20 @@ function paper(p, c) {
 }
 
 export function renderHome(c) {
-  const tpl = c.templates.find((x) => x.slug === FEATURED_TEMPLATE) || c.templates[0];
+  const album = c.albums.find((a) => a.id === FEATURED_ALBUM) || c.albums[0];
+  const featured = c.papers.find((p) => p.name === FEATURED_PAPER) || c.papers[0];
   return `<section class="hinge" aria-labelledby="home-h">
     <h1 id="home-h" class="sr-only">${esc(c.words.name)}</h1>
     <div class="half half-day">
       <p class="statement">${esc(c.words.homeDay)}</p>
-      <a class="specimen" href="${hrefOf('archive', tpl.slug)}">
-        <span class="frame"><img src="${still(tpl.slug, 'm')}" alt="" width="1440" height="900" decoding="async"></span>
-        <span class="cap-t">${esc(tpl.name)}</span><span class="cap-l">${esc(tpl.line)}</span>
+      <a class="specimen" href="${hrefOf('photography', album.id)}">
+        <span class="frame"><img src="${esc(album.cover)}" alt="" width="1600" height="1200" decoding="async"></span>
+        <span class="cap-t">${esc(album.title)}</span><span class="cap-l">${esc(album.place)}</span>
       </a>
     </div>
     <div class="half half-night">
       <p class="statement">${esc(c.words.homeNight)}</p>
-      ${paper(c.papers[0], c)}
+      ${paper(featured, c)}
     </div>
   </section>`;
 }
@@ -95,7 +96,7 @@ export function renderPhotography(c, albumId = '') {
     return `<section class="photo is-album" aria-labelledby="photo-h">
       <h1 id="photo-h" class="statement">${esc(album.title)}</h1><p class="statement-sub">${esc(album.place)}</p>
       ${pairs(cards)}
-      <nav class="chain"><a class="rail-link" href="#photography">${bracket(c.words.allAlbums)}</a><a class="chain-next" href="${hrefOf('photography', next.id)}"><span class="kind">${esc(c.words.next)}</span> ${esc(next.title)}</a></nav>
+      <nav class="chain"><a class="rail-link" href="#photography">${bracket(c.words.allAlbums)}</a><a class="chain-next" href="${hrefOf('photography', next.id)}"><span class="kind">${esc(c.words.next)}</span> <span class="w">${esc(next.title)}</span></a></nav>
     </section>`;
   }
   const cards = c.albums.map((a, i) => `<a class="pcard" href="${hrefOf('photography', a.id)}" data-rise data-album="${esc(a.id)}"><span class="frame"><img src="${esc(a.cover)}" alt="" width="1600" height="1200" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" data-drift></span><span class="cap-t">${esc(a.title)}</span><span class="cap-l">${esc(a.place)}</span></a>`);
@@ -103,7 +104,6 @@ export function renderPhotography(c, albumId = '') {
     <h1 id="photo-h" class="sr-only">${esc(c.words.nav.photography)}</h1>
     <p class="statement">${esc(c.statements.photography)}</p>
     ${pairs(cards)}
-    <nav class="ridge" data-ridge aria-label="${esc(c.words.allAlbums)}">${c.albums.map((a) => `<button class="tick" type="button" data-ridge-to="${esc(a.id)}" aria-label="${esc(`${a.title}, ${a.place}`)}"><span class="tip" aria-hidden="true">${esc(a.title)}</span></button>`).join('')}</nav>
   </section>`;
 }
 
@@ -136,7 +136,7 @@ export function renderWork(c) {
         <div class="dh-act">${visit}</div>
       </header>
       ${w.shots.length ? `<div class="plates">${plates(w, c)}</div>` : ''}
-      <a class="chain-next" href="${hrefOf('work', next.id)}"><span class="kind">${esc(c.words.next)}</span> ${esc(next.name)}</a>
+      <a class="chain-next" href="${hrefOf('work', next.id)}"><span class="kind">${esc(c.words.next)}</span> <span class="w">${esc(next.name)}</span></a>
     </article>`;
   }).join('');
   return `<section class="work" aria-labelledby="work-h">
@@ -159,13 +159,21 @@ export function renderResearch(c) {
   </section>`;
 }
 
-export function renderPurpose(c) {
+// Purpose holds the short statement and the principles; "More on my approach" opens the approach itself,
+// a reading page of its own (#purpose/approach), as Quiet's homepage leads to its Approach page.
+export function renderPurpose(c, item = '') {
+  if (item === 'approach') {
+    return `<section class="purpose approach" aria-labelledby="approach-h">
+      <h1 id="approach-h" class="statement">${esc(c.purpose.heading)}</h1>
+      <div class="reading">${c.purpose.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      <a class="action" href="${hrefOf('purpose')}">${bracket(c.words.nav.purpose)}</a>
+    </section>`;
+  }
   return `<section class="purpose" aria-labelledby="purpose-h">
     <h1 id="purpose-h" class="sr-only">${esc(c.words.nav.purpose)}</h1>
-    <p class="statement">${esc(c.purpose.paragraphs[0])}</p>
-    <div class="reading">${c.purpose.paragraphs.slice(1).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+    <p class="statement">${esc(c.purpose.statement)}</p>
     <ol class="principles">${c.purpose.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
-    <a class="action" href="/templates/quiet/approach.html">${bracket(c.words.fullPurpose)}${ARROW}</a>
+    <a class="action" href="${hrefOf('purpose', 'approach')}">${bracket(c.words.fullPurpose)}${ARROW}</a>
   </section>`;
 }
 
@@ -195,7 +203,7 @@ export function renderPage(c, route) {
     case 'photography': return renderPhotography(c, route.item);
     case 'work': return renderWork(c);
     case 'research': return renderResearch(c);
-    case 'purpose': return renderPurpose(c);
+    case 'purpose': return renderPurpose(c, route.item);
     case 'about': return renderAbout(c);
     default: return renderHome(c);
   }
@@ -205,5 +213,6 @@ export function renderPage(c, route) {
 export function renderStatic(c) {
   const block = (id, html) => `<div class="static-page" id="${id}">${html}</div>`;
   return block('/', renderHome(c)) + block('archive', renderArchive(c)) + block('photography', renderPhotography(c))
-    + block('work', renderWork(c)) + block('research', renderResearch(c)) + block('purpose', renderPurpose(c)) + block('about', renderAbout(c));
+    + block('work', renderWork(c)) + block('research', renderResearch(c)) + block('purpose', renderPurpose(c))
+    + block('purpose/approach', renderPurpose(c, 'approach')) + block('about', renderAbout(c));
 }
