@@ -32,3 +32,23 @@ The section above is the Canvas record, copied word for word. This part applies 
 - **Rail:** one plain list, no mind labels, the same on every page, in this order: ( ARCHIVE ) ( PHOTOGRAPHY ) ( SELECTED WORK ) ( RESEARCH ) ( PURPOSE ) ( ABOUT ). The current page is in full ink and marked by a small dot in the margin (Chief, 2026-12-01: a dot instead of an underline); the other items are mid grey.
 - **Changing mind:** the ground crosses over in 0.6 s while the rail stays put; the rail's ink changes with the ground. Moving between two pages of the same mind cross-fades only the content. With reduced motion, it changes at once.
 - **Accent:** only the link arrow, in the portfolio's own colour: `#B94708` by day, `#FB923C` at night.
+
+---
+
+## Direction, chosen on the Canvas (1 Dec 2026)
+
+**Which night should the Intellectual side stand in: Home's right panel, Selected work, Research, Purpose, About?**
+
+- Chosen: **Night · #272727**: Charcoal (#272727). Night becomes a graphite room: still clearly night, but the cut at the hinge is gentler and the papers less stark. Ink 11.9:1; grey lifted to .55 for 4.5:1. (Claude Code (xi-lab-cloud))
+- Set aside: **Night · as built · #100F0E**: Near-black, as built (#100F0E), a warm black. The hinge is a hard cut from day to night, the deepest dark and the starkest split. Ink 15.2:1, grey labels 4.5:1. (Claude Code (xi-lab-cloud))
+- Set aside: **Night · #151515**: Neutral near-black (#151515). A shade softer than as built, with the warm tint gone; the cut at the hinge stays hard. Ink 14.5:1; grey lifted .50 to .52 to hold 4.5:1. (Claude Code (xi-lab-cloud))
+- Set aside: **Night · #464545**: Slate (#464545). Night turns to dusk: the two halves sit close and the page goes quiet, two tones more than two minds. Ink 7.6:1; greys lifted to .68 and body to .80 to stay readable. (Claude Code (xi-lab-cloud))
+
+The ways not chosen keep their gestures here, so one can come along if the chosen way must change.
+
+Why: Elegant and beautiful
+Canvas: ?view=canvas&file=untitled-canvas&page=p34&node=n867c28
+
+**What follows (Claude's reading):** the night ground is one value, `--night` in `styles.css`. The other night shades follow it:
+- the plate is now `#363636` and the surface `#323232`, each still a step above the ground;
+- the deeper night behind a phone still is now `#1E1E1E`, a step below.

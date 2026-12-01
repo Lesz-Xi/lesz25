@@ -34,6 +34,36 @@ test('each page stands in its light: day for what is seen, night for what is rea
   assert.equal(hrefOf('home'), '#/');
 });
 
+test('the night is charcoal #272727 everywhere, and every night text keeps its contrast on it', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../templates/studio/styles.css', import.meta.url), 'utf8');
+  const night = css.match(/--night:\s*(#[0-9A-Fa-f]{6})/)[1];
+  assert.equal(night.toUpperCase(), '#272727', 'the chosen night (Canvas, 1 Dec 2026)');
+  const block = css.match(/html\[data-light="night"\], \.half-night \{([^}]*)\}/)[1];
+  const tok = (name) => block.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
+  assert.equal(tok('ground'), 'var(--night)', 'night pages stand on --night');
+  for (const rule of ['.night-half {', '.half-night { background:']) {
+    const at = css.indexOf(rule); assert.ok(at >= 0, rule);
+    assert.ok(/background: var\(--night\)/.test(css.slice(at, css.indexOf('}', at))), `${rule} stands on --night`);
+  }
+  assert.ok(!/#100F0E|#080807/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no old near-black left behind (comments aside)');
+  // WCAG contrast of each night text colour, composited over the ground.
+  const rgb = (v) => { const h = v.match(/^#([0-9a-f]{6})$/i); if (h) return [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)).concat(1);
+    const m = v.match(/rgba?\(([^)]+)\)/).slice(1)[0].split(',').map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
+  const G = rgb(night);
+  const over = (c) => c.slice(0, 3).map((x, i) => x * c[3] + G[i] * (1 - c[3]));
+  const lum = (c) => { const l = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
+  const contrast = (v) => { const a = lum(over(rgb(v))), b = lum(G.slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  const need = { ink: 7, soft: 4.5, grey: 4.5, accent: 3 };
+  for (const [name, min] of Object.entries(need)) {
+    const c = contrast(tok(name));
+    assert.ok(c >= min, `--${name} is ${c.toFixed(2)}:1 on ${night}, needs ${min}:1`);
+  }
+  const step = (v) => lum(rgb(v)) - lum(G.slice(0, 3));
+  assert.ok(step(tok('plate')) > 0 && step(tok('surface')) > 0, 'plate and surface stay a step above the night');
+  assert.ok(step(css.match(/--night-deep:\s*(#[0-9A-Fa-f]{6})/)[1]) < 0, 'the deeper night stays below it');
+});
+
 test('the field is the same wherever it is reached, and a cube never hangs one template twice', () => {
   const a = field.chunkPlanes(3, -2, 7, 25);
   const b = field.chunkPlanes(3, -2, 7, 25);

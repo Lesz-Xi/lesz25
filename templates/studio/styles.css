@@ -22,6 +22,10 @@
   --ease: cubic-bezier(.19, 1, .22, 1);
   --hover: cubic-bezier(0, 0, .2, 1);
   --night-w: 36vw;
+  /* The night's ground: charcoal, chosen on the Canvas (1 Dec 2026, "Elegant and beautiful"), in place of
+     near-black #100F0E. One value for every night: the pages, Home's and About's night half, a phone's. */
+  --night: #272727;
+  --night-deep: #1E1E1E;   /* deeper night, once: behind a project's phone still */
   --font: 'Switzer', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --read: 'Newsreader', Georgia, 'Times New Roman', serif;
 }
@@ -32,9 +36,10 @@ html, .is-day {
   --plate: #E8E8E4; --surface: #F0F0ED; --accent: #B94708;
 }
 /* Night: what is reasoned and built. */
+/* On charcoal the grey is lifted from .5 to .55 so 11 px labels keep 4.5:1; plate and surface stay a step above it. */
 html[data-light="night"], .half-night {
-  --ground: #100F0E; --ink: #E8E5DF; --grey: rgba(232, 229, 223, .5); --soft: rgba(232, 229, 223, .62);
-  --hair: rgba(232, 229, 223, .14); --plate: #1E1C1A; --surface: #1A1918; --accent: #FB923C;
+  --ground: var(--night); --ink: #E8E5DF; --grey: rgba(232, 229, 223, .55); --soft: rgba(232, 229, 223, .62);
+  --hair: rgba(232, 229, 223, .14); --plate: #363636; --surface: #323232; --accent: #FB923C;
 }
 
 html {
@@ -65,7 +70,7 @@ h1, h2, p, figure { margin: 0; font-weight: 400; }
 .skip:focus { transform: none; }
 
 /* The hinge: the night half of Home and About is its own ground, fixed, so it holds while the page scrolls. */
-.night-half { position: fixed; top: 0; right: 0; bottom: 0; width: var(--night-w); background: #100F0E; opacity: 0; pointer-events: none; z-index: 0; transition: opacity .6s var(--ease); }
+.night-half { position: fixed; top: 0; right: 0; bottom: 0; width: var(--night-w); background: var(--night); opacity: 0; pointer-events: none; z-index: 0; transition: opacity .6s var(--ease); }
 html[data-light="hinge"] .night-half { opacity: 1; }
 /* About's night half is wider, so its record reads one line a project; the ground slides with the light. */
 html[data-page="about"] { --night-w: 46vw; }
@@ -205,7 +210,7 @@ html[data-page="about"] { --night-w: 46vw; }
 .plate { overflow: hidden; }
 .plate img { width: 100%; height: auto; }
 .plate-wide img { aspect-ratio: 16 / 10; object-fit: cover; background: var(--plate); }
-.plate-deep { background: #080807; padding: 64px 0; display: flex; justify-content: center; }
+.plate-deep { background: var(--night-deep); padding: 64px 0; display: flex; justify-content: center; }
 .plate-deep .phone { display: block; width: min(260px, 60%); }
 .plate-deep .phone img { aspect-ratio: 585 / 1266; object-fit: cover; object-position: top; background: var(--plate); border-radius: 2px; }
 .plate-raised { background: var(--surface); padding: 56px 0; display: flex; justify-content: center; }
@@ -264,7 +269,7 @@ html:not(.js) .hinge { grid-template-columns: 1fr; }
   .night-half { display: none; }
   .hinge { grid-template-columns: 1fr; margin-right: calc(-1 * var(--edge)); margin-left: calc(-1 * var(--edge)); }
   .half-day { padding: 0 var(--edge) 72px; }
-  .half-night { background: #100F0E; padding: 72px var(--edge) 96px; }
+  .half-night { background: var(--night); padding: 72px var(--edge) 96px; }
   .half-night .statement, .half-night .career { padding-top: 0; margin-top: 0; }
   .photo .pair { grid-template-columns: 1fr; row-gap: 56px; padding: 40px 0; }
   .a1, .a2, .b1, .b2, .c1, .c2 { grid-column: 1 / -1; margin-top: 0; }
