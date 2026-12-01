@@ -8,6 +8,9 @@
   - the rise checked at three scroll positions;
   - Japanese, Chinese and German seen in a browser.
 - **Fixed then:** the visual pass found a deep-linked template drawn washed-out behind its panel. Focus is now held by the plane's key and its chunk is pinned, guarded by a browser check.
+- **Fixed later (Chief's recording, 2026-12-01): the Archive flickered on clicking a template and on closing it.** Background cards blinked out on alternate frames while the focused card held. There were two causes.
+  - **The wash was painted:** it was a painted overlay inside every card, and its strength changed every frame of a flight. With a z-index rewritten on every card, every frame, each flight repainted and re-rastered the whole field. A re-raster could draw a card before its still was decoded (`decoding="async"`); washed, the bare plate is nearly the ground, so the card vanished. The wash is now part of the card's opacity, depth order is each plane's own z, set once, and stills decode before a card fades in. In headless Chrome, raster tasks per flight went from about 2,700 to 36 on a laptop and from about 9,200 to 191 on a phone.
+  - **The window of cubes was counted from a cube's corner,** while planes sit around its centre, and spanned two cubes either side whatever the view. So cards in full view dropped out when the camera crossed a cube's edge, worst on phones. It is now measured from the planes' real extent and the view's width; a brute-force test finds none missed.
 - **Measured, headless Chrome at DPR 2, continuous scroll and pointer for 5 s:**
 
   | Measure | Result |

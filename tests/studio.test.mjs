@@ -71,6 +71,31 @@ test('the field is scattered: each template in its own cell, and cubes that shar
   assert.ok(others.some((o) => o !== one), 'another visit, another field');
 });
 
+test('the field\'s window holds every card the camera can see, on a laptop, a wide screen and a phone', () => {
+  // The flicker of 1 Dec 2026, in part: the window was counted from a cube's corner while planes sit around its
+  // centre, and two cubes either side whatever the view, so cards in full view dropped out as the camera crossed a
+  // cube's edge mid-flight. Brute force: every plane near the camera that is in view must be in a cube the window keeps.
+  const C = field.FIELD.chunk;
+  for (const [vw, vh, zoom] of [[1512, 982, 1], [2560, 1440, 1], [390, 844, 0.45], [844, 390, 0.45]]) {
+    let missed = 0, seen = 0;
+    for (let i = 0; i < 160; i++) {
+      const cam = { x: (i * 977.31) % (3 * C) - 1.5 * C, y: (i * 613.7) % (2 * C) - C, z: field.FIELD.focal - i * 141.3 };
+      const keep = new Set(field.chunkWindow(cam, { vw, vh, zoom }).map((k) => k.join()));
+      const [cx, cy, cz] = [cam.x, cam.y, cam.z].map((v) => Math.round(v / C));
+      for (let x = cx - 6; x <= cx + 6; x++) for (let y = cy - 6; y <= cy + 6; y++) for (let z = cz - 3; z <= cz + 1; z++) {
+        for (const p of field.chunkPlanes(x, y, z, 25, { seed: 7 })) {
+          if (!field.project(p, cam, vw, vh, 80, zoom) || field.presence(p, cam) <= 0) continue;
+          seen++;
+          if (!keep.has([x, y, z].join())) missed++;
+        }
+      }
+    }
+    assert.ok(seen > 500, `the sweep saw ${seen} planes at ${vw}×${vh}`);
+    assert.equal(missed, 0, `${missed} of ${seen} planes in view were outside the window at ${vw}×${vh}`);
+  }
+  assert.ok(field.chunkWindow({ x: 0, y: 0, z: 600 }, { vw: 1512, vh: 982 }).length <= 60, 'and the window stays small');
+});
+
 test('one card a template: copies never show together, a shown card holds while in view, focus wins', () => {
   const owners = new Map();
   const frame1 = [{ key: 'a', t: 1, weight: 10 }, { key: 'b', t: 1, weight: 50 }, { key: 'c', t: 2, weight: 5 }];
