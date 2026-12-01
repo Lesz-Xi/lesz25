@@ -1,0 +1,349 @@
+// The Archive: Odysxi's 25 templates hung in an endless field you move through.
+// Gesture after Mubien's archive (mubien.com/archive), rebuilt in our own code on real DOM elements
+// (see field.js). Scroll moves through depth, drag pans with momentum, the cursor leans the view,
+// a click flies to a template and opens its panel. The Index shows the same 25 as a flat list.
+import {
+  FIELD, chunkPlanes, chunkWindow, createState, step, project, presence, frame, turnToward, EASE_FLIGHT, EASE_OUT,
+} from './field.js';
+import { still } from './content.js';
+
+const MAX_CARDS_WIDE = 96, MAX_CARDS_NARROW = 48;
+const lerpK = (rate, k) => 1 - (1 - rate) ** k;
+const mix = (a, b, p) => a + (b - a) * p;
+
+export function mountArchive(root, { templates, reduced = false, initial = '', onSelect = () => {}, onRelease = () => {} }) {
+  const fieldEl = root.querySelector('[data-field]');
+  const panel = root.querySelector('[data-panel]');
+  const index = root.querySelector('[data-index]');
+  const narrow = () => window.innerWidth <= 860;
+  const zoom = () => (narrow() ? 0.45 : 1);
+  const slugs = templates.map((t) => t.slug);
+  const bySlug = new Map(templates.map((t, i) => [t.slug, { ...t, i }]));
+
+  const s = createState();
+  const chunks = new Map();          // "x,y,z" → planes
+  const nodes = new Map();           // plane key → element
+  let windowKey = '';
+  let mode = 'idle';                 // idle | flying | focused
+  let focusPlane = null;
+  let flight = null;                 // { from, to, start, dur, wash: [a,b], turn: [a,b], done }
+  let wash = 0, turn = 0, reveal = reduced ? 1 : 0;
+  let intro = reduced ? null : { start: performance.now(), dur: 2600 };
+  const pointer = { x: 0, y: 0 };
+  let raf = 0, last = performance.now(), alive = true, indexMode = false;
+
+  if (intro) { s.O.z = -4000; s.cam.z = -3400; }
+
+  // ---------- the world ----------
+  function ensureWindow() {
+    const keys = chunkWindow(s.cam);
+    const key = keys[0].join(',') + '|' + keys[keys.length - 1].join(',');
+    if (key === windowKey) return;
+    windowKey = key;
+    const want = new Set(keys.map((k) => k.join(',')));
+    for (const k of chunks.keys()) if (!want.has(k)) {
+      for (const p of chunks.get(k)) { const n = nodes.get(p.key); if (n) { n.remove(); nodes.delete(p.key); } }
+      chunks.delete(k);
+    }
+    for (const k of keys) {
+      const id = k.join(',');
+      if (!chunks.has(id)) {
+        const planes = chunkPlanes(k[0], k[1], k[2], templates.length, { maxH: narrow() ? FIELD.maxHNarrow : FIELD.maxH });
+        planes.forEach((p) => { p.reveal = 0; p.slug = slugs[p.t]; });
+        chunks.set(id, planes);
+      }
+    }
+  }
+
+  function nodeFor(p) {
+    let n = nodes.get(p.key);
+    if (n) return n;
+    n = document.createElement('div');
+    n.className = 'card';
+    n.dataset.key = p.key;
+    n.dataset.slug = p.slug;
+    n.style.width = `${p.w}px`;
+    n.style.height = `${p.h}px`;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.src = still(p.slug, 's');
+    n.appendChild(img);
+    fieldEl.appendChild(n);
+    nodes.set(p.key, n);
+    return n;
+  }
+
+  function draw() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const visible = [];
+    for (const planes of chunks.values()) for (const p of planes) {
+      const pr = project(p, s.cam, vw, vh, 80, zoom());
+      const o = pr ? presence(p, s.cam) : 0;
+      p.reveal += ((o > 0 ? 1 : 0) - p.reveal) * 0.18;
+      const a = o * p.reveal * reveal;
+      if (!pr || a < 0.004) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; continue; }
+      visible.push({ p, pr, a });
+    }
+    visible.sort((u, v) => u.pr.d - v.pr.d);
+    const cap = narrow() ? MAX_CARDS_NARROW : MAX_CARDS_WIDE;
+    visible.forEach(({ p, pr, a }, i) => {
+      if (i >= cap && p !== focusPlane) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; return; }
+      const n = nodeFor(p);
+      const tx = pr.x - (p.w - pr.w) / 2, ty = pr.y - (p.h - pr.h) / 2;
+      let rot = '';
+      if (focusPlane && p !== focusPlane && turn > 0.001) {
+        const { yaw, pitch } = turnToward(p, focusPlane);
+        rot = ` perspective(1600px) rotateY(${(yaw * turn).toFixed(2)}deg) rotateX(${(pitch * turn).toFixed(2)}deg)`;
+      }
+      n.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${pr.s.toFixed(4)})${rot}`;
+      n.style.opacity = a.toFixed(3);
+      n.style.zIndex = String(100000 - Math.round(pr.d));
+      n.style.setProperty('--wash', p === focusPlane ? '0' : (wash * 0.8).toFixed(3));
+      n.style.visibility = 'visible';
+    });
+  }
+
+  // ---------- time ----------
+  function tick(now) {
+    if (!alive) return;
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (intro) {
+      const p = Math.min(1, (now - intro.start) / intro.dur);
+      const e = EASE_OUT(p);
+      s.O.z = mix(-4000, 0, e);
+      s.cam.z = mix(-3400, FIELD.focal, e);
+      reveal = e;
+      if (p >= 1) { intro = null; reveal = 1; if (initial) select(initial); }
+    } else if (flight) {
+      const p = Math.min(1, (now - flight.start) / flight.dur);
+      const e = flight.ease(p);
+      for (const a of ['x', 'y', 'z']) s.cam[a] = mix(flight.from[a], flight.to[a], e);
+      wash = mix(flight.wash[0], flight.wash[1], e);
+      turn = mix(flight.turn[0], flight.turn[1], e);
+      if (p >= 1) { const done = flight.done; flight = null; done(); }
+    } else if (mode === 'idle') {
+      step(s, dt, { pointer, idle: true });
+    }
+    ensureWindow();
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function fly(to, { dur = 1200, ease = EASE_FLIGHT, washTo = wash, turnTo = turn, done = () => {} } = {}) {
+    if (reduced) dur = 1;
+    flight = { from: { ...s.cam }, to, start: performance.now(), dur, ease, wash: [wash, washTo], turn: [turn, turnTo], done };
+  }
+
+  function settleAt(cam) {
+    s.O.x = cam.x; s.O.y = cam.y; s.O.z = cam.z - FIELD.focal;
+    for (const v of [s.v, s.A]) { v.x = 0; v.y = 0; v.z = 0; }
+    s.q = 0; s.drift.x = 0; s.drift.y = 0;
+    s.cam.x = cam.x; s.cam.y = cam.y; s.cam.z = cam.z;
+  }
+
+  // The plane showing a template nearest the middle of the view, building the field around it if need be.
+  function nearestPlane(slug) {
+    let best = null, bestD = Infinity;
+    for (const planes of chunks.values()) for (const p of planes) {
+      if (p.slug !== slug) continue;
+      const d = Math.hypot(p.x - s.cam.x, p.y - s.cam.y, (p.z - (s.cam.z - FIELD.focal)) * 0.6);
+      if (d < bestD && p.z < s.cam.z - FIELD.near * 2) { bestD = d; best = p; }
+    }
+    return best;
+  }
+
+  const contentLeft = () => (narrow() ? 20 : parseFloat(getComputedStyle(root).getPropertyValue('--content-x')) || 400);
+
+  // ---------- focus ----------
+  function select(slug, { fromUser = false } = {}) {
+    const tpl = bySlug.get(slug);
+    if (!tpl) return;
+    if (indexMode) {
+      const item = index.querySelector(`[data-slug="${CSS.escape(slug)}"]`);
+      if (item) { item.scrollIntoView({ block: 'center' }); item.querySelector('[data-pick]').focus({ preventScroll: true }); }
+      return;
+    }
+    if (intro) { initial = slug; return; }
+    const p = nearestPlane(slug);
+    if (!p) return;
+    if (focusPlane && focusPlane !== p) unmark(focusPlane);
+    focusPlane = p;
+    mode = 'flying';
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const f = narrow()
+      ? frame(p, vw, vh * 0.62, { left: 20, panel: 0, gap: 0, edge: 20, maxH: 0.8, zoom: zoom() })
+      : frame(p, vw, vh, { left: contentLeft(), panel: 330, gap: 24, edge: 32, maxH: 0.7 });
+    const n = nodeFor(p);
+    const img = n.querySelector('img');
+    if (img && !img.src.endsWith('-day-m.webp')) img.src = still(p.slug, 'm');
+    n.classList.add('is-focus');
+    hidePanel(true);
+    fly(f.cam, {
+      washTo: 1, turnTo: 1,
+      done: () => { mode = 'focused'; settleAt(f.cam); showPanel(tpl, f.panel, narrow()); },
+    });
+    if (fromUser) onSelect(slug);
+  }
+
+  function unmark(p) { const n = nodes.get(p.key); if (n) n.classList.remove('is-focus'); }
+
+  function release({ fromUser = false } = {}) {
+    if (mode === 'idle' || !focusPlane) return;
+    hidePanel(false);
+    const back = { x: s.cam.x, y: s.cam.y, z: s.cam.z + FIELD.focal };
+    mode = 'flying';
+    const was = focusPlane;
+    fly(back, {
+      washTo: 0, turnTo: 0,
+      done: () => { unmark(was); focusPlane = null; mode = 'idle'; settleAt(back); },
+    });
+    if (fromUser) onRelease();
+  }
+
+  function showPanel(tpl, rect, isNarrow) {
+    panel.querySelector('[data-panel-name]').textContent = tpl.name;
+    panel.querySelector('[data-panel-line]').textContent = tpl.line;
+    panel.querySelector('[data-panel-tags]').innerHTML = [tpl.tierLabel, tpl.pages].map((x) => `<li>${x.replace(/[&<>]/g, '')}</li>`).join('');
+    panel.querySelector('[data-panel-open]').href = tpl.href;
+    if (isNarrow) {
+      Object.assign(panel.style, { left: '20px', right: '20px', top: 'auto', bottom: '20px', width: 'auto', height: 'auto' });
+    } else {
+      Object.assign(panel.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px`, right: 'auto', bottom: 'auto' });
+    }
+    panel.hidden = false;
+    if (!reduced) panel.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: 450, easing: 'cubic-bezier(.771,.029,.189,1.007)', fill: 'both' });
+  }
+
+  function hidePanel(instant) {
+    if (panel.hidden) return;
+    if (instant || reduced) { panel.hidden = true; return; }
+    const a = panel.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 300, easing: 'cubic-bezier(.771,.029,.189,1.007)', fill: 'both' });
+    a.onfinish = () => { if (mode !== 'focused') panel.hidden = true; };
+  }
+
+  // Keyboard: Tab through the 25 glides to each; Enter opens it.
+  function glideTo(slug) {
+    if (indexMode || mode !== 'idle' || intro) return;
+    const p = nearestPlane(slug);
+    if (!p) return;
+    for (const n of fieldEl.querySelectorAll('.is-pointed')) n.classList.remove('is-pointed');
+    nodeFor(p).classList.add('is-pointed');
+    mode = 'flying';
+    const to = { x: p.x, y: p.y, z: p.z + FIELD.focal * zoom() };
+    fly(to, { dur: 900, ease: EASE_OUT, done: () => { mode = 'idle'; settleAt(to); } });
+  }
+
+  // ---------- input ----------
+  const drag = { on: false, moved: false, x: 0, y: 0, axis: null, type: 'mouse' };
+  const touches = new Map();
+  let pinch = 0;
+
+  function onWheel(e) {
+    if (indexMode) return;
+    e.preventDefault();
+    if (mode !== 'idle') return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+    s.q += e.deltaY * unit * FIELD.scrollFactor;
+    s.A.x += e.deltaX * unit * 0.35;
+  }
+  function onDown(e) {
+    if (indexMode || e.target.closest('[data-panel], a, button')) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
+    Object.assign(drag, { on: true, moved: false, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, axis: null, type: e.pointerType });
+    s.A.x = 0; s.A.y = 0;
+    root.classList.add('is-grabbing');
+  }
+  function onMove(e) {
+    pointer.x = e.clientX / window.innerWidth - 0.5;
+    pointer.y = e.clientY / window.innerHeight - 0.5;
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (mode === 'idle') s.q += (pinch - d) * FIELD.touchScrollFactor * 0.5;
+      pinch = d; return;
+    }
+    if (!drag.on || mode !== 'idle') return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) {
+      drag.moved = true;
+      if (drag.type === 'touch') drag.axis = Math.abs(e.clientX - drag.sx) > Math.abs(e.clientY - drag.sy) ? 'pan' : 'depth';
+    }
+    if (drag.moved) {
+      if (drag.axis === 'depth') s.q += -dy * FIELD.touchScrollFactor;
+      else { s.A.x -= dx * FIELD.dragSpeed; s.A.y += dy * FIELD.dragSpeed; }
+    }
+    drag.x = e.clientX; drag.y = e.clientY;
+  }
+  function onUp(e) {
+    touches.delete(e.pointerId);
+    if (!drag.on) return;
+    drag.on = false;
+    root.classList.remove('is-grabbing');
+    if (drag.moved) return;
+    const card = e.target.closest && e.target.closest('.card');
+    if (card && card.dataset.slug) select(card.dataset.slug, { fromUser: true });
+    else if (mode !== 'idle') release({ fromUser: true });
+  }
+  function onKey(e) {
+    if (e.key === 'Escape' && mode !== 'idle') { release({ fromUser: true }); }
+  }
+  function onIndexFocus(e) {
+    const b = e.target.closest('[data-pick]');
+    if (b && !indexMode) glideTo(b.dataset.pick);
+  }
+  function onIndexClick(e) {
+    const b = e.target.closest('[data-pick]');
+    if (!b) return;
+    if (indexMode) setIndexMode(false);
+    select(b.dataset.pick, { fromUser: true });
+  }
+  function onClose() { release({ fromUser: true }); }
+
+  function setIndexMode(on) {
+    indexMode = on;
+    root.classList.toggle('is-index', on);
+    if (on) { hidePanel(true); if (focusPlane) { unmark(focusPlane); focusPlane = null; mode = 'idle'; wash = 0; turn = 0; flight = null; } }
+    return on;
+  }
+
+  root.addEventListener('wheel', onWheel, { passive: false });
+  root.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('keydown', onKey);
+  index.addEventListener('focusin', onIndexFocus);
+  index.addEventListener('click', onIndexClick);
+  panel.querySelector('[data-close]').addEventListener('click', onClose);
+
+  if (reduced) setIndexMode(true);
+  ensureWindow();
+  if (!intro && initial && !reduced) select(initial);
+  raf = requestAnimationFrame(tick);
+
+  return {
+    select: (slug) => select(slug),
+    release: () => release(),
+    setIndexMode,
+    get indexMode() { return indexMode; },
+    get state() { return { mode, focus: focusPlane && focusPlane.slug, cam: { ...s.cam }, cards: [...nodes.values()].filter((n) => n.style.visibility === 'visible').length }; },
+    destroy() {
+      alive = false;
+      cancelAnimationFrame(raf);
+      root.removeEventListener('wheel', onWheel);
+      root.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('keydown', onKey);
+      index.removeEventListener('focusin', onIndexFocus);
+      index.removeEventListener('click', onIndexClick);
+      for (const n of nodes.values()) n.remove();
+      nodes.clear(); chunks.clear();
+    },
+  };
+}

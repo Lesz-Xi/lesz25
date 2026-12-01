@@ -15,6 +15,7 @@ export default defineConfig({
         quiet: fileURLToPath(new URL('./templates/quiet/index.html', import.meta.url)),
         quietNotes: fileURLToPath(new URL('./templates/quiet/notes.html', import.meta.url)),
         quietApproach: fileURLToPath(new URL('./templates/quiet/approach.html', import.meta.url)),
+        studio: fileURLToPath(new URL('./templates/studio/index.html', import.meta.url)),
       },
     },
   },
