@@ -186,7 +186,7 @@ export function renderNotes(c, item = '') {
       <a class="action" href="${hrefOf('notes')}">${bracket(c.words.nav.notes)}</a>
     </section>`;
   }
-  const rows = c.notes.map((n) => `<li class="row"><p class="kind" lang="en">${esc([n.kind, n.date].filter(Boolean).join(' · '))}</p><h2 class="paper-title" lang="en">${esc(n.title)}</h2><div class="row-text"><p class="line" lang="en">${esc(n.preview)}</p>${threads(c, `notes:${n.slug}`)}</div><div class="row-act"><a class="action" href="${hrefOf('notes', n.slug)}">${bracket(c.words.readNote)}${ARROW}</a></div></li>`).join('');
+  const rows = c.notes.map((n) => `<li class="row"><p class="kind" lang="en">${esc([n.kind, n.date].filter(Boolean).join(' · '))}</p><h2 class="paper-title" lang="en">${esc(n.title)}</h2><p class="line" lang="en">${esc(n.preview)}</p><div class="row-act"><a class="action" href="${hrefOf('notes', n.slug)}">${bracket(c.words.readNote)}${ARROW}</a></div></li>`).join('');
   return `<section class="notes" aria-labelledby="notes-h">
     <h1 id="notes-h" class="sr-only">${esc(c.words.nav.notes)}</h1>
     <p class="statement">${esc(c.statements.notes)}</p>
