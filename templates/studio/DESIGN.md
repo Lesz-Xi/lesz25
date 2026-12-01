@@ -54,6 +54,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 - **Vertical position:** the statement and the rail list share one height (`--top`, `max(160px, 22.8svh)`).
 - **Grid:** Photography uses twelve columns with 24 px gutters and three staggered rhythms. Dossiers are 860 px wide at most.
 - **Edges:** square, or a 2 px radius on pictures and the panel. Chapters change ground; inside a chapter, a hairline. No shadows, no cards.
+- **The night half's cut corners** (Chief, 2026-12-02): on Home and About, and on a phone where the night stacks under the day, the night panel's top-left and bottom-left corners are cut at 45°, 18 px (`--chamfer`). This follows the XI Lab's panel chamfer (`xi-lab-material.css`, `--lp-chamfer`), mirrored to the corners that face the day. It is a `clip-path`, so nothing moves and nothing repaints.
 
 ## Motion
 
