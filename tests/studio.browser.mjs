@@ -92,6 +92,9 @@ const p = await page();
 
 await check('home stands on the hinge: day half, night half, rail', async () => {
   await p.go('#/'); await sleep(700);
+  // A cold first visit can take longer than a beat for the photograph: wait for it, up to 8 s, rather than guess.
+  await p.ev(`new Promise((ok) => { const i = document.querySelector('.specimen img'); const t = setTimeout(ok, 8000);
+    if (i.complete && i.naturalWidth) { clearTimeout(t); ok(); } else { i.addEventListener('load', () => { clearTimeout(t); ok(); }, { once: true }); i.addEventListener('error', () => { clearTimeout(t); ok(); }, { once: true }); } })`);
   assert.equal(await p.ev('document.documentElement.dataset.light'), 'hinge');
   assert.equal(await p.ev('getComputedStyle(document.querySelector(".night-half")).opacity'), '1');
   assert.equal(await p.ev('document.querySelectorAll(".rail-nav [data-page]").length'), 6);
@@ -221,6 +224,20 @@ await check('purpose: More on my approach opens Studio\'s own approach page, at 
   assert.equal(await p.ev('location.hash'), '#purpose');
   assert.equal(await p.ev('document.querySelector(".rail-foot").textContent'), 'rltague@mcm.edu.ph');
   assert.equal(await p.ev('document.querySelector(".rail-foot").getAttribute("href")'), 'mailto:rltague@mcm.edu.ph');
+});
+
+await check('the night is charcoal #272727 on every night surface: Home and About panels, Work, Research, Purpose', async () => {
+  const seen = {};
+  for (const [hash, read] of [['#/', '.night-half'], ['#about', '.night-half'], ['#work', 'html'], ['#research', 'html'], ['#purpose', 'html'], ['#purpose/approach', 'html']]) {
+    await p.ev(`location.hash = "${hash}"; 1`); await sleep(900); // past the 0.6 s crossing of the light
+    seen[hash] = await p.ev(`getComputedStyle(document.querySelector('${read}')).backgroundColor`);
+  }
+  assert.deepEqual(Object.values(seen), Array(6).fill('rgb(39, 39, 39)'), JSON.stringify(seen));
+  const m = await page({ width: 390, height: 844, mobile: true });
+  await m.go('#/'); await sleep(600);
+  const phone = await m.ev(`getComputedStyle(document.querySelector('.half-night')).backgroundColor`);
+  await m.close();
+  assert.equal(phone, 'rgb(39, 39, 39)', 'a phone stacks the same night under the day');
 });
 
 await check('photography has no tick column at its right edge', async () => {
@@ -365,7 +382,7 @@ await check('reduced motion: the Archive opens as the Index; the light changes a
   await r.go('#archive'); await sleep(400);
   assert.ok(await r.ev('document.querySelector(".archive").classList.contains("is-index")'));
   await r.ev('location.hash = "#research"; 1'); await sleep(60);
-  assert.equal(await r.ev('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(16, 15, 14)');
+  assert.equal(await r.ev('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(39, 39, 39)');
   await r.close();
 });
 

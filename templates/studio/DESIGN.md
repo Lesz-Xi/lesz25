@@ -8,17 +8,27 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 
 | Token | Day | Night | For |
 | --- | --- | --- | --- |
-| `--ground` | `#FAFAF8` | `#100F0E` | The page |
+| `--ground` | `#FAFAF8` | `#272727` (`--night`) | The page |
 | `--ink` | `#111110` | `#E8E5DF` | Words, the current rail item, the map frame |
-| `--grey` | `#8E8E8A` | `rgba(232,229,223,.5)` | "Not now": the other rail items, kinds, places |
+| `--grey` | `#8E8E8A` | `rgba(232,229,223,.55)` | "Not now": the other rail items, kinds, places |
 | `--soft` | `#6E6E6A` | `rgba(232,229,223,.62)` | Body lines under a title |
 | `--hair` | `#E6E6E3` | `rgba(232,229,223,.14)` | Rules inside a chapter |
-| `--plate` | `#E8E8E4` | `#1E1C1A` | A picture's place before it loads |
-| `--surface` | `#F0F0ED` | `#1A1918` | The Archive's panel; a raised plate |
+| `--plate` | `#E8E8E4` | `#363636` | A picture's place before it loads |
+| `--surface` | `#F0F0ED` | `#323232` | The Archive's panel; a raised plate |
 | `--accent` | `#B94708` | `#FB923C` | The link arrow ↗, and a label's letters only while Riffle runs: the portfolio's own colour |
 
 - **The hinge's night half:** a fixed panel (`.night-half`, 36 vw) that stays put while the page scrolls.
-- **Deeper night:** `#080807`, used once, behind a project's phone still.
+- **Deeper night:** `#1E1E1E` (`--night-deep`), used once, behind a project's phone still.
+- **The night is charcoal, `#272727`** (chosen on the Canvas, 1 Dec 2026: "Elegant and beautiful"; it was near-black `#100F0E`). It is one value, `--night`, for the night pages, Home's and About's night half and a phone's. On it the night text keeps its contrast:
+
+  | Text | Contrast on `#272727` |
+  | --- | --- |
+  | Ink | 11.9:1 |
+  | Soft | 5.5:1 |
+  | Grey, lifted from .5 to .55 | 4.5:1 |
+  | Accent | 6.6:1 |
+
+  A test reads these from `styles.css`.
 
 ## Type
 

@@ -71,11 +71,11 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
 
 | | Day | Night |
 | --- | --- | --- |
-| Ground | `#FAFAF8` | `#100F0E` |
+| Ground | `#FAFAF8` | `#272727` (was `#100F0E`; charcoal chosen 1 Dec 2026) |
 | Ink | `#111110` | `#E8E5DF` |
-| Not now (grey) | `#8E8E8A` | `rgba(232,229,223,.5)` |
+| Not now (grey) | `#8E8E8A` | `rgba(232,229,223,.55)` |
 | Hairline | `#E6E6E3` | `rgba(232,229,223,.14)` |
-| Plate (before an image loads) | `#E8E8E4` | `#1E1C1A` |
+| Plate (before an image loads) | `#E8E8E4` | `#363636` |
 | Link arrow (the only colour) | `#B94708` | `#FB923C` |
 
 **Type:**
