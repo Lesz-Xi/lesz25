@@ -10,7 +10,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 | --- | --- | --- | --- |
 | `--ground` | `#FAFAF8` | `#272727` (`--night`) | The page |
 | `--ink` | `#111110` | `#E8E5DF` | Words, the current rail item, the map frame |
-| `--grey` | `#8E8E8A` | `rgba(232,229,223,.55)` | "Not now": the other rail items, kinds, places |
+| `--grey` | `#73736F` | `rgba(232,229,223,.55)` | "Not now": the other rail items, kinds, places |
 | `--soft` | `#6E6E6A` | `rgba(232,229,223,.62)` | Body lines under a title |
 | `--hair` | `#E6E6E3` | `rgba(232,229,223,.14)` | Rules inside a chapter |
 | `--plate` | `#E8E8E4` | `#363636` | A picture's place before it loads |
@@ -29,19 +29,20 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
   | Accent | 6.6:1 |
 
   A test reads these from `styles.css`.
+- **Day text keeps the same floor** (Chief, 1 Dec 2026): the grey is `#73736F` (4.56:1 on the ground; it was `#8E8E8A`, 3.15:1). The Archive's panel stands on the lighter surface, so it carries its own greys: grey `#6D6D69` (4.55:1) and soft `#60605C` (5.53:1), the body a step above the labels as everywhere.
 
 ## Type
 
 - **Faces:**
   - **Switzer** 400 and 500 (ITF FFL) for everything.
-  - **Newsreader** (OFL) for what is read: paper titles and the Purpose page's paragraphs.
+  - **Newsreader** (OFL) for what is read: paper and note titles, the approach's paragraphs and a note's.
 - **Sizes:**
 
   | Size | For |
   | --- | --- |
   | 11 | Rail, labels, actions, kinds; capitals with `.02em` tracking, set ( like this ) |
   | 13 | Body; 500 weight and `.045em` capitals for photo captions |
-  | 19 | Purpose's reading paragraphs (Newsreader) |
+  | 19 | Reading paragraphs, the approach's and a note's (Newsreader) |
   | 24 | Paper titles (Newsreader) |
   | 28 | The one statement on a page (24 on a phone) |
 

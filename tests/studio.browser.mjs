@@ -97,7 +97,7 @@ await check('home stands on the hinge: day half, night half, rail', async () => 
     if (i.complete && i.naturalWidth) { clearTimeout(t); ok(); } else { i.addEventListener('load', () => { clearTimeout(t); ok(); }, { once: true }); i.addEventListener('error', () => { clearTimeout(t); ok(); }, { once: true }); } })`);
   assert.equal(await p.ev('document.documentElement.dataset.light'), 'hinge');
   assert.equal(await p.ev('getComputedStyle(document.querySelector(".night-half")).opacity'), '1');
-  assert.equal(await p.ev('document.querySelectorAll(".rail-nav [data-page]").length'), 6);
+  assert.equal(await p.ev('document.querySelectorAll(".rail-nav [data-page]").length'), 7);
   const spec = await p.ev(`(() => { const f = document.querySelector('.specimen .frame').getBoundingClientRect(); const i = document.querySelector('.specimen img');
     return { w: f.width, h: f.height, loaded: i.complete && i.naturalWidth > 0, href: document.querySelector('.specimen').getAttribute('href'), paper: document.querySelector('.half-night .paper-title').textContent }; })()`);
   assert.ok(spec.w > spec.h * 1.2, `the feature card is landscape (${spec.w}×${spec.h})`);
@@ -110,7 +110,7 @@ await check('home stands on the hinge: day half, night half, rail', async () => 
 await check('the rail holds still across pages; the light changes with the mind', async () => {
   await p.ev('window.__railMark = document.querySelector("[data-rail]"); window.__railBox = JSON.stringify(document.querySelector(".rail-nav").getBoundingClientRect()); 1');
   const seen = {};
-  for (const [hash, light] of [['#research', 'night'], ['#photography', 'day'], ['#work', 'night'], ['#about', 'hinge'], ['#purpose', 'night']]) {
+  for (const [hash, light] of [['#research', 'night'], ['#photography', 'day'], ['#work', 'night'], ['#notes', 'night'], ['#about', 'hinge'], ['#purpose', 'night']]) {
     await p.ev(`location.hash = "${hash}"; 1`); await sleep(500); // past the 0.35 s dot transition
     seen[hash] = await p.ev('document.documentElement.dataset.light');
     assert.equal(seen[hash], light, `${hash} should be ${light}`);
@@ -228,16 +228,50 @@ await check('purpose: More on my approach opens Studio\'s own approach page, at 
 
 await check('the night is charcoal #272727 on every night surface: Home and About panels, Work, Research, Purpose', async () => {
   const seen = {};
-  for (const [hash, read] of [['#/', '.night-half'], ['#about', '.night-half'], ['#work', 'html'], ['#research', 'html'], ['#purpose', 'html'], ['#purpose/approach', 'html']]) {
+  for (const [hash, read] of [['#/', '.night-half'], ['#about', '.night-half'], ['#work', 'html'], ['#research', 'html'], ['#notes', 'html'], ['#notes/what-my-hands-knew-first', 'html'], ['#purpose', 'html'], ['#purpose/approach', 'html']]) {
     await p.ev(`location.hash = "${hash}"; 1`); await sleep(900); // past the 0.6 s crossing of the light
     seen[hash] = await p.ev(`getComputedStyle(document.querySelector('${read}')).backgroundColor`);
   }
-  assert.deepEqual(Object.values(seen), Array(6).fill('rgb(39, 39, 39)'), JSON.stringify(seen));
+  assert.deepEqual(Object.values(seen), Array(8).fill('rgb(39, 39, 39)'), JSON.stringify(seen));
   const m = await page({ width: 390, height: 844, mobile: true });
   await m.go('#/'); await sleep(600);
   const phone = await m.ev(`getComputedStyle(document.querySelector('.half-night')).backgroundColor`);
   await m.close();
   assert.equal(phone, 'rgb(39, 39, 39)', 'a phone stacks the same night under the day');
+});
+
+await check('notes: the essay opens from Notes on its own night page, whole, its sources opening safely, and leads back', async () => {
+  await p.ev('location.hash = "#notes"; 1'); await sleep(900);
+  assert.equal(await p.ev('document.documentElement.dataset.light'), 'night');
+  assert.equal(await p.ev(`document.querySelector('.rail-nav [aria-current="page"]').dataset.page`), 'notes');
+  const row = await p.ev(`(() => { const r = document.querySelector('.notes .row'); return { title: r.querySelector('.paper-title').textContent, kind: r.querySelector('.kind').textContent, href: r.querySelector('.action').getAttribute('href') }; })()`);
+  assert.deepEqual(row, { title: 'What My Hands Knew First', kind: 'Field Note · Jul 2026', href: '#notes/what-my-hands-knew-first' });
+  await p.shot('20-notes');
+  await p.ev(`document.querySelector('.notes .row .action').click(); 1`); await sleep(700);
+  const note = await p.ev(`(() => { const a = document.querySelector('.note article'); const links = [...a.querySelectorAll('.reading a')];
+    return { hash: location.hash, title: document.title, h1: a.querySelector('h1').textContent, lang: a.lang, paragraphs: a.querySelectorAll('.reading p').length,
+      links: links.length, safe: links.every((l) => l.target === '_blank' && l.rel === 'noopener noreferrer' && l.href.startsWith('https://')),
+      underlined: getComputedStyle(links[0]).textDecorationLine, face: getComputedStyle(a.querySelector('.reading')).fontFamily.split(',')[0].replace(/["']/g, ''),
+      focus: document.activeElement === a.querySelector('h1'), measure: Math.round(a.querySelector('.reading').getBoundingClientRect().width) }; })()`);
+  await p.shot('21-note-reading');
+  assert.equal(note.hash, '#notes/what-my-hands-knew-first');
+  assert.equal(note.title, 'What My Hands Knew First — Rhine Tague');
+  assert.equal(note.h1, 'What My Hands Knew First');
+  assert.equal(note.lang, 'en');
+  assert.equal(note.paragraphs, 18, 'the whole essay');
+  assert.equal(note.links, 7, 'its seven sources');
+  assert.ok(note.safe, 'each source opens in a new tab, safely');
+  assert.equal(note.underlined, 'underline');
+  assert.equal(note.face, 'Newsreader');
+  assert.ok(note.focus, 'the title takes focus');
+  assert.ok(note.measure <= 700, `one reading column (${note.measure}px)`);
+  await p.ev(`document.querySelector('.note > .action').click(); 1`); await sleep(500);
+  assert.equal(await p.ev('location.hash'), '#notes');
+});
+
+await check('daylight greys keep 4.5:1: the rail on day pages, and the Archive panel on its surface', async () => {
+  await p.ev('location.hash = "#photography"; 1'); await sleep(900);
+  assert.equal(await p.ev(`getComputedStyle(document.querySelector('.rail-nav .rail-link:not([aria-current])')).color`), 'rgb(115, 115, 111)');
 });
 
 await check('photography has no tick column at its right edge', async () => {
@@ -343,6 +377,7 @@ await check('archive: a click flies to a template, the panel opens, Escape lets 
   assert.match(await p.ev('location.hash'), new RegExp(`^#archive/${st.focus}$`));
   assert.equal(await p.ev('document.querySelector("[data-panel]").hidden'), false);
   assert.ok(await p.ev('document.querySelector("[data-panel-open]").href.startsWith("https://www.odysxi.com/preview?slug=")'));
+  assert.deepEqual(await p.ev('[".panel-src", ".panel-line"].map((q) => getComputedStyle(document.querySelector(q)).color)'), ['rgb(109, 109, 105)', 'rgb(96, 96, 92)'], 'the panel carries its own greys on its surface');
   await p.shot('07-archive-focus');
   await p.key('Escape', 'Escape'); await sleep(1500);
   assert.equal((await p.ev('window.__studioArchive.state')).mode, 'idle');
@@ -457,7 +492,7 @@ for (const lang of ['ja', 'zh', 'de']) {
     const overflow = await q.ev('[...document.querySelectorAll(".statement, .line, .paper-title")].filter((e) => e.scrollWidth > e.clientWidth + 1).length');
     assert.equal(overflow, 0, 'text overflows its box');
     await q.shot(`11-${lang}-home`);
-    for (const hash of ['#research', '#work', '#photography']) {
+    for (const hash of ['#research', '#work', '#notes', '#photography']) {
       await q.ev(`location.hash = "${hash}"; 1`); await sleep(500);
       assert.equal(await q.ev('[...document.querySelectorAll(".statement, .line, .paper-title, .cap-l, .dh-meta")].filter((e) => e.scrollWidth > e.clientWidth + 1).length'), 0, `${hash} overflows`);
     }

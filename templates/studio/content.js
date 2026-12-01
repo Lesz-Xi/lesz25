@@ -2,7 +2,7 @@
 // src/data.js and src/i18n.js (shared records and six languages), Quiet's work order and copy,
 // and the Odysxi snapshot (archive-data.js). Nothing here is written back.
 import { t } from '../../src/i18n.js';
-import { albums, research, career, socials } from '../../src/data.js';
+import { albums, research, career, socials, renderArchive } from '../../src/data.js';
 import { workFor } from '../quiet/work.js';
 import { copyFor } from '../quiet/copy.js';
 import { TEMPLATES, TEMPLATE_URL } from './archive-data.js';
@@ -24,6 +24,29 @@ export function statements() {
   return { practice: parts[0] || '', photography: parts[1] || '', work: parts[2] || '', research: parts[3] || '' };
 }
 
+// Notes: Chief's essays, read from the shared archive (src/data.js) as Quiet's reader reads them. An essay stays in
+// the language it was written in and is never rewritten: its paragraphs are carried whole. Only two kinds of markup
+// may pass, an outside link (made to open safely) and a line break; anything else stops the build, as Quiet's does.
+export const slugOf = (title) => String(title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const safe = `target="_blank" rel="noopener noreferrer"`;
+function essayHtml(html) {
+  const out = html.replace(/<a href="(https:\/\/[^"<>]+)"[^>]*>/g, (_, url) => `<a href="${url}" ${safe}>`);
+  const rest = out.replace(/<a href="https:\/\/[^"<>]+" target="_blank" rel="noopener noreferrer">|<\/a>|<br>/g, '');
+  if (/[<>]/.test(rest)) throw new Error('A note carries markup Studio does not show; inspect src/data.js before publishing.');
+  return out;
+}
+export function notes() {
+  const source = renderArchive();
+  const title = source.match(/<h3 class="archive-title">([^<]+)<\/h3>/)?.[1];
+  const eyebrow = source.match(/<div class="archive-eyebrow">([^<]+)<\/div>/)?.[1];
+  const paragraphs = [...source.matchAll(/<p class="letter-body(?: ([^"]+))?">([\s\S]*?)<\/p>/g)]
+    .map(([, role, html]) => ({ role: role === 'archive-lede' ? 'lede' : role === 'archive-close' ? 'ending' : '', html: essayHtml(html.trim()) }));
+  if (!title || !eyebrow || !paragraphs.length) throw new Error('Archive source structure changed; inspect before publishing.');
+  const [kind, date] = eyebrow.split(/\s+[—–-]\s+/);
+  const lede = paragraphs.find((p) => p.role === 'lede') || paragraphs[0];
+  return [{ slug: slugOf(title), title, kind: kind || eyebrow, date: date || '', preview: lede.html.replace(/<[^>]+>/g, ''), paragraphs }];
+}
+
 export const workStill = (id, kind, thumb = false) => `/studio/work/${id}-${kind}${thumb ? '-t' : ''}.webp`;
 
 export const still = (slug, size = 's') =>
@@ -38,14 +61,15 @@ export function content(locale) {
     words: {
       ...s,
       skip: q.skip, menu: q.menu, close: plain(t('ui.close')), email: q.email,
-      visit: plain(t('ui.visit')), read: plain(t('ui.read')), allAlbums: q.allAlbums,
+      visit: plain(t('ui.visit')), read: plain(t('ui.read')), allAlbums: q.allAlbums, readNote: q.readNote,
       fullPurpose: q.fullPurpose, contactBody: q.contactBody, noScript: q.noScript,
       nav: {
         archive: t('nav.archive'), photography: t('nav.photography'), work: q.work,
-        research: t('nav.research'), purpose: t('nav.purpose'), about: t('nav.about'),
+        research: t('nav.research'), notes: q.notesHeading, purpose: t('nav.purpose'), about: t('nav.about'),
       },
     },
-    statements: statements(),
+    statements: { ...statements(), notes: q.notes },
+    notes: notes(),
     templates: TEMPLATES.map((tpl) => ({ ...tpl, href: TEMPLATE_URL(tpl.slug), tierLabel: tpl.tier === 'flagship' ? s.flagship : s.standard })),
     albums: albums.map((a) => ({
       id: a.id, title: t(`album.${a.id}.title`), place: t(`album.${a.id}.place`), cover: a.cover, images: a.images,

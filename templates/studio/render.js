@@ -159,6 +159,30 @@ export function renderResearch(c) {
   </section>`;
 }
 
+// Notes: Chief's essays, listed like the papers and each read on a page of its own (#notes/<slug>), at night with
+// the reasoning. An essay keeps the language it was written in (lang="en"); the words around it translate.
+export function renderNotes(c, item = '') {
+  const note = c.notes.find((n) => n.slug === item);
+  if (note) {
+    const meta = [note.kind, note.date].filter(Boolean).join(' · ');
+    const body = note.paragraphs.map((p) => `<p${p.role ? ` class="note-${p.role}"` : ''}>${p.html}</p>`).join('');
+    return `<section class="notes note" aria-labelledby="note-h">
+      <article lang="en">
+        <h1 id="note-h" class="statement">${esc(note.title)}</h1>
+        <p class="statement-sub">${esc(meta)}</p>
+        <div class="reading">${body}</div>
+      </article>
+      <a class="action" href="${hrefOf('notes')}">${bracket(c.words.nav.notes)}</a>
+    </section>`;
+  }
+  const rows = c.notes.map((n) => `<li class="row"><p class="kind" lang="en">${esc([n.kind, n.date].filter(Boolean).join(' · '))}</p><h2 class="paper-title" lang="en">${esc(n.title)}</h2><p class="line" lang="en">${esc(n.preview)}</p><div class="row-act"><a class="action" href="${hrefOf('notes', n.slug)}">${bracket(c.words.readNote)}${ARROW}</a></div></li>`).join('');
+  return `<section class="notes" aria-labelledby="notes-h">
+    <h1 id="notes-h" class="sr-only">${esc(c.words.nav.notes)}</h1>
+    <p class="statement">${esc(c.statements.notes)}</p>
+    <ol class="galley">${rows}</ol>
+  </section>`;
+}
+
 // Purpose holds the short statement and the principles; "More on my approach" opens the approach itself,
 // a reading page of its own (#purpose/approach), as Quiet's homepage leads to its Approach page.
 export function renderPurpose(c, item = '') {
@@ -203,6 +227,7 @@ export function renderPage(c, route) {
     case 'photography': return renderPhotography(c, route.item);
     case 'work': return renderWork(c);
     case 'research': return renderResearch(c);
+    case 'notes': return renderNotes(c, route.item);
     case 'purpose': return renderPurpose(c, route.item);
     case 'about': return renderAbout(c);
     default: return renderHome(c);
@@ -213,6 +238,8 @@ export function renderPage(c, route) {
 export function renderStatic(c) {
   const block = (id, html) => `<div class="static-page" id="${id}">${html}</div>`;
   return block('/', renderHome(c)) + block('archive', renderArchive(c)) + block('photography', renderPhotography(c))
-    + block('work', renderWork(c)) + block('research', renderResearch(c)) + block('purpose', renderPurpose(c))
+    + block('work', renderWork(c)) + block('research', renderResearch(c))
+    + block('notes', renderNotes(c)) + c.notes.map((n) => block(`notes/${n.slug}`, renderNotes(c, n.slug))).join('')
+    + block('purpose', renderPurpose(c))
     + block('purpose/approach', renderPurpose(c, 'approach')) + block('about', renderAbout(c));
 }

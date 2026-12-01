@@ -11,6 +11,7 @@ const { parseRoute, lightOf, hrefOf, PAGES } = await import('../templates/studio
 const field = await import('../templates/studio/field.js');
 const { LANGUAGES, setLang } = await import('../src/i18n.js');
 const { content, statements, still } = await import('../templates/studio/content.js');
+const { renderArchive } = await import('../src/data.js');
 const render = await import('../templates/studio/render.js');
 const { TEMPLATES } = await import('../templates/studio/archive-data.js');
 const { WORK_MEDIA } = await import('../templates/studio/work-media.js');
@@ -21,10 +22,10 @@ const root = new URL('../', import.meta.url).pathname;
 const run = (script, ...args) => execFileSync('node', [script, ...args], { cwd: root, encoding: 'utf8' });
 
 test('each page stands in its light: day for what is seen, night for what is reasoned and built', () => {
-  assert.deepEqual(PAGES, ['archive', 'photography', 'work', 'research', 'purpose', 'about']);
+  assert.deepEqual(PAGES, ['archive', 'photography', 'work', 'research', 'notes', 'purpose', 'about']);
   assert.equal(lightOf('archive'), 'day');
   assert.equal(lightOf('photography'), 'day');
-  for (const p of ['work', 'research', 'purpose']) assert.equal(lightOf(p), 'night');
+  for (const p of ['work', 'research', 'notes', 'purpose']) assert.equal(lightOf(p), 'night');
   for (const p of ['home', 'about']) assert.equal(lightOf(p), 'hinge');
   assert.deepEqual(parseRoute('#archive/kasumi'), { page: 'archive', item: 'kasumi' });
   assert.deepEqual(parseRoute('#nowhere'), { page: 'home', item: '' });
@@ -34,7 +35,7 @@ test('each page stands in its light: day for what is seen, night for what is rea
   assert.equal(hrefOf('home'), '#/');
 });
 
-test('the night is charcoal #272727 everywhere, and every night text keeps its contrast on it', async () => {
+test('the night is charcoal #272727 everywhere, and every text keeps 4.5:1, by night and by day', async () => {
   const { readFile } = await import('node:fs/promises');
   const css = await readFile(new URL('../templates/studio/styles.css', import.meta.url), 'utf8');
   const night = css.match(/--night:\s*(#[0-9A-Fa-f]{6})/)[1];
@@ -62,6 +63,20 @@ test('the night is charcoal #272727 everywhere, and every night text keeps its c
   const step = (v) => lum(rgb(v)) - lum(G.slice(0, 3));
   assert.ok(step(tok('plate')) > 0 && step(tok('surface')) > 0, 'plate and surface stay a step above the night');
   assert.ok(step(css.match(/--night-deep:\s*(#[0-9A-Fa-f]{6})/)[1]) < 0, 'the deeper night stays below it');
+  // Day: the same floor (Chief, 1 Dec 2026), on the ground and, for the Archive's panel, on its surface.
+  const day = css.match(/html, \.is-day \{([^}]*)\}/)[1];
+  const dtok = (name, src = day) => src.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
+  const on = (fg, bg) => { const a = lum(rgb(fg).slice(0, 3)), b = lum(rgb(bg).slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  for (const name of ['ink', 'soft', 'grey', 'accent']) {
+    const v = on(dtok(name), dtok('ground'));
+    assert.ok(v >= 4.5, `day --${name} is ${v.toFixed(2)}:1 on the ground`);
+  }
+  const panel = css.match(/\.panel \{ (--grey[^}]*)\}/)[1];
+  for (const name of ['grey', 'soft']) {
+    const v = on(dtok(name, panel), dtok('surface'));
+    assert.ok(v >= 4.5, `the panel's --${name} is ${v.toFixed(2)}:1 on its surface`);
+  }
+  assert.ok(on(dtok('soft', panel), dtok('surface')) > on(dtok('grey', panel), dtok('surface')), 'body stays a step above the labels on the panel');
 });
 
 test('the field is the same wherever it is reached, and a cube never hangs one template twice', () => {
@@ -203,6 +218,7 @@ test('every language has its rail, its statements and the home halves, with no m
     for (const p of PAGES) assert.ok(c.words.nav[p] && !c.words.nav[p].includes('.'), `${code} ${p}`);
     const s = statements();
     for (const k of ['photography', 'work', 'research']) assert.ok(s[k].length > 4, `${code} ${k}`);
+    assert.ok(c.statements.notes.length > 4 && c.words.readNote, `${code} notes`);
     assert.ok(c.words.homeDay && c.words.homeNight, code);
     assert.equal(c.albums.length, 6);
     assert.ok(c.work.length >= 8, code);
@@ -214,7 +230,7 @@ test('markup: one rail, the current page marked, every outside link opens safely
   setLang('en');
   const c = content('en');
   const rail = render.renderRail(c, 'research');
-  assert.equal((rail.match(/data-page="/g) || []).length, 6);
+  assert.equal((rail.match(/data-page="/g) || []).length, 7);
   assert.match(rail, /data-page="research" aria-current="page"/);
   const all = render.renderStatic(c);
   for (const m of all.matchAll(/<a [^>]*href="https?:[^"]*"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/, m[0]);
@@ -271,6 +287,34 @@ test('riffle keeps the Lab contract: 4 + (i mod 3) turns, 0.045 s apart, from i 
   });
   assert.deepEqual(riffleSchedule('   '), []);
   for (let k = 1; k < ev.length; k++) assert.ok(ev[k].at >= ev[k - 1].at, 'in time order');
+});
+
+test('notes: Chief\'s essay is carried whole from the original, read on its own night page, its sources opening safely', () => {
+  setLang('en');
+  const c = content('en');
+  assert.equal(c.notes.length, 1);
+  const [n] = c.notes;
+  assert.deepEqual([n.slug, n.title, n.kind, n.date], ['what-my-hands-knew-first', 'What My Hands Knew First', 'Field Note', 'Jul 2026']);
+  // Whole: every paragraph of the original, in order, word for word (only the links' rel is made safe).
+  const original = [...renderArchive().matchAll(/<p class="letter-body[^"]*">([\s\S]*?)<\/p>/g)].map((m) => m[1].trim().replace(/<[^>]+>/g, ''));
+  assert.equal(n.paragraphs.length, original.length);
+  assert.equal(original.length, 18);
+  n.paragraphs.forEach((p, i) => assert.equal(p.html.replace(/<[^>]+>/g, ''), original[i], `paragraph ${i + 1}`));
+  assert.deepEqual(n.paragraphs.map((p) => p.role).filter(Boolean), ['lede', 'ending']);
+  const page = render.renderNotes(c, n.slug);
+  const links = [...page.matchAll(/<a [^>]*href="https:[^"]*"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(links.length, 7, 'its seven sources');
+  for (const a of links) assert.match(a, /target="_blank" rel="noopener noreferrer"/, a);
+  assert.match(page, /<article lang="en">/, 'the essay stays marked English');
+  assert.match(page, /<h1 id="note-h" class="statement">What My Hands Knew First<\/h1>/);
+  assert.match(page, /href="#notes"/, 'and a way back to Notes');
+  const list = render.renderNotes(c);
+  assert.match(list, /href="#notes\/what-my-hands-knew-first"/);
+  assert.match(list, /I only discover what I believe after I build it\./);
+  assert.equal(render.renderNotes(c, 'no-such-note'), list, 'an unknown note opens the list');
+  assert.match(render.renderStatic(c), /id="notes\/what-my-hands-knew-first"/, 'readable without JavaScript too');
+  for (const { code } of LANGUAGES) { setLang(code); const k = content(code); assert.match(render.renderNotes(k, n.slug), /<article lang="en">/, code); }
+  setLang('en');
 });
 
 test('purpose leads to its own approach page inside Studio; the contact address is Studio\'s', () => {
