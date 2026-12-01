@@ -20,8 +20,8 @@ export function renderRail(c, page = 'home') {
 
 export function renderRailAside(c, page, item = '') {
   if (page === 'archive') {
-    return `<p class="aside-line">${esc(c.words.archiveCaption)}</p>
-      <button class="rail-link aside-toggle" type="button" data-archive-mode aria-pressed="false">${bracket(c.words.index)}</button>`;
+    // The Index toggle only: the caption ("Twenty-five templates, made for Odysxi.") was cut at Chief's request, 2026-12-01.
+    return `<button class="rail-link aside-toggle" type="button" data-archive-mode aria-pressed="false">${bracket(c.words.index)}</button>`;
   }
   if (page === 'work') {
     return `<ul class="aside-list">${c.work.map((w) => `<li><a href="${hrefOf('work', w.id)}" data-work="${esc(w.id)}"${w.id === item ? ' aria-current="true"' : ''}>${esc(w.name)}</a></li>`).join('')}</ul>`;

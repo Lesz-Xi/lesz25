@@ -241,6 +241,9 @@ test('markup: one rail, the current page marked, every outside link opens safely
   assert.match(home, /Continuous Valence-Corrected Intelligence/, 'home features the valence paper');
   assert.doesNotMatch(home, /Higher-Order Epistemic Ghost States|Kasumi/);
   assert.doesNotMatch(all, /%|scroll (up|down)/i, 'no readouts or narrated gestures');
+  const aside = render.renderRailAside(c, 'archive');
+  assert.match(aside, /data-archive-mode/, 'the Archive keeps its Index toggle');
+  assert.doesNotMatch(aside, /Twenty-five|aside-line/, 'and no caption (cut at Chief\'s request, 2026-12-01)');
 });
 
 test('photography: the second card rises faster, rests at the middle, and never runs away', () => {
