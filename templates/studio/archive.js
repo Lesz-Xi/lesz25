@@ -3,12 +3,21 @@
 // (see field.js). Scroll moves through depth, drag pans with momentum, the cursor leans the view,
 // a click flies to a template and opens its panel. The Index shows the same 25 as a flat list.
 import {
-  FIELD, chunkPlanes, chooseShown, chunkWindow, createState, step, project, presence, frame, turnToward, EASE_FLIGHT, EASE_OUT,
+  FIELD, chunkPlanes, chooseShown, chunkBounds, chunkWindow, createState, step, project, presence, frame, turnToward, EASE_FLIGHT, EASE_OUT,
 } from './field.js';
 import { still } from './content.js';
 
 const MAX_CARDS_WIDE = 96, MAX_CARDS_NARROW = 48;
 const lerpK = (rate, k) => 1 - (1 - rate) ** k;
+const CULL = 80;          // px beyond the view a card is still drawn
+const WASH = 0.8;         // how far the rest of the field recedes while a template is in focus
+// Per 60 Hz frame; scaled by elapsed time, so a card fades the same at 60 and 120 Hz.
+const REVEAL_IN = 0.18, REVEAL_OUT = 0.35;
+
+// Rendering contract (the Archive's flicker, 1 Dec 2026): per frame a card changes only its transform, opacity and
+// visibility, which the compositor applies without repainting it. Its depth order, size and picture are written
+// once. The wash used to be a painted overlay inside every card, so each frame of a flight repainted and re-rastered
+// the whole field, and a card could be drawn for a frame without its picture; it is now part of the opacity.
 
 // A visit's arrangement: random, and held for the rest of the visit (sessionStorage), so the field stays put while
 // you browse and a template can be found again; a new visit deals a new field.
@@ -49,10 +58,12 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
 
   // ---------- the world ----------
   function ensureWindow() {
-    const keys = chunkWindow(s.cam);
-    const key = keys[0].join(',') + '|' + keys[keys.length - 1].join(',');
+    const view = { vw: window.innerWidth, vh: window.innerHeight, zoom: zoom(), margin: CULL };
+    const b = chunkBounds(s.cam, view);
+    const key = `${b.x0},${b.y0},${b.z0}|${b.x1},${b.y1},${b.z1}`;
     if (key === windowKey) return;
     windowKey = key;
+    const keys = chunkWindow(s.cam, view);
     const want = new Set(keys.map((k) => k.join(',')));
     if (focus) want.add(focus.chunk);
     for (const k of chunks.keys()) if (!want.has(k)) {
@@ -78,12 +89,22 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
     n.dataset.slug = p.slug;
     n.style.width = `${p.w}px`;
     n.style.height = `${p.h}px`;
+    // Every card faces the camera, so nearer is simply larger z: the depth order is the plane's own, set once.
+    // (Rewriting z-index per frame re-sorted and re-layered the whole field on every frame.)
+    n.style.zIndex = String(Math.round(p.z));
+    n.__s = {};               // the last value written for each per-frame property
+    n.__ready = false;        // its picture is loaded and decoded
     const img = document.createElement('img');
     img.alt = '';
-    img.decoding = 'async';
     img.draggable = false;
+    // A card is never drawn without its picture: it fades in only once the still is decoded, and 'sync' keeps a
+    // later re-raster from painting the card first and the picture a frame after ('async' allowed exactly that).
+    img.decoding = 'sync';
     const isFocus = focus && p.key === focus.key;
-    img.src = still(p.slug, isFocus ? 'm' : 's');
+    img.dataset.size = isFocus ? 'm' : 's';
+    img.src = still(p.slug, img.dataset.size);
+    const ready = () => { n.__ready = true; };
+    img.decode().then(ready, ready);   // a still that fails shows its plate rather than leave a hole
     if (isFocus) n.classList.add('is-focus');
     n.appendChild(img);
     fieldEl.appendChild(n);
@@ -91,12 +112,33 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
     return n;
   }
 
-  function draw() {
-    const vw = window.innerWidth, vh = window.innerHeight;
+  // Write a per-frame property only when it changes.
+  function put(n, prop, v) {
+    if (n.__s[prop] === v) return;
+    n.__s[prop] = v;
+    n.style[prop] = v;
+  }
+
+  // The card in focus trades its small still for the large one once that is decoded, in a single frame.
+  function sharpen(n, slug) {
+    const img = n.querySelector('img');
+    if (!img || img.dataset.size === 'm') return;
+    img.dataset.size = 'm';
+    const url = still(slug, 'm');
+    const pre = new Image();
+    pre.decoding = 'sync';
+    pre.src = url;
+    pre.decode().then(() => { if (img.isConnected && img.dataset.size === 'm') img.src = url; }, () => {});
+  }
+
+  function draw(dt) {
+    const vw = window.innerWidth, vh = window.innerHeight, z = zoom();
+    const k = Math.min(Math.max(dt, 0) * 60, 4);
+    const rise = lerpK(REVEAL_IN, k), fall = lerpK(REVEAL_OUT, k);
     // 1. What is in view, and how much of the screen each holds.
     const seen = [];
     for (const planes of chunks.values()) for (const p of planes) {
-      const pr = project(p, s.cam, vw, vh, 80, zoom());
+      const pr = project(p, s.cam, vw, vh, CULL, z);
       const o = pr ? presence(p, s.cam) : 0;
       p.pr = pr; p.o = o;
       if (pr && o > 0.004) seen.push({ key: p.key, t: p.t, weight: o * pr.w * pr.h });
@@ -109,20 +151,24 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
       if (!shown.has(p.key) && p.reveal > (lingering.get(p.t) || 0)) lingering.set(p.t, p.reveal);
     }
     const visible = [];
+    const recede = 1 - WASH * wash;
     for (const planes of chunks.values()) for (const p of planes) {
       const mine = shown.has(p.key) && p.o > 0;
-      const target = mine && (lingering.get(p.t) || 0) < 0.04 ? 1 : 0;
-      p.reveal += (target - p.reveal) * (target ? 0.18 : 0.35);
+      if (mine && !nodes.has(p.key)) nodeFor(p);   // fetch and decode its still as soon as it is wanted
+      const n = nodes.get(p.key);
+      const target = mine && n && n.__ready && (lingering.get(p.t) || 0) < 0.04 ? 1 : 0;
+      p.reveal += (target - p.reveal) * (target ? rise : fall);
       if (p.reveal < 0.002) p.reveal = 0;
-      const a = p.o * p.reveal * reveal;
-      if (!p.pr || a < 0.004) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; continue; }
-      visible.push({ p, pr: p.pr, a });
+      const isFocus = !!focus && p.key === focus.key;
+      // The rest of the field recedes by fading, not by a painted wash, so a flight repaints nothing.
+      const a = p.o * p.reveal * reveal * (isFocus ? 1 : recede);
+      if (!p.pr || a < 0.004) { if (n) put(n, 'visibility', 'hidden'); continue; }
+      visible.push({ p, pr: p.pr, a, isFocus });
     }
     visible.sort((u, v) => u.pr.d - v.pr.d);
     const cap = narrow() ? MAX_CARDS_NARROW : MAX_CARDS_WIDE;
-    visible.forEach(({ p, pr, a }, i) => {
-      const isFocus = focus && p.key === focus.key;
-      if (i >= cap && !isFocus) { const n = nodes.get(p.key); if (n) n.style.visibility = 'hidden'; return; }
+    visible.forEach(({ p, pr, a, isFocus }, i) => {
+      if (i >= cap && !isFocus) { const n = nodes.get(p.key); if (n) put(n, 'visibility', 'hidden'); return; }
       const n = nodeFor(p);
       const tx = pr.x - (p.w - pr.w) / 2, ty = pr.y - (p.h - pr.h) / 2;
       let rot = '';
@@ -130,11 +176,9 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
         const { yaw, pitch } = turnToward(p, focus);
         rot = ` perspective(1600px) rotateY(${(yaw * turn).toFixed(2)}deg) rotateX(${(pitch * turn).toFixed(2)}deg)`;
       }
-      n.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${pr.s.toFixed(4)})${rot}`;
-      n.style.opacity = a.toFixed(3);
-      n.style.zIndex = String(100000 - Math.round(pr.d));
-      n.style.setProperty('--wash', isFocus ? '0' : (wash * 0.8).toFixed(3));
-      n.style.visibility = 'visible';
+      put(n, 'transform', `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${pr.s.toFixed(4)})${rot}`);
+      put(n, 'opacity', a.toFixed(3));
+      put(n, 'visibility', 'visible');
     });
   }
 
@@ -166,7 +210,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
       step(s, dt, { pointer, idle: true });
     }
     ensureWindow();
-    draw();
+    draw(dt);
     costs[costAt] = performance.now() - t0; costAt = (costAt + 1) % costs.length; costN = Math.min(costN + 1, costs.length);
     raf = requestAnimationFrame(tick);
   }
@@ -225,8 +269,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
       ? frame(p, vw, vh * 0.62, { left: 20, panel: 0, gap: 0, edge: 20, maxH: 0.8, zoom: zoom() })
       : frame(p, vw, vh, { left: contentLeft(), panel: 330, gap: 24, edge: 32, maxH: 0.7 });
     const n = nodeFor(p);
-    const img = n.querySelector('img');
-    if (img && !img.src.endsWith('-day-m.webp')) img.src = still(p.slug, 'm');
+    sharpen(n, p.slug);
     n.classList.add('is-focus');
     hidePanel(true);
     fly(f.cam, {

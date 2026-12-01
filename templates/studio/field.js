@@ -91,15 +91,33 @@ export function chooseShown(cands, owners, pinned = '') {
   return shown;
 }
 
-// The cubes that can hold something the camera sees: two either side, from the far fade to the camera.
-export function chunkWindow(cam) {
+// How far a plane can sit from its cube's centre on any axis: chunkPlanes keeps each to the middle 70 % of a half.
+export const REACH = 0.85 * (FIELD.chunk / 2);
+
+// The cubes that can hold anything the camera sees, as index ranges on each axis. A plane can be seen from
+// FIELD.near to the far fade in front of the camera and, at that depth, anywhere across the view widened by the
+// cull margin and half the largest card; cube k holds planes within REACH of k · chunk. So the ranges come from where
+// planes really are (a cube's centre, not its corner) and from the view itself: a phone's zoomed-out field and a
+// wide screen both see further to the side. A plane outside these ranges cannot be in view, and one inside is never
+// left out, so cubes come and go only out of sight and nothing on screen pops in or out as the camera moves.
+export function chunkBounds(cam, { vw = 1512, vh = 982, zoom = 1, margin = 80 } = {}) {
   const c = FIELD.chunk;
-  const cx = Math.floor(cam.x / c), cy = Math.floor(cam.y / c);
-  const zFar = Math.floor((cam.z - FIELD.focal - FIELD.fadeEnd - c / 2) / c);
-  const zNear = Math.floor(cam.z / c);
+  const dMax = FIELD.focal + FIELD.fadeEnd;
+  const k = dMax / (FIELD.focal * zoom);           // world units per screen pixel at the far fade
+  const rx = (vw / 2 + margin) * k + (FIELD.maxH * FIELD.aspect) / 2;
+  const ry = (vh / 2 + margin) * k + FIELD.maxH / 2;
+  const span = (lo, hi) => [Math.ceil((lo - REACH) / c), Math.floor((hi + REACH) / c)];
+  const [x0, x1] = span(cam.x - rx, cam.x + rx);
+  const [y0, y1] = span(cam.y - ry, cam.y + ry);
+  const [z0, z1] = span(cam.z - dMax, cam.z - FIELD.near);
+  return { x0, x1, y0, y1, z0, z1 };
+}
+
+export function chunkWindow(cam, view) {
+  const b = chunkBounds(cam, view);
   const keys = [];
-  for (let x = cx - 2; x <= cx + 2; x++) for (let y = cy - 2; y <= cy + 2; y++)
-    for (let z = zFar; z <= zNear; z++) keys.push([x, y, z]);
+  for (let x = b.x0; x <= b.x1; x++) for (let y = b.y0; y <= b.y1; y++)
+    for (let z = b.z0; z <= b.z1; z++) keys.push([x, y, z]);
   return keys;
 }
 

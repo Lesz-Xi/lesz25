@@ -155,7 +155,6 @@ html[data-page="about"] { --night-w: 46vw; }
 .js .archive:not(.is-index)::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--content-x) - 40px); background: linear-gradient(90deg, var(--ground) 38%, color-mix(in srgb, var(--ground) 72%, transparent) 68%, transparent); pointer-events: none; z-index: 2; }
 .card { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; background: var(--plate); border-radius: 2px; overflow: hidden; cursor: pointer; will-change: transform, opacity; visibility: hidden; contain: layout paint; }
 .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.card::after { content: ''; position: absolute; inset: 0; background: var(--ground); opacity: var(--wash, 0); pointer-events: none; }
 .card.is-pointed { box-shadow: 0 0 0 6px var(--ground), 0 0 0 7px var(--ink); }
 .js .archive:not(.is-index) .ix { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ix { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 56px 24px; padding: var(--top) 0 120px; }

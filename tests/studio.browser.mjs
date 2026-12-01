@@ -66,8 +66,27 @@ const FOCUS_SHOWN = `(() => { const k = window.__studioArchive.state.focusKey; c
   if (!n) return 'no card for the focused template';
   const b = n.getBoundingClientRect();
   if (n.style.visibility !== 'visible') return 'hidden'; if (+n.style.opacity < 0.9) return 'faint ' + n.style.opacity;
-  if (n.style.getPropertyValue('--wash') !== '0') return 'washed ' + n.style.getPropertyValue('--wash'); if (b.width < 300) return 'small ' + b.width;
+  if (b.width < 300) return 'small ' + b.width;
+  if (!n.querySelector('img').src.endsWith('-day-m.webp')) return 'still the small still';
   return 'shown'; })()`;
+// Watches every card each frame: which inline properties change, and whether any card shows without its picture.
+// A flight may change only what the compositor applies without repainting (transform, opacity, visibility); the
+// flicker of 1 Dec 2026 came from a painted wash and a z-index rewritten on every card, every frame.
+const WATCH = `(() => { const W = window.__watch = { props: {}, bare: [], frames: 0, on: true }; let prev = new Map();
+  const parse = (s) => { const o = {}; for (const d of (s || '').split(';')) { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); } return o; };
+  (function loop() { const next = new Map();
+    for (const c of document.querySelectorAll('.field .card')) {
+      const st = parse(c.getAttribute('style')); next.set(c, st); const was = prev.get(c);
+      if (was) for (const k of new Set([...Object.keys(st), ...Object.keys(was)])) if (st[k] !== was[k]) W.props[k] = (W.props[k] || 0) + 1;
+      const img = c.querySelector('img');
+      if (c.style.visibility === 'visible' && +c.style.opacity > 0.004 && !(img && img.complete && img.naturalWidth > 0)) W.bare.push(c.dataset.slug);
+    }
+    prev = next; W.frames++; if (W.on) requestAnimationFrame(loop); })();
+  return 1; })()`;
+const COMPOSITOR = ['transform', 'opacity', 'visibility'];
+const CARD_IN_REACH = (left) => `(() => { const cs = [...document.querySelectorAll('.field .card')].filter(c => c.style.visibility === 'visible' && +c.style.opacity > .5);
+    const r = cs.map(c => c.getBoundingClientRect()).filter(b => b.left > ${left} && b.width > 60 && b.right < innerWidth && b.top > 0 && b.bottom < innerHeight);
+    if (!r.length) return null; const b = r[0]; return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`;
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 const p = await page();
 
@@ -189,7 +208,7 @@ await check('purpose: More on my approach opens Studio\'s own approach page, at 
   assert.equal(await p.ev('document.querySelector(".purpose > .action").getAttribute("href")'), '#purpose/approach');
   await p.ev('document.querySelector(".purpose > .action").click(); 1'); await sleep(700);
   assert.equal(await p.ev('location.hash'), '#purpose/approach');
-  assert.equal(await p.ev('location.pathname'), '/templates/studio/', 'still in Studio');
+  assert.equal(await p.ev('location.pathname'), new URL(BASE).pathname, 'still in Studio');
   assert.equal(await p.ev('document.documentElement.dataset.light'), 'night');
   assert.equal(await p.ev('document.querySelector("#view h1").textContent'), 'My approach');
   assert.equal(await p.ev('document.querySelectorAll(".approach .reading p").length'), 3);
@@ -270,6 +289,26 @@ await check('archive: frame budget under continuous scroll and drag (measured, n
   results.push(`info archive perf: ${JSON.stringify(perf)}`);
   await p.close();
   assert.ok(st.cost.p95 < 8, `engine p95 ${st.cost.p95} ms should stay under half a 60 Hz frame`);
+});
+
+await check('archive: flying to a template and back changes cards only on the compositor, never a card without its picture', async () => {
+  const q = await page({ dpr: 2 });
+  await q.go('#archive'); await sleep(3400);
+  const target = await q.ev(CARD_IN_REACH(420));
+  assert.ok(target, 'no card in reach to click');
+  await q.ev(WATCH);
+  await q.mouse('mouseMoved', target.x, target.y);
+  await q.mouse('mousePressed', target.x, target.y, { button: 'left', clickCount: 1 });
+  await q.mouse('mouseReleased', target.x, target.y, { button: 'left', clickCount: 1 });
+  await sleep(1700);
+  assert.equal((await q.ev('window.__studioArchive.state')).mode, 'focused');
+  await q.key('Escape', 'Escape'); await sleep(1500);
+  const w = await q.ev('window.__watch.on = false; window.__watch');
+  await q.close();
+  const painted = Object.keys(w.props).filter((k) => !COMPOSITOR.includes(k));
+  assert.deepEqual(painted, [], `cards changed ${painted.join(', ')} mid-flight (${JSON.stringify(w.props)})`);
+  assert.ok(w.props.transform > 100 && w.frames > 90, `the field moved (${JSON.stringify(w.props)}, ${w.frames} frames)`);
+  assert.deepEqual([...new Set(w.bare)], [], 'a card showed without its picture');
 });
 
 await check('archive: a click flies to a template, the panel opens, Escape lets it go', async () => {
@@ -359,6 +398,36 @@ await check('a phone: the rail folds into a menu that opens over the page', asyn
   assert.deepEqual((await m.ev(UNIQUE_ON_SCREEN)).dup, [], 'no repeats on a phone either');
   await m.shot('10-phone-archive');
   await m.close();
+});
+
+await check('a phone: a tap flies to a template above its panel, without flicker, and the panel lets it go', async () => {
+  const m = await page({ width: 390, height: 844, mobile: true, dpr: 3 });
+  await m.s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await m.go('#archive'); await sleep(3400);
+  const target = await m.ev(CARD_IN_REACH(0));
+  assert.ok(target, 'no card in reach to tap');
+  const tap = async (x, y) => {
+    await m.s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await m.s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await m.ev(WATCH);
+  await tap(target.x, target.y); await sleep(1800);
+  assert.equal((await m.ev('window.__studioArchive.state')).mode, 'focused');
+  assert.equal(await m.ev(FOCUS_SHOWN), 'shown');
+  const lay = await m.ev(`(() => { const k = window.__studioArchive.state.focusKey; const c = document.querySelector('.field .card[data-key="' + k + '"]').getBoundingClientRect();
+    const p = document.querySelector('[data-panel]').getBoundingClientRect(); return { c: [c.left, c.top, c.right, c.bottom].map(Math.round), p: [p.left, p.top, p.right, p.bottom].map(Math.round), vw: innerWidth, vh: innerHeight }; })()`);
+  assert.ok(lay.c[0] >= 0 && lay.c[2] <= lay.vw && lay.c[1] >= 0, `the template sits inside the screen (${lay.c})`);
+  assert.ok(lay.c[3] <= lay.p[1], `the template sits above its panel (card ${lay.c}, panel ${lay.p})`);
+  assert.ok(lay.p[0] >= 0 && lay.p[2] <= lay.vw && lay.p[3] <= lay.vh, `the panel fits the screen (${lay.p})`);
+  await m.shot('19-phone-archive-focus');
+  const close = await m.ev(`(() => { const b = document.querySelector('[data-panel] [data-close]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, h: b.height }; })()`);
+  await tap(close.x, close.y); await sleep(1500);
+  assert.equal((await m.ev('window.__studioArchive.state')).mode, 'idle');
+  const w = await m.ev('window.__watch.on = false; window.__watch');
+  await m.close();
+  const painted = Object.keys(w.props).filter((k) => !COMPOSITOR.includes(k));
+  assert.deepEqual(painted, [], `cards changed ${painted.join(', ')} mid-flight`);
+  assert.deepEqual([...new Set(w.bare)], [], 'a card showed without its picture');
 });
 
 for (const lang of ['ja', 'zh', 'de']) {
