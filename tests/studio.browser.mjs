@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 
 const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:4317/templates/studio/';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -58,7 +59,17 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
   const close = () => send('Target.closeTarget', { targetId });
   // Wait for a condition in the page, up to ms, instead of guessing a beat (a cold production load is slower).
   const until = async (expression, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expression)) return true; await sleep(50); } return false; };
-  return { s, ev, go, mouse, key, shot, close, until };
+  // The colour actually drawn at one CSS pixel of the viewport: a 1×1 screenshot, its PNG decoded here. The clip is in
+  // page coordinates once the page scrolls (measured), so the scroll is added. With one pixel and no row above it,
+  // every PNG filter leaves the bytes as they are, so the first pixel after the filter byte is the colour.
+  const pixel = async (x, y) => {
+    const [sx, sy] = await ev('[scrollX, scrollY]');
+    const buf = Buffer.from((await s('Page.captureScreenshot', { format: 'png', clip: { x: x + sx, y: y + sy, width: 1, height: 1, scale: 1 } })).data, 'base64');
+    const idat = []; let at = 8;
+    while (at < buf.length) { const len = buf.readUInt32BE(at); const type = buf.toString('ascii', at + 4, at + 8); if (type === 'IDAT') idat.push(buf.subarray(at + 8, at + 8 + len)); at += 12 + len; }
+    const raw = inflateSync(Buffer.concat(idat)); return [raw[1], raw[2], raw[3]];
+  };
+  return { s, ev, go, mouse, key, shot, close, until, pixel };
 }
 async function check(name, fn) {
   try { await fn(); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name}: ${e.message}`); }
@@ -123,7 +134,8 @@ await check('the rail holds still across pages; the light changes with the mind'
       return { underline: getComputedStyle(a.querySelector('.w')).textDecorationLine, w: d.width, r: d.borderRadius, others: [...document.querySelectorAll('.rail-nav .rail-link:not([aria-current])')].map((x) => getComputedStyle(x, '::before').transform) }; })()`);
     assert.equal(mark.underline, 'none', 'the current page is not underlined');
     assert.equal(mark.w, '4px', 'a small dot marks it'); assert.equal(mark.r, '50%');
-    assert.ok(mark.others.every((t) => t === 'matrix(0, 0, 0, 0, 0, 0)'), `only the current page has a dot: ${mark.others}`);
+    // At rest the others are scale(0); on a busy machine the ease can still be a hair from 0 (seen: 2.9e-14), which shows nothing.
+    assert.ok(mark.others.every((t) => Math.abs(parseFloat(t.slice(7))) < 1e-3), `only the current page has a dot: ${mark.others}`);
     assert.equal(await p.ev('getComputedStyle(document.documentElement).scrollbarWidth + getComputedStyle(document.body).scrollbarWidth'), 'nonenone', 'no scrollbar');
   }
 });
@@ -282,6 +294,25 @@ await check('notes: the essay opens from Notes on its own night page, whole, its
 await check('daylight greys keep 4.5:1: the rail on day pages, and the Archive panel on its surface', async () => {
   await p.ev('location.hash = "#photography"; 1'); await sleep(900);
   assert.equal(await p.ev(`getComputedStyle(document.querySelector('.rail-nav .rail-link:not([aria-current])')).color`), 'rgb(115, 115, 111)');
+});
+
+await check('the night half cuts its two corners that face the day, 45° and 18 px: Home, About and a phone', async () => {
+  const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
+  const DAY = [250, 250, 248], NIGHT = [39, 39, 39];
+  for (const hash of ['#/', '#about']) {
+    await p.ev(`location.hash = "${hash}"; 1`); await sleep(900);
+    const { L, H } = await p.ev(`(() => { const b = document.querySelector('.night-half').getBoundingClientRect(); return { L: Math.round(b.left), H: Math.round(b.bottom) }; })()`);
+    const seen = { topCut: await p.pixel(L + 3, 3), topIn: await p.pixel(L + 40, 3), side: await p.pixel(L + 3, Math.round(H / 2)), bottomCut: await p.pixel(L + 3, H - 4), bottomIn: await p.pixel(L + 40, H - 4) };
+    assert.ok(near(seen.topCut, DAY) && near(seen.bottomCut, DAY), `${hash}: the cut corners show the day (${JSON.stringify(seen)})`);
+    assert.ok(near(seen.topIn, NIGHT) && near(seen.side, NIGHT) && near(seen.bottomIn, NIGHT), `${hash}: the panel is whole beside them (${JSON.stringify(seen)})`);
+  }
+  const m = await page({ width: 390, height: 844, mobile: true });
+  await m.go('#/'); await sleep(600);
+  await m.ev(`window.scrollTo(0, document.querySelector('.half-night').getBoundingClientRect().top + scrollY - 400); 1`); await sleep(200);
+  const T = await m.ev(`Math.round(document.querySelector('.half-night').getBoundingClientRect().top)`);
+  const phone = { cut: await m.pixel(3, T + 3), beside: await m.pixel(40, T + 3), below: await m.pixel(3, T + 40) };
+  await m.close();
+  assert.ok(near(phone.cut, DAY) && near(phone.beside, NIGHT) && near(phone.below, NIGHT), `a phone's stacked night cuts its top left too (${JSON.stringify(phone)})`);
 });
 
 await check('photography has no tick column at its right edge', async () => {
