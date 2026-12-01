@@ -28,5 +28,9 @@
   - one window further down, or no second still when the page does not scroll;
   - the home on a phone, 390×844 at 1.5×.
 - **Sidecars:** each still's `.json` records the URL, date, viewport, byte count and SHA-256, and `studio-assets.mjs --check` verifies them.
-- **No public site:** Twin-Sparrow and 2041 have none, so their dossiers show their head and link only.
+- **No public site, so a cover Chief gave (2026-12-01):** Twin-Sparrow and 2041 have no public site. Each shows one picture Chief provided, `twin-sparrow-feat.png` (the TUI's greeting) and `2041.png` (the app at work, its system inspector reading lesz25.com).
+  - Made by `node scripts/studio-capture.mjs --cover <id>=<file>`.
+  - Each is cropped to the frame measured for that exact file (`COVERS` in the script, checked by the file's SHA-256), set on its own ground at 1440×900, and encoded as the captures are.
+  - The originals stay with Chief; each sidecar records the source name, its SHA-256, the crop and the ground.
+  - The dossiers keep their "In development" status, which is the shared record's own.
 - **Retaking:** run the capture script again when a site changes, and review the stills before shipping.

@@ -108,6 +108,7 @@ export function renderPhotography(c, albumId = '') {
 }
 
 const SHOT = {
+  app: { w: 1440, h: 900, word: 'shotApp' },   // a cover Chief gave, for a project with no public site
   wide: { w: 1440, h: 900, word: 'shotHome' },
   scroll: { w: 1440, h: 900, word: 'shotScroll' },
   phone: { w: 585, h: 1266, word: 'shotPhone' },
@@ -120,7 +121,7 @@ function plates(w, c) {
     return `<figure class="plate ${cls}" data-plate="${esc(w.id)}-${kind}" data-thumb="${workStill(w.id, kind, true)}" data-kind="${kind}">${
       kind === 'phone' ? '<span class="phone">' : ''}<img src="${workStill(w.id, kind)}" alt="${esc(`${w.name}, ${c.words[sh.word]}`)}" width="${sh.w}" height="${sh.h}" loading="lazy" decoding="async">${kind === 'phone' ? '</span>' : ''}</figure>`;
   };
-  const order = [['wide', 'plate-wide'], ['phone', 'plate-deep'], ['scroll', 'plate-raised']];
+  const order = [['app', 'plate-wide'], ['wide', 'plate-wide'], ['phone', 'plate-deep'], ['scroll', 'plate-raised']];
   return order.filter(([k]) => w.shots.includes(k)).map(([k, cls]) => img(k, cls)).join('');
 }
 

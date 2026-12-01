@@ -203,6 +203,14 @@ await check('selected work: plates on changing grounds; the map frame follows th
   assert.ok(f2 > f1 + 20, `the frame should move down the map (${f1} → ${f2})`);
   assert.equal(await p.ev('[...document.querySelectorAll(".plate img")].filter(i => i.complete && i.naturalWidth === 0).length'), 0, 'a plate failed to load');
   await p.shot('03b-work-plates');
+  // Twin-Sparrow and 2041 show the covers Chief gave, loaded, at 16:10, with the map holding their thumbnails.
+  for (const id of ['twin-sparrow', '2041']) {
+    await p.ev(`document.querySelector('#work-${id} .plate').scrollIntoView({ block: 'center' }); 1`); await sleep(900);
+    const cover = await p.ev(`(() => { const i = document.querySelector('#work-${id} .plate img'); const b = i.getBoundingClientRect();
+      return { loaded: i.complete && i.naturalWidth === 1440, ratio: +(b.width / b.height).toFixed(2), alt: i.alt, thumb: !!document.querySelector('.map-thumb.is-app') }; })()`);
+    assert.deepEqual(cover, { loaded: true, ratio: 1.6, alt: `${id === '2041' ? '2041' : 'Twin-Sparrow'}, the app at work`, thumb: true }, id);
+  }
+  await p.shot('03c-work-covers');
   await p.ev('window.scrollTo(0, 0); 1');
 });
 
