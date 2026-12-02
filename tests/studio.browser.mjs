@@ -33,6 +33,9 @@ const send = (method, params = {}, sessionId) => new Promise((res, rej) => { con
 
 const problems = [];
 const results = [];
+// Every tab a check opens is closed when the check ends, pass or fail: a tab left open pushes the main one into the
+// background, where Chrome throttles animation frames and the Archive never draws (2026-12-02, a live run stalled).
+const openPages = new Set();
 async function page({ width = 1512, height = 982, reduced = false, mobile = false, dpr = 1, lang = '', arrival = false } = {}) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -58,7 +61,8 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
     await s('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk });
   };
   const shot = async (name) => { if (!SHOTS) return; const r = await s('Page.captureScreenshot', { format: 'png' }); await writeFile(join(SHOTS, `${name}.png`), Buffer.from(r.data, 'base64')); };
-  const close = () => send('Target.closeTarget', { targetId });
+  let api;
+  const close = () => { openPages.delete(api); return send('Target.closeTarget', { targetId }).catch(() => {}); };
   // Wait for a condition in the page, up to ms, instead of guessing a beat (a cold production load is slower).
   const until = async (expression, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expression)) return true; await sleep(50); } return false; };
   // The colour actually drawn at one CSS pixel of the viewport: a 1×1 screenshot, its PNG decoded here. The clip is in
@@ -71,10 +75,22 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
     while (at < buf.length) { const len = buf.readUInt32BE(at); const type = buf.toString('ascii', at + 4, at + 8); if (type === 'IDAT') idat.push(buf.subarray(at + 8, at + 8 + len)); at += 12 + len; }
     const raw = inflateSync(Buffer.concat(idat)); return [raw[1], raw[2], raw[3]];
   };
-  return { s, ev, go, mouse, key, shot, close, until, pixel };
+  api = { s, ev, go, mouse, key, shot, close, until, pixel };
+  openPages.add(api);
+  return api;
 }
+// Each check has two minutes; a stall becomes a named failure, not a silent hang. Results print as they land.
+const CHECK_LIMIT = 120000;
 async function check(name, fn) {
-  try { await fn(); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name}: ${e.message}`); }
+  const before = new Set(openPages);
+  let timer;
+  const limit = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`timed out after ${CHECK_LIMIT / 1000} s`)), CHECK_LIMIT); });
+  try { await Promise.race([fn(), limit]); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name}: ${e.message}`); }
+  finally {
+    clearTimeout(timer);
+    for (const pg of [...openPages]) if (!before.has(pg)) await pg.close();
+  }
+  if (process.env.PROGRESS) console.log(results[results.length - 1].split('\n')[0].slice(0, 160));
 }
 
 const FOCUS_SHOWN = `(() => { const k = window.__studioArchive.state.focusKey; const n = k && document.querySelector('.field .card[data-key="' + k + '"]');
@@ -354,7 +370,9 @@ await check('the tab icon is the Xi eye, served as SVG, with PNG fallbacks, ink 
 await check('arrival: the first page of a visit opens through the Xi eye, after the fonts and photograph, then never again that visit', async () => {
   const q = await page({ arrival: true, dpr: 2 });
   await q.s('Page.navigate', { url: BASE + '#/' });
-  assert.ok(await q.until(`document.documentElement.classList.contains('arriving') && getComputedStyle(document.querySelector('.arrival')).display === 'block'`, 3000), 'the veil and the eye show first');
+  // Wait for the styles to apply (position: fixed), not just the markup: before the stylesheet loads, the veil is a
+  // plain block and its lids are unstyled. The page isn't painted before then, so no visitor sees that moment.
+  assert.ok(await q.until(`document.documentElement.classList.contains('arriving') && getComputedStyle(document.querySelector('.arrival')).position === 'fixed'`, 5000), 'the veil and the eye show first');
   const shut = await q.ev(`getComputedStyle(document.querySelector('.arrival-top .lid')).transform`);
   assert.notEqual(shut, 'none', 'the eye starts shut, its lids pressed to one line');
   // Mid-split: the halves have moved apart along the eye's line, and the page shows through the opening.
