@@ -33,7 +33,7 @@ const send = (method, params = {}, sessionId) => new Promise((res, rej) => { con
 
 const problems = [];
 const results = [];
-async function page({ width = 1512, height = 982, reduced = false, mobile = false, dpr = 1, lang = '' } = {}) {
+async function page({ width = 1512, height = 982, reduced = false, mobile = false, dpr = 1, lang = '', arrival = false } = {}) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
@@ -47,6 +47,8 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
   await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
   if (reduced) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   if (lang) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('rhine-lang', ${JSON.stringify(lang)}); } catch (e) {}` });
+  // Each tab is a new visit, so the arrival would play in every check; only the arrival's own checks let it.
+  if (!arrival) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try { sessionStorage.setItem('studio-arrived', '1'); } catch (e) {}` });
   const ev = async (expression) => { const r = await s('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || expression); return r.result.value; };
   const go = async (hash) => { await s('Page.navigate', { url: BASE + hash }); await sleep(500); };
   const mouse = (type, x, y, extra = {}) => s('Input.dispatchMouseEvent', { type, x, y, ...extra });
@@ -347,6 +349,41 @@ await check('the tab icon is the Xi eye, served as SVG, with PNG fallbacks, ink 
   };
   assert.deepEqual(await ink('light'), [17, 17, 16], 'ink by day');
   assert.deepEqual(await ink('dark'), [232, 229, 223], "Studio's night ink in a dark browser");
+});
+
+await check('arrival: the first page of a visit opens through the Xi eye, after the fonts and photograph, then never again that visit', async () => {
+  const q = await page({ arrival: true, dpr: 2 });
+  await q.s('Page.navigate', { url: BASE + '#/' });
+  assert.ok(await q.until(`document.documentElement.classList.contains('arriving') && getComputedStyle(document.querySelector('.arrival')).display === 'block'`, 3000), 'the veil and the eye show first');
+  const shut = await q.ev(`getComputedStyle(document.querySelector('.arrival-top .lid')).transform`);
+  assert.notEqual(shut, 'none', 'the eye starts shut, its lids pressed to one line');
+  // Mid-split: the halves have moved apart along the eye's line, and the page shows through the opening.
+  assert.ok(await q.until(`(() => { const t = document.querySelector('.arrival-top'); const m = new DOMMatrix(getComputedStyle(t).transform); return m.m42 < -40; })()`, 4000), 'the veil splits along the eye');
+  assert.ok(await q.until(`!document.documentElement.classList.contains('arriving')`, 6000), 'the arrival ends');
+  const a = await q.ev('window.__arrival');
+  assert.ok(a.played && a.fontsReady && a.photoReady, `the veil lifts only once the faces and the photograph are ready (${JSON.stringify(a)})`);
+  assert.ok(a.doneAt < 3000, `over in under 3 s from navigation, measured ${a.doneAt} ms`);
+  assert.ok(a.length >= 1350 && a.length <= 2400, `about 1.5 s (Chief, 2026-12-02), measured ${a.length} ms`);
+  const end = await q.ev(`({ veil: getComputedStyle(document.querySelector('.arrival')).display, night: getComputedStyle(document.querySelector('.night-half')).transform,
+    lines: [...document.querySelectorAll('#view .statement')].map((s) => getComputedStyle(s).opacity), anims: document.getAnimations().filter((x) => x.playState === 'running').length })`);
+  assert.deepEqual(end, { veil: 'none', night: 'none', lines: ['1', '1'], anims: 0 }, 'it leaves the page exactly as it is, with nothing still running');
+  results.push(`info arrival: ${JSON.stringify(a)}`);
+  await q.s('Page.reload', {}); await sleep(900);
+  assert.deepEqual(await q.ev(`[document.documentElement.classList.contains('arriving'), !!window.__arrival]`), [false, false], 'a reload in the same visit opens at once');
+  await q.close();
+  const r = await page({ arrival: true, reduced: true });
+  await r.go('#/');
+  assert.equal(await r.ev(`document.documentElement.classList.contains('arriving')`), false, 'never under reduced motion');
+  await r.close();
+  const z = await page({ arrival: true });
+  await z.go('#archive');
+  assert.equal(await z.ev(`document.documentElement.classList.contains('arriving')`), false, "not on the Archive: its field's flight in is its arrival");
+  await z.close();
+  const m = await page({ arrival: true, width: 390, height: 844, mobile: true });
+  await m.s('Page.navigate', { url: BASE + '#/' });
+  assert.ok(await m.until(`window.__arrival && window.__arrival.doneAt`, 6000), 'a phone has it too');
+  assert.equal(await m.ev(`[...document.querySelectorAll('#view .statement')].map((s) => getComputedStyle(s).opacity).join()`), '1,1');
+  await m.close();
 });
 
 await check('photography has no tick column at its right edge', async () => {

@@ -92,3 +92,21 @@ Canvas: ?view=canvas&file=untitled-canvas&page=p34&node=n867c28
 The ways not chosen keep their gestures here, so one can come along if the chosen way must change.
 
 The five translations are Claude's drafts, each one sentence across the hinge, for Chief's review.
+
+---
+
+## The arrival (2026-12-02)
+
+**Asked:** "as we load our portfolio page, I kinda want to have a sort of loading animation. Do you have an idea in mind?" (Chief, `/think-different`). **Answer accepted:** "Perrect. Yes".
+
+- **Decision:** an arrival, not a loader. The page is ready in about half a second (measured on lesz25.com), so a spinner or a count would act out a wait that barely exists.
+- **What it covers:** the one thing a first visit would otherwise see, the type swapping from a fallback face to Switzer and Newsreader.
+- **The gesture:** the Xi eye (the tab's mark, Ξ as an eye, "XI said as 'see'") opens, and the page comes up through it. On Home the night slides in and the sentence reads across the hinge.
+- **The rules:**
+  - once a visit;
+  - never on the Archive, whose field's flight in is its own arrival;
+  - never under reduced motion;
+  - never waits past 1.4 s.
+- **Cut:** no spinner, no percentage or count, no looping mark, no fake wait.
+- **Tradeoff:** about half a second of deliberate time on a page that is already ready. Quiet's welcome was restored and then removed (19 Nov 2026), so this one stays short and once.
+- **Seen before shipping:** on the draft PR's Vercel preview, not on lesz25.com.

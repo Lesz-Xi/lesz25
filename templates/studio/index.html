@@ -10,18 +10,24 @@
   <link rel="apple-touch-icon" href="/studio/xi-eye-180.png?v=1">
   <link rel="preload" href="/studio/fonts/switzer-regular.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    // Set the light before the first paint, so a deep link never flashes the wrong ground.
+    // Set the light before the first paint, so a deep link never flashes the wrong ground (routes.js holds the law).
+    // And decide the arrival (arrival.js): the first page of a visit, not the Archive, never under reduced motion.
     (function () {
       var p = location.hash.replace(/^#\/?/, '').split('/')[0];
-      var light = { archive: 'day', photography: 'day', work: 'night', research: 'night', purpose: 'night' }[p] || 'hinge';
+      var light = { archive: 'day', photography: 'day', work: 'night', research: 'night', notes: 'night', purpose: 'night' }[p] || 'hinge';
       var r = document.documentElement;
       r.setAttribute('data-light', light);
       r.classList.add('is-instant');
+      var seen = true;
+      try { seen = sessionStorage.getItem('studio-arrived') === '1'; sessionStorage.setItem('studio-arrived', '1'); } catch (e) { seen = true; }
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen && !still && p !== 'archive') r.classList.add('arriving');
     })();
   </script>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div class="arrival" aria-hidden="true"><div class="arrival-half arrival-top"><svg viewBox="-38 -38 76 76" width="64" height="64"><path class="lid" d="M-32.4-7A39.575 39.575 0 0 1 32.4-7"/></svg></div><div class="arrival-half arrival-bottom"><svg viewBox="-38 -38 76 76" width="64" height="64"><path class="lid" d="M-32.4 7A39.575 39.575 0 0 0 32.4 7"/></svg></div><svg class="arrival-pupil" viewBox="-38 -38 76 76" width="64" height="64"><rect x="-11.9" y="-3.6" width="23.8" height="7.2"/></svg></div>
   <a class="skip" href="#view">Skip to content</a>
   <header class="rail" data-rail>
     <!-- studio:rail:start -->

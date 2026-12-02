@@ -408,6 +408,30 @@ test('the tab shows the Xi eye: Studio\'s own icon, with its PNG fallbacks; the 
   await access(`${root}public/web_profile_code.svg`);
 });
 
+test('before the first paint: the light matches routes.js for every page, and the arrival is decided once a visit', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(`${root}templates/studio/index.html`, 'utf8');
+  const map = Function(`return ${html.match(/var light = (\{[^}]*\})/)[1]}`)();
+  for (const p of PAGES) assert.equal(map[p] || 'hinge', lightOf(p), `${p}: a deep link must not flash the wrong ground`);
+  assert.match(html, /sessionStorage\.getItem\('studio-arrived'\)/, 'once a visit');
+  assert.match(html, /prefers-reduced-motion: reduce/, 'never under reduced motion');
+  assert.match(html, /p !== 'archive'/, 'not on the Archive');
+  assert.match(html, /<div class="arrival" aria-hidden="true"><div class="arrival-half arrival-top">[\s\S]*?<div class="arrival-half arrival-bottom">[\s\S]*?<svg class="arrival-pupil"/, 'the veil in two halves, a lid each, and the pupil; hidden from assistive tech');
+  const css = await readFile(`${root}templates/studio/styles.css`, 'utf8');
+  assert.match(css, /^\.arrival \{ display: none; \}/m, 'nothing shows without JavaScript');
+  assert.match(css, /animation: arrival-failsafe 0s linear 4s forwards/, 'a failsafe lifts the veil if the script never runs');
+});
+
+test('the arrival lasts about 1.5 s when the page is ready in time, and its parts keep their order', async () => {
+  const { plan, ARRIVAL } = await import('../templates/studio/arrival.js');
+  const home = plan({ slides: true });
+  assert.ok(Math.abs(home.end - 1500) <= 80, `Home: ${home.end} ms`);
+  assert.ok(home.split >= ARRIVAL.open, 'the veil splits only once the eye is open');
+  assert.ok(home.dayLine < home.slide && home.slide < home.nightLine && home.nightLine < home.paper, 'day line, then the night comes in, then the night line, then what stands on it');
+  const plain = plan({ slides: false });
+  assert.ok(plain.end <= home.end && plain.end >= 1100, `a page without the hinge: ${plain.end} ms`);
+});
+
 test('the English edition in index.html matches its renderer', () => {
   assert.match(run('scripts/studio-sync.mjs', '--check'), /matches its renderer/);
 });
