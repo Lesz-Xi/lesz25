@@ -61,6 +61,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 | What moves | How | What it says | Reduced motion |
 | --- | --- | --- | --- |
 | The light | Ground and ink cross over, 0.6 s, `cubic-bezier(.19,1,.22,1)` | You changed mind | At once |
+| The arrival (`arrival.js`, Chief 2026-12-02) | Once a visit, on the first page except the Archive: the Xi eye opens (0.36 s) while the faces and the photograph arrive; the veil lifts (0.34 s); on a hinge page the night half slides in from the right and the sentence reads across it, day line then night line. Done by about 1.3 s. It waits for no more than 1.4 s, and a CSS failsafe lifts it at 4 s | Seeing: the site opens with an eye, and the first look is the finished page, never a font swap | Never plays |
 | A page | Fades in, 0.3 s (0.6 s when the light changes) | Arrived | At once |
 | Rail hover | Grey → ink, 0.2 s | Available | Same, no transition |
 | The dot | A 4 px ink dot grows in the margin left of a label, 0.35 s: on the current page and project, and on any nav item or button under the pointer or focus. It replaces every underline | This one | At once |

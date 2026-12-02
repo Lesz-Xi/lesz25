@@ -56,6 +56,21 @@ html {
     --hair .6s var(--ease), --plate .6s var(--ease), --surface .6s var(--ease), --accent .6s var(--ease);
 }
 html.is-instant, html.is-instant * { transition: none !important; }
+
+/* The arrival (arrival.js, Chief 2026-12-02): once a visit, the Xi eye opens and the page comes up through it.
+   The head script sets html.arriving before the first paint; without JavaScript nothing shows. The eye starts shut
+   (the lids pressed flat to the pupil's line), so the first paint is already the closed eye. A failsafe lifts the
+   veil and shows the lines at 4 s if the script never runs. */
+.arrival { display: none; }
+html.arriving .arrival { display: grid; place-items: center; position: fixed; inset: 0; z-index: 300; background: var(--ground); pointer-events: none; animation: arrival-failsafe 0s linear 4s forwards; }
+.arrival-eye { overflow: visible; }
+.arrival-eye .lid { fill: none; stroke: var(--ink); stroke-width: 7.5; transform-box: fill-box; }
+.arrival-eye .lid-top { transform-origin: 50% 100%; transform: translateY(5px) scaleY(.12); }
+.arrival-eye .lid-bottom { transform-origin: 50% 0; transform: translateY(-5px) scaleY(.12); }
+.arrival-eye .pupil { fill: var(--ink); transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+html.arriving #view .statement { opacity: 0; animation: arrival-failsafe-in 0s linear 4s forwards; }
+@keyframes arrival-failsafe { to { opacity: 0; visibility: hidden; } }
+@keyframes arrival-failsafe-in { to { opacity: 1; } }
 /* No scrollbars anywhere in Studio: the page still scrolls by wheel, trackpad, keys and touch. */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 ::-webkit-scrollbar { display: none; width: 0; height: 0; }

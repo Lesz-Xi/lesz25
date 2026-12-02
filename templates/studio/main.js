@@ -9,6 +9,7 @@ import { mountArchive } from './archive.js';
 import { mountRise } from './rise.js';
 import { mountWorkMap } from './workmap.js';
 import { armRiffle, prepareRiffle, relabel } from './riffle.js';
+import { arrive } from './arrival.js';
 
 const html = document.documentElement;
 const rail = document.querySelector('[data-rail]');
@@ -147,6 +148,7 @@ function boot() {
   armRiffle(document, { reduced });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   route({ first: true });
+  arrive();
   window.addEventListener('hashchange', () => route());
   window.addEventListener('popstate', () => route());
   window.__studio = { get route() { return current; }, get light() { return html.dataset.light; } };

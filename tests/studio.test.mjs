@@ -408,6 +408,20 @@ test('the tab shows the Xi eye: Studio\'s own icon, with its PNG fallbacks; the 
   await access(`${root}public/web_profile_code.svg`);
 });
 
+test('before the first paint: the light matches routes.js for every page, and the arrival is decided once a visit', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(`${root}templates/studio/index.html`, 'utf8');
+  const map = Function(`return ${html.match(/var light = (\{[^}]*\})/)[1]}`)();
+  for (const p of PAGES) assert.equal(map[p] || 'hinge', lightOf(p), `${p}: a deep link must not flash the wrong ground`);
+  assert.match(html, /sessionStorage\.getItem\('studio-arrived'\)/, 'once a visit');
+  assert.match(html, /prefers-reduced-motion: reduce/, 'never under reduced motion');
+  assert.match(html, /p !== 'archive'/, 'not on the Archive');
+  assert.match(html, /<div class="arrival" aria-hidden="true"><svg class="arrival-eye"/, 'the eye, hidden from assistive tech');
+  const css = await readFile(`${root}templates/studio/styles.css`, 'utf8');
+  assert.match(css, /^\.arrival \{ display: none; \}/m, 'nothing shows without JavaScript');
+  assert.match(css, /animation: arrival-failsafe 0s linear 4s forwards/, 'a failsafe lifts the veil if the script never runs');
+});
+
 test('the English edition in index.html matches its renderer', () => {
   assert.match(run('scripts/studio-sync.mjs', '--check'), /matches its renderer/);
 });
