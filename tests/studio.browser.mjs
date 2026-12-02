@@ -354,13 +354,16 @@ await check('the tab icon is the Xi eye, served as SVG, with PNG fallbacks, ink 
 await check('arrival: the first page of a visit opens through the Xi eye, after the fonts and photograph, then never again that visit', async () => {
   const q = await page({ arrival: true, dpr: 2 });
   await q.s('Page.navigate', { url: BASE + '#/' });
-  assert.ok(await q.until(`document.documentElement.classList.contains('arriving') && getComputedStyle(document.querySelector('.arrival')).display === 'grid'`, 3000), 'the veil and the eye show first');
-  const shut = await q.ev(`getComputedStyle(document.querySelector('.arrival-eye .lid-top')).transform`);
-  assert.notEqual(shut, 'none', 'the eye starts shut');
+  assert.ok(await q.until(`document.documentElement.classList.contains('arriving') && getComputedStyle(document.querySelector('.arrival')).display === 'block'`, 3000), 'the veil and the eye show first');
+  const shut = await q.ev(`getComputedStyle(document.querySelector('.arrival-top .lid')).transform`);
+  assert.notEqual(shut, 'none', 'the eye starts shut, its lids pressed to one line');
+  // Mid-split: the halves have moved apart along the eye's line, and the page shows through the opening.
+  assert.ok(await q.until(`(() => { const t = document.querySelector('.arrival-top'); const m = new DOMMatrix(getComputedStyle(t).transform); return m.m42 < -40; })()`, 4000), 'the veil splits along the eye');
   assert.ok(await q.until(`!document.documentElement.classList.contains('arriving')`, 6000), 'the arrival ends');
   const a = await q.ev('window.__arrival');
   assert.ok(a.played && a.fontsReady && a.photoReady, `the veil lifts only once the faces and the photograph are ready (${JSON.stringify(a)})`);
   assert.ok(a.doneAt < 3000, `over in under 3 s from navigation, measured ${a.doneAt} ms`);
+  assert.ok(a.length >= 1350 && a.length <= 2400, `about 1.5 s (Chief, 2026-12-02), measured ${a.length} ms`);
   const end = await q.ev(`({ veil: getComputedStyle(document.querySelector('.arrival')).display, night: getComputedStyle(document.querySelector('.night-half')).transform,
     lines: [...document.querySelectorAll('#view .statement')].map((s) => getComputedStyle(s).opacity), anims: document.getAnimations().filter((x) => x.playState === 'running').length })`);
   assert.deepEqual(end, { veil: 'none', night: 'none', lines: ['1', '1'], anims: 0 }, 'it leaves the page exactly as it is, with nothing still running');

@@ -58,16 +58,21 @@ html {
 html.is-instant, html.is-instant * { transition: none !important; }
 
 /* The arrival (arrival.js, Chief 2026-12-02): once a visit, the Xi eye opens and the page comes up through it.
-   The head script sets html.arriving before the first paint; without JavaScript nothing shows. The eye starts shut
-   (the lids pressed flat to the pupil's line), so the first paint is already the closed eye. A failsafe lifts the
-   veil and shows the lines at 4 s if the script never runs. */
+   The head script sets html.arriving before the first paint; without JavaScript nothing shows. The veil is two halves
+   meeting on the eye's line, each carrying one lid, so when they part the page is seen through the opening eye. The
+   lids start pressed flat onto that line (one closed line, its stroke kept true by non-scaling-stroke), so the first
+   paint is already the shut eye. A failsafe lifts the veil and shows the lines at 4 s if the script never runs. */
 .arrival { display: none; }
-html.arriving .arrival { display: grid; place-items: center; position: fixed; inset: 0; z-index: 300; background: var(--ground); pointer-events: none; animation: arrival-failsafe 0s linear 4s forwards; }
-.arrival-eye { overflow: visible; }
-.arrival-eye .lid { fill: none; stroke: var(--ink); stroke-width: 7.5; transform-box: fill-box; }
-.arrival-eye .lid-top { transform-origin: 50% 100%; transform: translateY(5px) scaleY(.12); }
-.arrival-eye .lid-bottom { transform-origin: 50% 0; transform: translateY(-5px) scaleY(.12); }
-.arrival-eye .pupil { fill: var(--ink); transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+html.arriving .arrival { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none; animation: arrival-failsafe 0s linear 4s forwards; }
+.arrival-half { position: absolute; left: 0; right: 0; height: 50%; background: var(--ground); }
+.arrival-top { top: 0; border-bottom: 1px solid var(--ground); }   /* covers a hairline seam at odd heights */
+.arrival-bottom { bottom: 0; }
+.arrival svg { position: absolute; left: 50%; width: 64px; height: 64px; margin-left: -32px; overflow: visible; }
+.arrival-top svg { bottom: -32px; }
+.arrival-bottom svg { top: -32px; }
+.arrival-pupil { top: 50%; margin-top: -32px; opacity: 0; transform-origin: 50% 50%; fill: var(--ink); }
+/* 7.5 of the mark's 76 units at 64 px; the lids scale about the eye's centre (0, 0), which is the seam. */
+.arrival .lid { fill: none; stroke: var(--ink); stroke-width: 6.32px; vector-effect: non-scaling-stroke; transform-box: view-box; transform-origin: 0 0; transform: scaleY(.001); }
 html.arriving #view .statement { opacity: 0; animation: arrival-failsafe-in 0s linear 4s forwards; }
 @keyframes arrival-failsafe { to { opacity: 0; visibility: hidden; } }
 @keyframes arrival-failsafe-in { to { opacity: 1; } }
