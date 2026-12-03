@@ -433,10 +433,10 @@ test('the arrival lasts about 1.5 s when the page is ready in time, and its part
   assert.ok(plain.end <= home.end && plain.end >= 1100, `a page without the hinge: ${plain.end} ms`);
 });
 
-test('Photography reads "Photography is how I learn to see…"; album captions are set in Geist Mono, with its licence', async () => {
+test('Photography reads "Photography trains my eye to see…"; album captions are set in Geist Mono, with its licence', async () => {
   setLang('en');
   const c = content('en');
-  assert.match(render.renderPhotography(c), /<p class="statement">Photography is how I learn to see what is actually there\.<\/p>/);
+  assert.match(render.renderPhotography(c), /<p class="statement">Photography trains my eye to see what is actually there\.<\/p>/);
   assert.match(t('purpose.p1'), /The photograph trains the eye/, 'the shared paragraph (and Purpose) keep their own words');
   const { readFile } = await import('node:fs/promises');
   const css = await readFile(`${root}templates/studio/styles.css`, 'utf8');

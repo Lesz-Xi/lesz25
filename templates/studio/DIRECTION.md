@@ -142,3 +142,5 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
   - **Chosen:** **Geist Mono**, uppercase.
   - **Set aside:** Geist (too close to Switzer), Geist Pixel (an effect), Geist Serif (a third face).
   - **Sketches:** `~/Developer/rhine-waves/portfolio-redesign-inspirations/studio-type-sketch-2026-12-04/`.
+
+**Changed the same day:** Chief: "I like more this 'Photography trains my eye to see what is actually there.'" The Photography line is now wording **A**; C is set aside. The five translations are redrafted for review.
