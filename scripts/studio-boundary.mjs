@@ -5,9 +5,11 @@ import { execFileSync } from 'node:child_process';
 
 const base = process.argv[2] || 'origin/main';
 const PROTECTED = [
-  'index.html', 'templates/quiet', 'templates/ocean', 'src', 'package.json', 'package-lock.json', 'README.md', 'PRODUCT.md',
+  'index.html', 'templates/quiet', 'templates/ocean', 'src', 'package.json', 'package-lock.json', 'PRODUCT.md',
   'public', ':(exclude)public/studio', 'scripts', ':(exclude)scripts/studio-*', 'tests', ':(exclude)tests/studio.*',
 ];
+// README.md is the repository's front page, not the original portfolio: Chief asked for it to describe Studio
+// (2026-12-04), so it is no longer protected.
 // The one shared line Chief approved: vite.config.js may differ only by Studio's build entry.
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 

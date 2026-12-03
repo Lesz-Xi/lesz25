@@ -8,7 +8,7 @@ export const STUDIO_COPY = Object.freeze({
   en: {
     shotHome: 'its home page', shotScroll: 'further down its home page', shotPhone: 'on a phone', shotApp: 'the app at work',
     placeCollections: 'Collections',
-    photographyLine: 'Photography is how I learn to see what is actually there.',
+    photographyLine: 'Photography trains my eye to see what is actually there.',
     homeDay: 'I design and make photographs,',
     homeNight: 'and build software to study how systems reason.',
     openTemplate: 'Open the template',
@@ -20,7 +20,7 @@ export const STUDIO_COPY = Object.freeze({
   de: {
     shotHome: 'die Startseite', shotScroll: 'weiter unten auf der Startseite', shotPhone: 'auf dem Smartphone', shotApp: 'die App bei der Arbeit',
     placeCollections: 'Sammlungen',
-    photographyLine: 'Durch die Fotografie lerne ich zu sehen, was wirklich da ist.',
+    photographyLine: 'Die Fotografie schult mein Auge, zu sehen, was wirklich da ist.',
     homeDay: 'Ich gestalte und fotografiere,',
     homeNight: 'und entwickle Software, um zu untersuchen, wie Systeme schlussfolgern.',
     openTemplate: 'Vorlage öffnen',
@@ -32,7 +32,7 @@ export const STUDIO_COPY = Object.freeze({
   fr: {
     shotHome: 'sa page d’accueil', shotScroll: 'plus bas sur sa page d’accueil', shotPhone: 'sur un téléphone', shotApp: 'l’application au travail',
     placeCollections: 'Collections',
-    photographyLine: 'La photographie est ma façon d’apprendre à voir ce qui est vraiment là.',
+    photographyLine: 'La photographie exerce mon œil à voir ce qui est vraiment là.',
     homeDay: 'Je fais du design et des photographies,',
     homeNight: 'et je développe des logiciels pour étudier le raisonnement des systèmes.',
     openTemplate: 'Ouvrir le modèle',
@@ -44,7 +44,7 @@ export const STUDIO_COPY = Object.freeze({
   it: {
     shotHome: 'la sua home page', shotScroll: 'più in basso nella home page', shotPhone: 'su un telefono', shotApp: 'l’app al lavoro',
     placeCollections: 'Collezioni',
-    photographyLine: 'La fotografia è il modo in cui imparo a vedere ciò che c’è davvero.',
+    photographyLine: 'La fotografia allena il mio occhio a vedere ciò che c’è davvero.',
     homeDay: 'Mi occupo di design e fotografo,',
     homeNight: 'e sviluppo software per studiare come ragionano i sistemi.',
     openTemplate: 'Apri il template',
@@ -56,7 +56,7 @@ export const STUDIO_COPY = Object.freeze({
   zh: {
     shotHome: '首页', shotScroll: '首页靠下的部分', shotPhone: '手机上的样子', shotApp: '应用的工作画面',
     placeCollections: '合集',
-    photographyLine: '摄影，是我学习看见真实之物的方式。',
+    photographyLine: '摄影训练我的眼睛，去看见真实存在之物。',
     homeDay: '我做设计，也拍摄照片，',
     homeNight: '并开发软件，来研究系统如何推理。',
     openTemplate: '打开模板',
@@ -68,7 +68,7 @@ export const STUDIO_COPY = Object.freeze({
   ja: {
     shotHome: 'ホームページ', shotScroll: 'ホームページの下の方', shotPhone: 'スマートフォンで', shotApp: '作業中のアプリ画面',
     placeCollections: 'コレクション',
-    photographyLine: '写真を通して、そこに本当にあるものを見ることを学んでいます。',
+    photographyLine: '写真は、そこに本当にあるものを見る目を鍛えてくれます。',
     homeDay: 'デザインをし、写真を撮り、',
     homeNight: 'ソフトウェアをつくって、システムがどう推論するかを研究しています。',
     openTemplate: 'テンプレートを開く',
