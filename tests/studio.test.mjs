@@ -242,7 +242,7 @@ test('markup: one rail, the current page marked, every outside link opens safely
   const home = render.renderHome(c);
   assert.match(home, /href="#photography\/switzerland"/, 'home features Alpine Serenity');
   assert.match(home, /Alpine Serenity/);
-  assert.match(home, /I design and make photographs,<\/p>[\s\S]*and build software to study how systems reason\.<\/p>/, 'one sentence across the hinge');
+  assert.match(home, /I design and make photographs,<\/p>[\s\S]*and build software to draw the architecture of things — houses and cars — and to study how systems reason\.<\/p>/, 'one sentence across the hinge');
   assert.match(home, /Continuous Valence-Corrected Intelligence/, 'home features the valence paper');
   assert.doesNotMatch(home, /Higher-Order Epistemic Ghost States|Kasumi/);
   assert.doesNotMatch(all, /%|scroll (up|down)/i, 'no readouts or narrated gestures');

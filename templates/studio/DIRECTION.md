@@ -110,3 +110,17 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **Cut:** no spinner, no percentage or count, no looping mark, no fake wait.
 - **Tradeoff:** about half a second of deliberate time on a page that is already ready. Quiet's welcome was restored and then removed (19 Nov 2026), so this one stays short and once.
 - **Seen before shipping:** on the draft PR's Vercel preview, not on lesz25.com.
+
+---
+
+## Home's night line widened (2026-12-03)
+
+**Asked:** "I don't just really build software to study how systems reason, but mainly to expand my design craft–particularly my current obsession of Architecture (e.g., Interior buildings, iPhones, Cars, etc)" (Chief, pointing at the Canvas: Eichler · Plan 101, the iPhone 17 and Studio Display drawings, the Polestar 5).
+
+- **Proposed by Claude:**
+  1. the architecture of things;
+  2. my own instruments;
+  3. how things are made.
+- **Chief:** "I like #1, but exclude 'phones'".
+- **The night line now reads:** "and build software to draw the architecture of things — houses and cars — and to study how systems reason." It is still one sentence across the hinge.
+- **Translations:** the five other languages are Claude's drafts, for review.
