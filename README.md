@@ -1,70 +1,47 @@
-# Rhine Tague
+# Rhine Tague's Portfolio
 
-The portfolio of Rhine Tague, a designer, photographer and researcher in the Philippines. Live at **[lesz25.com](https://lesz25.com)**.
+Live at [lesz25.com](https://lesz25.com)
 
-It is built around two minds, set as two lights. One rail holds still while the light changes:
+[![lesz25.com](.github/studio-home.jpg)](https://lesz25.com)
 
-- **Day**, for what is seen: the Archive and Photography.
-- **Night**, for what is reasoned and built: Selected work, Research, Notes and Purpose.
-- **The hinge**, both at once: Home and About.
-
-## What's inside
-
-| Page | What it holds |
-| --- | --- |
-| **Archive** | Twenty-five Odysxi templates in an endless 3D field you scroll, drag and fly through, with a flat Index beside it. |
-| **Photography** | Six albums in staggered pairs that rise as you scroll. |
-| **Selected work** | Eight projects as dossiers, with a map of their stills. |
-| **Research** | Papers and preprints, set as a galley. |
-| **Notes** | Essays, each on its own reading page. |
-| **Purpose** | Principles, with a separate page for the approach. |
-| **About** | The record and contact details on one screen. |
-
-- **Threads** link pieces that meet across these sections.
-- **Languages:** the site is in English, German, French, Italian, Chinese and Japanese.
-
-## Stack
-
-Plain JavaScript modules, built with Vite on Node.js 22, with no framework. The fonts are self-hosted: Switzer, Newsreader and Geist Mono.
-
-## Editions
-
-| Path | Edition |
-| --- | --- |
-| `/` | **Studio**, the current portfolio (`templates/studio/`). Vercel serves it at the root. |
-| `/templates/quiet/` | **Quiet**, the previous portfolio. |
-| `/templates/ocean/` | **Ocean**, the original WebGL portfolio. |
-
-Studio never changes the earlier editions; `scripts/studio-boundary.mjs` guards that.
-
-## Run locally
+## Usage
 
 ```sh
 npm install
-npm run dev        # Studio at /templates/studio/ (/ serves Quiet locally)
-npm run build      # writes dist/
-npm run preview
+npm run dev     # Studio at /templates/studio/
+npm run build   # writes dist/
 ```
 
-## Checks
+Before committing:
 
 ```sh
-npm test                                   # unit tests
-node scripts/studio-sync.mjs --check       # the no-JavaScript edition matches its renderer
-node scripts/studio-assets.mjs --check     # images and fonts match their provenance
-node scripts/studio-boundary.mjs           # the earlier editions are untouched
+npm test
+node scripts/studio-sync.mjs --check
 ```
 
-The browser suite drives a real Chrome against a built or live site:
+### Deployment
+
+Vercel deploys `main`. `vercel.json` routes `/` to Studio (`templates/studio/`). The earlier portfolios stay at `/templates/quiet/` and `/templates/ocean/`.
+
+### Design
+
+Day for what is seen, night for what is reasoned and built.
+
+```txt
+day:    #FAFAF8
+ink:    #111110
+night:  #272727
+accent: #B94708 (day) / #FB923C (night)
+type:   Switzer, Newsreader, Geist Mono
+```
+
+### Assets
 
 ```sh
-npm run build && npx vite preview --port 4317
-STUDIO_URL=http://127.0.0.1:4317/templates/studio/ node tests/studio.browser.mjs
+# Copy the Odysxi template stills and the fonts, with provenance.
+node scripts/studio-assets.mjs
+
+# Capture project stills, or set a cover for a project without a site.
+node scripts/studio-capture.mjs [id]
+node scripts/studio-capture.mjs --cover <id>=<file>
 ```
-
-## Where things are
-
-- `templates/studio/`: the pages, styles and motion. Its design record is in `DIRECTION.md`, `DESIGN.md`, `PLAN.md` and `ASSETS.md`.
-- `src/`: the shared records and translations.
-- `public/studio/`: stills and fonts, each with a provenance sidecar.
-- `scripts/` and `tests/`: the generators, guards and checks.
