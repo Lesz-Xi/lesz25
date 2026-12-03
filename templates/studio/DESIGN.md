@@ -36,6 +36,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 - **Faces:**
   - **Switzer** 400 and 500 (ITF FFL) for everything.
   - **Newsreader** (OFL) for what is read: paper and note titles, the approach's paragraphs and a note's.
+  - **Geist Mono** (OFL), 12 px uppercase, for one thing only: a photograph's title (Chief, 2026-12-04, chosen from four Geist faces drawn on the real page). It reads as an archive label.
 - **Sizes:**
 
   | Size | For |
@@ -65,6 +66,7 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 | A page | Fades in, 0.3 s (0.6 s when the light changes) | Arrived | At once |
 | Rail hover | Grey → ink, 0.2 s | Available | Same, no transition |
 | The dot | A 4 px ink dot grows in the margin left of a label, 0.35 s: on the current page and project, and on any nav item or button under the pointer or focus. It replaces every underline | This one | At once |
+| The arrow (Chief, 2026-12-04) | On hover or keyboard focus of an outside link, the ↗ leaves through its top-right corner and returns from the bottom-left, clipped by its own box, once, 0.62 s | It opens elsewhere | Holds still |
 | Riffle (the Lab's `core-riffle`) | On hover, focus or a touch press, each letter of a nav or button label runs through the word's own letters (4–6 turns, 0.045 s each, 0.03 s apart, left to right) and lands on itself, in the accent while it runs; letters keep their widths | Alive, ready | Nothing riffles |
 | Archive | Scroll through depth, drag with momentum, cursor lean ±120 px; a click flies 1.2 s `cubic-bezier(.771,.029,.189,1.007)` and the panel wipes in 0.45 s | This one | Opens as the flat Index; flights are instant |
 | Photography | The second card of a pair rises 1.15× as fast; the picture drifts ±5.5 % in its frame; captions ink in from 0.1 | They settle at the middle | Still |

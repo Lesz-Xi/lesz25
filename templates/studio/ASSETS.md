@@ -10,6 +10,7 @@
 - **Switzer** (regular, medium): Indian Type Foundry Free Font License, distributed by Fontshare.
 - **Newsreader** (roman): SIL Open Font License 1.1, Production Type.
 - **Source:** both are copied from `xi_pro_lab/odysxi/vendor/` with sidecars, as listed in Odysxi's own licences page.
+- **Geist Mono** (regular), album captions only (Chief, 2026-12-04): SIL Open Font License 1.1, The Geist Project Authors. Copied from `xi_pro_lab/geist-font/` with a sidecar, and its licence travels with it (`geist-mono-OFL.txt`).
 
 ## Photography and portrait
 - **Albums:** covers and photographs come unchanged from the existing `public/img/` manifest in `src/data.js`.
