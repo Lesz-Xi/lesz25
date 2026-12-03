@@ -1,87 +1,70 @@
 # Rhine Tague
 
-I learn through making.
+The portfolio of Rhine Tague, a designer, photographer and researcher in the Philippines. Live at **[lesz25.com](https://lesz25.com)**.
 
-A minimal portfolio of software, research, and photography.
+It is built around two minds, set as two lights. One rail holds still while the light changes:
 
-[lesz25.com](https://lesz25.com)
+- **Day**, for what is seen: the Archive and Photography.
+- **Night**, for what is reasoned and built: Selected work, Research, Notes and Purpose.
+- **The hinge**, both at once: Home and About.
 
-## Direction
+## What's inside
 
-A short introduction, then the work. Simple typography, thin rules, neutral light
-and dark themes, and room for the photographs. Native scrolling, without scroll effects.
+| Page | What it holds |
+| --- | --- |
+| **Archive** | Twenty-five Odysxi templates in an endless 3D field you scroll, drag and fly through, with a flat Index beside it. |
+| **Photography** | Six albums in staggered pairs that rise as you scroll. |
+| **Selected work** | Eight projects as dossiers, with a map of their stills. |
+| **Research** | Papers and preprints, set as a galley. |
+| **Notes** | Essays, each on its own reading page. |
+| **Purpose** | Principles, with a separate page for the approach. |
+| **About** | The record and contact details on one screen. |
 
-A short welcome draws the supplied Philippine SVG flag, then reveals “Magandang
-araw!” below it with a 1.5-second completed greeting hold. It plays on a healthy
-first-tab arrival and on explicit reload. Reload returns to the hero, clearing the
-fragment but preserving the route and query; ordinary deep links, reader returns
-and Back keep their native destinations. There is no “Skip introduction” button;
-keyboard, click, touch and wheel input still dismiss it immediately. Reduced
-motion and failures keep the page usable. This is not a loading-progress indicator,
-and the country label itself remains text-only. Eligible welcomes reserve the
-existing theme background before first paint, handing off to the SVG cover without
-flashing the hero. A 1.2-second startup timeout (with independent critical CSS
-fallback) releases the page if preparation fails; input cancels pending playback.
+- **Threads** link pieces that meet across these sections.
+- **Languages:** the site is in English, German, French, Italian, Chinese and Japanese.
 
-Page order: About → Selected Work → Photography → Research → Notes → Contact.
+## Stack
 
-Selected projects and papers keep their source links and development status.
-Notes and Approach are dedicated reading pages. The authored essay stays in English;
-the portfolio and interface support English, German, French, Italian, Chinese, and Japanese.
-The Approach page is translated; the essay keeps its original English text.
+Plain JavaScript modules, built with Vite on Node.js 22, with no framework. The fonts are self-hosted: Switzer, Newsreader and Geist Mono.
 
-The SVG favicon follows the browser/system colour preference: its chevron turns white
-in dark appearance, while the orange dots and light appearance stay unchanged. The
-fixed PNG fallback remains unchanged. 2041 is described as a terminal workspace for
-companion-assisted software work.
+## Editions
 
-GUI is the default view. Dev Mode offers a small set of commands for finding and
-opening the same work—it is a browser interface, not a shell.
+| Path | Edition |
+| --- | --- |
+| `/` | **Studio**, the current portfolio (`templates/studio/`). Vercel serves it at the root. |
+| `/templates/quiet/` | **Quiet**, the previous portfolio. |
+| `/templates/ocean/` | **Ocean**, the original WebGL portfolio. |
+
+Studio never changes the earlier editions; `scripts/studio-boundary.mjs` guards that.
 
 ## Run locally
 
-Use Node.js 22. From the repository root:
-
 ```sh
 npm install
-npm run dev
-```
-
-Open the local URL printed by Vite. The new portfolio is at `/`.
-
-```sh
-npm run build
+npm run dev        # Studio at /templates/studio/ (/ serves Quiet locally)
+npm run build      # writes dist/
 npm run preview
 ```
 
-Vite writes the production site to `dist/`.
-
-## Structure
-
-- `templates/quiet/` — portfolio, readers, styles, and interaction code.
-- `src/data.js` and `src/i18n.js` — shared records and translations.
-- `public/quiet/` — optimized images with provenance sidecars.
-- `public/img/` — original portfolio photographs.
-- `scripts/sync-quiet.mjs` — English fallbacks and synchronized root homepage.
-- `tests/` — content, navigation, accessibility, and browser checks.
-
-Quiet serves at `/`. The existing `/templates/quiet/` URL remains available.
-Notes and Approach retain their URLs under `/templates/quiet/` and return to the
-homepage. The earlier ocean portfolio is preserved at `/templates/ocean/`, with
-its own visual system and runtime.
-
 ## Checks
 
-After changing copy, records, or rendering:
-
 ```sh
-node scripts/sync-quiet.mjs
-npm test
-npm run check:quiet
+npm test                                   # unit tests
+node scripts/studio-sync.mjs --check       # the no-JavaScript edition matches its renderer
+node scripts/studio-assets.mjs --check     # images and fonts match their provenance
+node scripts/studio-boundary.mjs           # the earlier editions are untouched
 ```
 
-Browser checks use an existing Playwright installation; they do not install packages
-or start a server. See `tests/quiet.browser.mjs` for source, live-server, and compiled
-`dist/` verification options. `tests/entry-intro.browser.mjs` checks the welcome
-sequence on an existing live Vite server, including interruption and failure paths;
-`ENTRY_CAPTURE=1` records a bounded desktop/mobile light/dark capture batch.
+The browser suite drives a real Chrome against a built or live site:
+
+```sh
+npm run build && npx vite preview --port 4317
+STUDIO_URL=http://127.0.0.1:4317/templates/studio/ node tests/studio.browser.mjs
+```
+
+## Where things are
+
+- `templates/studio/`: the pages, styles and motion. Its design record is in `DIRECTION.md`, `DESIGN.md`, `PLAN.md` and `ASSETS.md`.
+- `src/`: the shared records and translations.
+- `public/studio/`: stills and fonts, each with a provenance sidecar.
+- `scripts/` and `tests/`: the generators, guards and checks.
