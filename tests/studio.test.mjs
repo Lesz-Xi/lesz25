@@ -220,6 +220,7 @@ test('every language has its rail, its statements and the home halves, with no m
     const s = statements();
     for (const k of ['photography', 'work', 'research']) assert.ok(s[k].length > 4, `${code} ${k}`);
     assert.ok(c.statements.notes.length > 4 && c.words.readNote, `${code} notes`);
+    assert.equal(c.statements.photography, c.words.photographyLine, `${code}: Photography speaks in Chief's voice`);
     assert.ok(c.words.homeDay && c.words.homeNight, code);
     // One sentence across the hinge (Chief, 2026-12-02): the day half never ends the sentence; the night half does.
     assert.match(c.words.homeDay, /[,，、]$/, `${code}: the day line runs on into the night`);
@@ -430,6 +431,18 @@ test('the arrival lasts about 1.5 s when the page is ready in time, and its part
   assert.ok(home.dayLine < home.slide && home.slide < home.nightLine && home.nightLine < home.paper, 'day line, then the night comes in, then the night line, then what stands on it');
   const plain = plan({ slides: false });
   assert.ok(plain.end <= home.end && plain.end >= 1100, `a page without the hinge: ${plain.end} ms`);
+});
+
+test('Photography reads "Photography is how I learn to see…"; album captions are set in Geist Mono, with its licence', async () => {
+  setLang('en');
+  const c = content('en');
+  assert.match(render.renderPhotography(c), /<p class="statement">Photography is how I learn to see what is actually there\.<\/p>/);
+  assert.match(t('purpose.p1'), /The photograph trains the eye/, 'the shared paragraph (and Purpose) keep their own words');
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(`${root}templates/studio/styles.css`, 'utf8');
+  assert.match(css, /\.cap-t \{[^}]*font-family: 'Geist Mono'/);
+  await access(`${root}public/studio/fonts/geist-mono-regular.woff2`);
+  assert.match(await readFile(`${root}public/studio/fonts/geist-mono-OFL.txt`, 'utf8'), /SIL Open Font License/);
 });
 
 test('the English edition in index.html matches its renderer', () => {

@@ -126,3 +126,19 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **Translations:** the five other languages are Claude's drafts, for review.
 
 **Reverted the same day:** Chief: "I like more the original one, retrieve it back." The night line is again "and build software to study how systems reason." in all six languages, as Way 1 chose on 2026-12-02. The architecture wording stays recorded above, set aside.
+
+---
+
+## Photography's line and the album captions (2026-12-04)
+
+- **Photography's line.**
+  - **Asked:** "The photograph trains the eye to see what is actually there" paraphrased into his own voice. Claude drew three wordings on the real page.
+  - **Chosen:** **C**, "Photography is how I learn to see what is actually there."
+  - **Set aside:** A, "Photography trains my eye to see what is actually there.", and B, "I photograph to train my eye to see what is actually there."
+  - **Scope:** only Studio's Photography page changes. The shared purpose paragraph, and Purpose, keep their own words.
+  - **Translations:** Claude's drafts, for review.
+- **Album captions.**
+  - **Asked:** "I kinda don't like the font style of 'ALPINE SERENITY'". Claude drew the four Geist faces on the real caption.
+  - **Chosen:** **Geist Mono**, uppercase.
+  - **Set aside:** Geist (too close to Switzer), Geist Pixel (an effect), Geist Serif (a third face).
+  - **Sketches:** `~/Developer/rhine-waves/portfolio-redesign-inspirations/studio-type-sketch-2026-12-04/`.

@@ -3,6 +3,8 @@
 
 @font-face { font-family: 'Switzer'; src: url('/studio/fonts/switzer-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Switzer'; src: url('/studio/fonts/switzer-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+/* Geist Mono (SIL OFL 1.1), for album captions only: a photograph's title reads as an archive label (Chief, 2026-12-04). */
+@font-face { font-family: 'Geist Mono'; src: url('/studio/fonts/geist-mono-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Newsreader'; src: url('/studio/fonts/newsreader-roman.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
 
 /* The light's colours are registered so they can cross over, not jump. */
@@ -147,7 +149,20 @@ html[data-page="about"] { --night-w: 46vw; }
 .line { color: var(--soft); text-wrap: pretty; }
 .action { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 .arrow path { stroke: var(--accent); stroke-width: 1.2; fill: none; }
-.cap-t { display: block; margin-top: 16px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .045em; text-transform: uppercase; }
+/* The arrow says "this opens elsewhere", so on hover or keyboard focus it does that: it leaves through its top-right
+   corner and comes back in from the bottom-left, clipped by its own box (an inline svg hides its overflow), once,
+   about .6 s (xi-motion-polish, Chief 2026-12-04). Out on an ease-in, back on the house ease-out. Nothing else moves;
+   touch plays nothing (no hover); reduced motion holds it still. */
+.arrow { overflow: hidden; }
+@keyframes arrow-through {
+  0% { transform: none; animation-timing-function: cubic-bezier(.7, 0, .84, 0); }
+  42% { transform: translate(10px, -10px); }
+  42.01% { transform: translate(-10px, 10px); animation-timing-function: cubic-bezier(.19, 1, .22, 1); }
+  100% { transform: none; }
+}
+@media (hover: hover) { .action:hover .arrow path { animation: arrow-through .62s both; } }
+.action:focus-visible .arrow path { animation: arrow-through .62s both; }
+.cap-t { display: block; margin-top: 16px; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 18px; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; }
 .cap-l { display: block; margin-top: 6px; color: var(--soft); max-width: 42ch; text-wrap: pretty; }
 .frame { display: block; overflow: hidden; background: var(--plate); }
 .frame img { width: 100%; height: 100%; object-fit: cover; }
@@ -323,5 +338,6 @@ html:not(.js) .hinge { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .action .arrow path { animation: none !important; }
   html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l { transition: none !important; }
 }

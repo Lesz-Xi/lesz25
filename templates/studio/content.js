@@ -94,7 +94,8 @@ export function content(locale) {
         research: t('nav.research'), notes: q.notesHeading, purpose: t('nav.purpose'), about: t('nav.about'),
       },
     },
-    statements: { ...statements(), notes: q.notes },
+    // Photography speaks in Chief's own voice (2026-12-04); the shared purpose paragraph, and Purpose, keep theirs.
+    statements: { ...statements(), photography: s.photographyLine, notes: q.notes },
     notes: notes(),
     templates: TEMPLATES.map((tpl) => ({ ...tpl, href: TEMPLATE_URL(tpl.slug), tierLabel: tpl.tier === 'flagship' ? s.flagship : s.standard })),
     albums: albums.map((a) => ({

@@ -404,6 +404,36 @@ await check('arrival: the first page of a visit opens through the Xi eye, after 
   await m.close();
 });
 
+await check('every arrow leaves and comes back on hover, on every page that has one, once; reduced motion holds it still', async () => {
+  // Every link that carries the arrow: Home's paper, Research, Selected work's Visit, Notes, Purpose, the Archive's Index.
+  const places = [['#/', '.half-night .action'], ['#research', '.galley .action'], ['#work', '.dossier .action'], ['#notes', '.notes .action'], ['#purpose', '.purpose > .action']];
+  const read = (sel) => `(() => { const t = getComputedStyle(document.querySelector('${sel} .arrow path')).transform; if (t === 'none') return 'none'; const m = new DOMMatrix(t); if (Math.abs(m.e) < .01 && Math.abs(m.f) < .01) return 'none'; return [Math.round(m.e * 10) / 10, Math.round(m.f * 10) / 10]; })()`; // a finished animation reports a zero matrix
+  const seen = {};
+  for (const [hash, sel] of places) {
+    await p.ev(`location.hash = "${hash}"; 1`); await sleep(900);
+    await p.ev(`document.querySelector('${sel}').scrollIntoView({ block: 'center' }); 1`); await sleep(300);
+    const box = await p.ev(`(() => { const b = document.querySelector('${sel}').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+    await p.mouse('mouseMoved', 5, 5); await sleep(150);
+    const rest = await p.ev(read(sel));
+    await p.mouse('mouseMoved', box.x, box.y); await sleep(180);
+    const mid = await p.ev(read(sel));
+    await sleep(700);
+    const after = await p.ev(read(sel));
+    seen[hash] = { rest, mid, after };
+    assert.equal(rest, 'none', `${hash}: at rest`);
+    assert.ok(Array.isArray(mid) && mid[0] > 0 && mid[1] < 0, `${hash}: mid-hover it leaves up and to the right (${JSON.stringify(mid)})`);
+    assert.equal(after, 'none', `${hash}: and is home again, once`);
+  }
+  await p.mouse('mouseMoved', 5, 5);
+  results.push(`info arrow: ${JSON.stringify(seen)}`);
+  const r = await page({ reduced: true });
+  await r.go('#/'); await sleep(600);
+  const b2 = await r.ev(`(() => { const b = document.querySelector('.half-night .action').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  await r.mouse('mouseMoved', b2.x, b2.y); await sleep(180);
+  assert.equal(await r.ev(`getComputedStyle(document.querySelector('.half-night .action .arrow path')).transform`), 'none', 'reduced motion holds it still');
+  await r.close();
+});
+
 await check('photography has no tick column at its right edge', async () => {
   await p.ev('location.hash = "#photography"; 1'); await sleep(500);
   assert.equal(await p.ev('document.querySelectorAll(".ridge, .tick").length'), 0);
