@@ -124,3 +124,5 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **Chief:** "I like #1, but exclude 'phones'".
 - **The night line now reads:** "and build software to draw the architecture of things — houses and cars — and to study how systems reason." It is still one sentence across the hinge.
 - **Translations:** the five other languages are Claude's drafts, for review.
+
+**Reverted the same day:** Chief: "I like more the original one, retrieve it back." The night line is again "and build software to study how systems reason." in all six languages, as Way 1 chose on 2026-12-02. The architecture wording stays recorded above, set aside.
