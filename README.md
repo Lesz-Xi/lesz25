@@ -1,6 +1,6 @@
 # Rhine Tague's Portfolio
 
-Live at [lesz25.com](https://lesz25.com)
+Live at [lesz25.com](https://lesz25.com).
 
 [![lesz25.com](.github/studio-home.jpg)](https://lesz25.com)
 
