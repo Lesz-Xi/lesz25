@@ -158,7 +158,7 @@ Studio is a **separate version** of the portfolio. Quiet (the live homepage), it
   - Esc or ( Close ) eases out, and you stay where you are.
   - The route becomes `#archive/<slug>`, so a template can be linked.
 - **Keyboard:** Tab moves through the 25 in registry order and the camera glides to each.
-- **Reduced motion, and the "( Index )" control:** both show the 25 as a flat grid at rest. Same content, no flight.
+- **Reduced motion, and the "( Index )" control:** both show the 25 as a flat grid at rest. Same content, no flight. *(Superseded 2026-12-05: the Slider replaced the Index; reduced motion opens the Slider, which moves at once. See DIRECTION.md, "The Slider".)*
 - **Touch:** one-finger drag pans; vertical drag moves through depth (axis locked after 5 px); pinch also moves through depth.
 
 ### 4.3 Photography (day): staggered pairs that rise

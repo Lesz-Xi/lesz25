@@ -405,7 +405,7 @@ await check('arrival: the first page of a visit opens through the Xi eye, after 
 });
 
 await check('every arrow leaves and comes back on hover, on every page that has one, once; reduced motion holds it still', async () => {
-  // Every link that carries the arrow: Home's paper, Research, Selected work's Visit, Notes, Purpose, the Archive's Index.
+  // Every link that carries the arrow: Home's paper, Research, Selected work's Visit, Notes, Purpose (the Slider's is checked with the Slider).
   const places = [['#/', '.half-night .action'], ['#research', '.galley .action'], ['#work', '.dossier .action'], ['#notes', '.notes .action'], ['#purpose', '.purpose > .action']];
   const read = (sel) => `(() => { const t = getComputedStyle(document.querySelector('${sel} .arrow path')).transform; if (t === 'none') return 'none'; const m = new DOMMatrix(t); if (Math.abs(m.e) < .01 && Math.abs(m.f) < .01) return 'none'; return [Math.round(m.e * 10) / 10, Math.round(m.f * 10) / 10]; })()`; // a finished animation reports a zero matrix
   const seen = {};
@@ -555,13 +555,118 @@ await check('archive: Back returns to the template; the keyboard reaches all 25'
   assert.equal(st.focus, 'kasumi');
 });
 
-await check('archive: the Index lays the 25 flat', async () => {
+// The Slider (slider.js): what the row looks like right now, read from the page.
+const SLIDER_NOW = `(() => { const st = window.__studioArchive.sliderState; if (!st) return null;
+  const items = [...document.querySelectorAll('.ix-item')]; const i = items.findIndex((li) => li.classList.contains('is-current'));
+  const box = (k) => items[k] && items[k].querySelector('.frame').getBoundingClientRect();
+  const words = items.filter((li) => { const w = getComputedStyle(li.querySelector('.ix-words')); return w.visibility === 'visible' && +w.opacity > .5; }).map((li) => li.dataset.slug);
+  const b = box(i), r = box(i + 1), l = box(i - 1);
+  return { ...st, i, words, mid: b && { x: b.left, y: b.top, w: b.width, h: b.height }, right: r && { x: r.left, w: r.width, y: r.top, h: r.height }, leftEdge: l && l.right }; })()`;
+// Watches every still of the Slider each frame: which inline properties change (only the compositor's may).
+const WATCH_SLIDER = `(() => { const W = window.__watchSlider = { props: {}, frames: 0, on: true }; let prev = new Map();
+  const parse = (s) => { const o = {}; for (const d of (s || '').split(';')) { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); } return o; };
+  (function loop() { const next = new Map();
+    for (const c of document.querySelectorAll('.is-slider .ix .frame')) { const st = parse(c.getAttribute('style')); next.set(c, st); const was = prev.get(c);
+      if (was) for (const k of new Set([...Object.keys(st), ...Object.keys(was)])) if (st[k] !== was[k]) W.props[k] = (W.props[k] || 0) + 1; }
+    prev = next; W.frames++; if (W.on) requestAnimationFrame(loop); })();
+  return 1; })()`;
+const STILL = '(() => { const st = window.__studioArchive.sliderState; return !!st && st.still && st.p === st.target; })()';
+
+await check('archive: the Slider shows the 25 in one row, flush, the middle larger, and only its words', async () => {
   await p.key('Escape', 'Escape'); await sleep(1400);
-  await p.ev('document.querySelector("[data-archive-mode]").click(); 1'); await sleep(300);
-  assert.ok(await p.ev('document.querySelector(".archive").classList.contains("is-index")'));
-  assert.equal(await p.ev('document.querySelector("[data-archive-mode] .sr-only").textContent + "|" + [...document.querySelectorAll("[data-archive-mode] .rf-c")].map((x) => x.textContent).join("")'), 'Field|Field', 'the toggle says Field, split for riffle');
-  assert.equal(await p.ev('[...document.querySelectorAll(".ix-item")].filter(li => li.getBoundingClientRect().width > 100).length'), 25);
-  await p.shot('08-archive-index');
+  await p.ev('document.querySelector("[data-archive-mode]").click(); 1');
+  assert.ok(await p.until(STILL, 3000), 'the row comes in and settles');
+  assert.ok(await p.ev('document.querySelector(".archive").classList.contains("is-slider")'));
+  assert.equal(await p.ev('document.querySelector("[data-archive-mode] .sr-only").textContent + "|" + [...document.querySelectorAll("[data-archive-mode] .rf-c")].map((x) => x.textContent).join("")'), 'Field|Field', 'the toggle now names the Field, split for riffle');
+  assert.equal(await p.ev('sessionStorage.getItem("studio-archive-mode")'), 'slider', 'kept for the visit');
+  if ((await p.ev(SLIDER_NOW)).i === 0) { await p.key('ArrowRight', 'ArrowRight'); await p.until(STILL, 3000); }
+  assert.ok(await p.until(`(${SLIDER_NOW}).words.length === 1`, 2000), 'its words come in once the row is still');
+  const now = await p.ev(SLIDER_NOW);
+  assert.equal(now.words.length, 1, `one template speaks: ${now.words}`);
+  assert.equal(now.words[0], now.current, 'and it is the one in the middle');
+  assert.ok(now.mid.w > 600 && now.mid.w < 900, `the middle still is large (${now.mid.w})`);
+  assert.ok(Math.abs(now.right.w / now.mid.w - 0.56) < 0.02, `a neighbour is 0.56 of it (${now.right.w})`);
+  assert.ok(Math.abs(now.right.x - (now.mid.x + now.mid.w)) < 1.5 && Math.abs(now.leftEdge - now.mid.x) < 1.5, 'the stills meet edge to edge');
+  assert.ok(Math.abs((now.right.y + now.right.h / 2) - (now.mid.y + now.mid.h / 2)) < 1, 'on one line through their middles');
+  assert.ok(now.mid.x >= 400, 'the middle still stands in the content area, clear of the rail');
+  assert.equal(await p.ev('[...document.querySelectorAll(".field .card")].filter((c) => c.getBoundingClientRect().width > 0 && getComputedStyle(c).display !== "none").length'), 0, 'the field is put away');
+  const src = await p.ev(`document.querySelector('.ix-item.is-current img').src`);
+  assert.ok(await p.until(`document.querySelector('.ix-item.is-current img').src.endsWith('-day-m.webp')`, 4000), `the middle still is the large one (${src})`);
+  await p.shot('08-archive-slider');
+});
+
+await check('archive: the Slider moves by drag, wheel, keys, Tab and click, one still at a time, only on the compositor', async () => {
+  await p.ev(WATCH_SLIDER);
+  const at = async () => (await p.ev(SLIDER_NOW)).i;
+  let i0 = await at();
+  // A drag to the left brings a later still to the middle, and settles on one exactly.
+  await p.mouse('mouseMoved', 1300, 420);
+  await p.mouse('mousePressed', 1300, 420, { button: 'left', buttons: 1, clickCount: 1 });
+  for (let k = 1; k <= 12; k++) { await p.mouse('mouseMoved', 1300 - k * 30, 420, { button: 'left', buttons: 1 }); await sleep(16); }
+  const moving = await p.ev(SLIDER_NOW);
+  assert.ok(moving.dragging && !moving.still, 'mid-drag the row is held by the pointer');
+  await p.mouse('mouseReleased', 940, 420, { button: 'left', buttons: 0, clickCount: 1 });
+  assert.ok(await p.until(STILL, 3000), 'settles');
+  let st = await p.ev(SLIDER_NOW);
+  assert.ok(st.i > i0 && st.i <= i0 + 4, `a drag left brings a later still, a few on at most (${i0} → ${st.i})`);
+  assert.equal(st.p, Math.round(st.p), 'and rests on one exactly');
+  assert.ok(await p.until(`(${SLIDER_NOW}).words.length === 1`, 2000), 'whose words show once it is still');
+  // The keys.
+  i0 = st.i;
+  await p.key('ArrowRight', 'ArrowRight'); assert.ok(await p.until(`${STILL} && window.__studioArchive.sliderState.current !== ${JSON.stringify(st.current)}`, 3000));
+  assert.equal(await at(), i0 + 1, 'ArrowRight: the next');
+  await p.key('ArrowLeft', 'ArrowLeft'); await p.until(STILL, 3000); await sleep(100); await p.until(STILL, 3000);
+  assert.equal(await at(), i0, 'ArrowLeft: back');
+  // A mouse wheel's notch moves one still.
+  await p.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 900, y: 420, deltaX: 0, deltaY: 100 }); await sleep(80); await p.until(STILL, 3000);
+  assert.equal(await at(), i0 + 1, 'a wheel notch: the next');
+  // A trackpad moves the row with the fingers, then the nearest settles.
+  for (let k = 0; k < 14; k++) { await p.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 900, y: 420, deltaX: 33.5, deltaY: 0 }); await sleep(16); }
+  assert.ok(await p.until(STILL, 3000), 'a trackpad scroll settles');
+  st = await p.ev(SLIDER_NOW);
+  assert.ok(st.i > i0 + 1 && st.p === Math.round(st.p), `a trackpad moves it on and rests on one (${st.p})`);
+  // A click on a neighbour brings it to the middle; a click on the middle one opens the template.
+  const next = st.current;
+  const r = st.right;
+  const rx = r.x + 60;   // inside its visible part: a neighbour runs off the screen's edge
+  await p.mouse('mousePressed', rx, r.y + r.h / 2, { button: 'left', buttons: 1, clickCount: 1 });
+  await p.mouse('mouseReleased', rx, r.y + r.h / 2, { button: 'left', buttons: 0, clickCount: 1 });
+  assert.ok(await p.until(`${STILL} && window.__studioArchive.sliderState.current !== ${JSON.stringify(next)}`, 3000), 'a click on a neighbour brings it in');
+  st = await p.ev(SLIDER_NOW);
+  await p.ev(`(() => { window.__opened = ''; for (const a of document.querySelectorAll('.ix .action')) a.addEventListener('click', (e) => { e.preventDefault(); window.__opened = a.href; }, { once: true }); return 1; })()`);
+  await p.mouse('mousePressed', st.mid.x + st.mid.w / 2, st.mid.y + st.mid.h / 2, { button: 'left', buttons: 1, clickCount: 1 });
+  await p.mouse('mouseReleased', st.mid.x + st.mid.w / 2, st.mid.y + st.mid.h / 2, { button: 'left', buttons: 0, clickCount: 1 });
+  assert.match(await p.ev('window.__opened'), new RegExp(`odysxi\\.com/preview\\?slug=${st.current}$`), 'a click on the middle one opens its template');
+  // Tab: focusing a still brings it to the middle.
+  await p.ev('document.querySelector("[data-pick=\\"datum\\"]").focus(); 1');
+  assert.ok(await p.until(`${STILL} && window.__studioArchive.sliderState.current === 'datum'`, 3000), 'focus brings Datum to the middle');
+  const w = await p.ev('(() => { window.__watchSlider.on = false; return window.__watchSlider; })()');
+  const extra = Object.keys(w.props).filter((k) => !['transform', 'visibility'].includes(k));
+  assert.deepEqual(extra, [], `per frame a still changes only transform and visibility (${JSON.stringify(w.props)})`);
+  assert.ok(w.frames > 30, `watched ${w.frames} frames`);
+  // Its action's arrow moves on hover, as every other.
+  const a = await p.ev(`(() => { const b = document.querySelector('.ix-item.is-current .action').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  await p.mouse('mouseMoved', a.x, a.y); await sleep(180);
+  assert.notEqual(await p.ev(`getComputedStyle(document.querySelector('.ix-item.is-current .action .arrow path')).transform`), 'none', 'the arrow leaves on hover');
+  await p.mouse('mouseMoved', 5, 5);
+});
+
+await check('archive: the Slider is kept for the visit, a deep link lands on its template, and the Field comes back on the same one', async () => {
+  const q = await page();
+  await q.go('#/');
+  await q.ev(`sessionStorage.setItem('studio-archive-mode', 'slider'); 1`);
+  await q.go('#archive/kasumi');
+  assert.ok(await q.until(`window.__studioArchive && window.__studioArchive.slider && ${STILL}`, 4000), 'opens on the Slider');
+  assert.equal((await q.ev(SLIDER_NOW)).current, 'kasumi', 'on the deep-linked template');
+  await q.ev('document.querySelector("[data-archive-mode]").click(); 1');
+  assert.ok(await q.until('!document.querySelector(".archive").classList.contains("is-slider") && window.__studioArchive.state.cards > 3', 6000), 'the field flies in');
+  assert.equal(await q.ev('sessionStorage.getItem("studio-archive-mode")'), 'field');
+  await q.ev('document.querySelector("[data-archive-mode]").click(); 1');
+  assert.ok(await q.until(STILL, 3000));
+  await q.ev('document.querySelector("[data-archive-mode]").click(); 1'); await sleep(1600);
+  const st = await q.ev('window.__studioArchive.state');
+  assert.equal(st.mode, 'idle', 'the field is free to move');
+  await q.close();
 });
 
 await check('a deep link to a template lands on it after the entrance', async () => {
@@ -572,10 +677,15 @@ await check('a deep link to a template lands on it after the entrance', async ()
   await q.close();
 });
 
-await check('reduced motion: the Archive opens as the Index; the light changes at once', async () => {
+await check('reduced motion: the Archive opens as the Slider, which moves at once; the light changes at once', async () => {
   const r = await page({ reduced: true });
   await r.go('#archive'); await sleep(400);
-  assert.ok(await r.ev('document.querySelector(".archive").classList.contains("is-index")'));
+  assert.ok(await r.ev('document.querySelector(".archive").classList.contains("is-slider")'));
+  assert.equal(await r.ev('document.querySelector("[data-archive-mode] .w").textContent'), 'Field', 'its toggle names the Field');
+  await r.key('ArrowRight', 'ArrowRight');
+  const st = await r.ev('window.__studioArchive.sliderState');
+  assert.equal(st.p, 1, 'the next still is in the middle at once, no glide');
+  assert.ok(st.still);
   await r.ev('location.hash = "#research"; 1'); await sleep(60);
   assert.equal(await r.ev('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(39, 39, 39)');
   await r.close();
@@ -686,6 +796,36 @@ for (const [w, h] of [[1512, 982], [1512, 860], [1440, 800]]) {
     await q.close();
   });
 }
+
+await check('a phone: the Archive\'s toggle sits in the top bar; a tap opens the Slider; a swipe brings the next, its words on screen', async () => {
+  const m = await page({ width: 390, height: 844, mobile: true, dpr: 3 });
+  await m.s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await m.go('#archive'); await sleep(800);
+  const bar = await m.ev(`(() => { const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+    return { t: r('[data-archive-mode]'), menu: r('.rail-menu'), brand: r('.brand') }; })()`);
+  assert.ok(bar.t[3] <= 56 && bar.t[2] < bar.menu[0] && bar.t[0] > bar.brand[2], `between the name and ( Menu ) in the top bar (${JSON.stringify(bar)})`);
+  const tap = async (x, y) => {
+    await m.s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await m.s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await tap((bar.t[0] + bar.t[2]) / 2, (bar.t[1] + bar.t[3]) / 2);
+  assert.ok(await m.until(STILL, 3000), 'the Slider opens and settles');
+  const i0 = (await m.ev(SLIDER_NOW)).i;
+  const y = await m.ev(`(() => { const b = document.querySelector('.ix-item.is-current .frame').getBoundingClientRect(); return b.top + b.height / 2; })()`);
+  await m.s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] });
+  for (let k = 1; k <= 8; k++) { await m.s('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 - k * 22, y }] }); await sleep(16); }
+  await m.s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  assert.ok(await m.until(STILL, 3000), 'settles after the swipe');
+  const st = await m.ev(SLIDER_NOW);
+  assert.equal(st.i, i0 + 1, `a short swipe brings the next (${i0} → ${st.i})`);
+  assert.ok(await m.until(`(${SLIDER_NOW}).words.length === 1`, 2000), 'its words show');
+  const lay = await m.ev(`(() => { const f = document.querySelector('.ix-item.is-current .frame').getBoundingClientRect(); const w = document.querySelector('.ix-item.is-current .ix-words').getBoundingClientRect();
+    return { f: [f.left, f.top, f.right, f.bottom].map(Math.round), w: [w.left, w.top, w.right, w.bottom].map(Math.round) }; })()`);
+  assert.ok(lay.f[0] >= 0 && lay.f[2] <= 390 && lay.f[1] >= 56, `the middle still fits the screen below the bar (${lay.f})`);
+  assert.ok(lay.w[2] <= 390 && lay.w[3] <= 844, `and its words fit too (${lay.w})`);
+  await m.shot('20-phone-slider');
+  await m.close();
+});
 
 await check('no page errors, console errors or failed requests', async () => {
   assert.deepEqual(problems, []);

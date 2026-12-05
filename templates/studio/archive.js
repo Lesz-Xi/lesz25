@@ -1,11 +1,12 @@
 // The Archive: Odysxi's 25 templates hung in an endless field you move through.
 // Gesture after Mubien's archive (mubien.com/archive), rebuilt in our own code on real DOM elements
 // (see field.js). Scroll moves through depth, drag pans with momentum, the cursor leans the view,
-// a click flies to a template and opens its panel. The Index shows the same 25 as a flat list.
+// a click flies to a template and opens its panel. The Slider (slider.js) shows the same 25 in one row, in order.
 import {
   FIELD, chunkPlanes, chooseShown, chunkBounds, chunkWindow, createState, step, project, presence, frame, turnToward, EASE_FLIGHT, EASE_OUT,
 } from './field.js';
 import { still } from './content.js';
+import { mountSlider } from './slider.js';
 
 const MAX_CARDS_WIDE = 96, MAX_CARDS_NARROW = 48;
 const lerpK = (rate, k) => 1 - (1 - rate) ** k;
@@ -30,7 +31,7 @@ export function sessionSeed() {
 }
 const mix = (a, b, p) => a + (b - a) * p;
 
-export function mountArchive(root, { templates, reduced = false, initial = '', seed = sessionSeed(), onSelect = () => {}, onRelease = () => {} }) {
+export function mountArchive(root, { templates, reduced = false, slider: startSlider = reduced, initial = '', seed = sessionSeed(), onSelect = () => {}, onRelease = () => {} }) {
   const fieldEl = root.querySelector('[data-field]');
   const panel = root.querySelector('[data-panel]');
   const index = root.querySelector('[data-index]');
@@ -49,12 +50,20 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   // window and comes back is rebuilt as new objects with the same keys (the field is deterministic).
   let focus = null;                  // { key, slug, chunk, x, y, z }
   let flight = null;                 // { from, to, start, dur, wash: [a,b], turn: [a,b], done }
-  let wash = 0, turn = 0, reveal = reduced ? 1 : 0;
-  let intro = reduced ? null : { start: performance.now(), dur: 2600 };
+  let wash = 0, turn = 0, reveal = 0;
+  let intro = null;
   const pointer = { x: 0, y: 0 };
-  let raf = 0, last = performance.now(), alive = true, indexMode = false;
+  let raf = 0, last = performance.now(), alive = true, sliderMode = false, fieldShown = false;
+  let slider = null;                 // the mounted Slider while it shows
 
-  if (intro) { s.O.z = -4000; s.cam.z = -3400; }
+  // The field's flight in plays the first time the field shows, so a visit that opens on the Slider keeps it.
+  function startField() {
+    if (fieldShown) return;
+    fieldShown = true;
+    if (reduced) { reveal = 1; return; }
+    intro = { start: performance.now(), dur: 2600 };
+    s.O.z = -4000; s.cam.z = -3400;
+  }
 
   // ---------- the world ----------
   function ensureWindow() {
@@ -122,7 +131,10 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   // The card in focus trades its small still for the large one once that is decoded, in a single frame.
   function sharpen(n, slug) {
     const img = n.querySelector('img');
-    if (!img || img.dataset.size === 'm') return;
+    if (img) sharpenImg(img, slug);
+  }
+  function sharpenImg(img, slug) {
+    if (img.dataset.size === 'm') return;
     img.dataset.size = 'm';
     const url = still(slug, 'm');
     const pre = new Image();
@@ -253,11 +265,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   function select(slug, { fromUser = false } = {}) {
     const tpl = bySlug.get(slug);
     if (!tpl) return;
-    if (indexMode) {
-      const item = index.querySelector(`[data-slug="${CSS.escape(slug)}"]`);
-      if (item) { item.scrollIntoView({ block: 'center' }); item.querySelector('[data-pick]').focus({ preventScroll: true }); }
-      return;
-    }
+    if (sliderMode) { slider.go(tpl.i); return; }
     if (intro) { initial = slug; return; }
     const p = nearestPlane(slug);
     if (!p) return;
@@ -316,12 +324,12 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   }
 
   // Keyboard: Tab through the 25 glides to each; Enter opens it.
-  function glideTo(slug) {
-    if (indexMode || mode !== 'idle' || intro) return;
+  function glideTo(slug, { mark = true } = {}) {
+    if (sliderMode || mode !== 'idle' || intro) return;
     const p = nearestPlane(slug);
     if (!p) return;
     for (const n of fieldEl.querySelectorAll('.is-pointed')) n.classList.remove('is-pointed');
-    nodeFor(p).classList.add('is-pointed');
+    if (mark) nodeFor(p).classList.add('is-pointed');
     mode = 'flying';
     const to = { x: p.x, y: p.y, z: p.z + FIELD.focal * zoom() };
     fly(to, { dur: 900, ease: EASE_OUT, done: () => { mode = 'idle'; settleAt(to); } });
@@ -333,7 +341,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   let pinch = 0;
 
   function onWheel(e) {
-    if (indexMode) return;
+    if (sliderMode) return;
     e.preventDefault();
     if (mode !== 'idle') return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
@@ -341,7 +349,7 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
     s.A.x += e.deltaX * unit * 0.35;
   }
   function onDown(e) {
-    if (indexMode || e.target.closest('[data-panel], a, button')) return;
+    if (sliderMode || e.target.closest('[data-panel], a, button')) return;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
     Object.assign(drag, { on: true, moved: false, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, axis: null, type: e.pointerType });
@@ -384,20 +392,55 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   }
   function onIndexFocus(e) {
     const b = e.target.closest('[data-pick]');
-    if (b && !indexMode) glideTo(b.dataset.pick);
+    if (b && !sliderMode) glideTo(b.dataset.pick);
   }
   function onIndexClick(e) {
     const b = e.target.closest('[data-pick]');
-    if (!b) return;
-    if (indexMode) setIndexMode(false);
+    if (!b || sliderMode) return;   // the Slider answers its own clicks
     select(b.dataset.pick, { fromUser: true });
   }
   function onClose() { release({ fromUser: true }); }
 
-  function setIndexMode(on) {
-    indexMode = on;
-    root.classList.toggle('is-index', on);
-    if (on) { hidePanel(true); if (focus) { unmark(focus.key); focus = null; mode = 'idle'; wash = 0; turn = 0; flight = null; } }
+  // The template nearest the middle of the field's view, so the Slider opens on what you were looking at.
+  function centreSlug() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const cx = narrow() ? vw / 2 : (contentLeft() + vw) / 2, cy = vh / 2;
+    let best = '', bestD = Infinity;
+    for (const planes of chunks.values()) for (const p of planes) {
+      const n = nodes.get(p.key);
+      if (!p.pr || !n || n.style.visibility !== 'visible' || p.o < 0.3) continue;
+      const d = Math.hypot(p.pr.x + p.pr.w / 2 - cx, p.pr.y + p.pr.h / 2 - cy) / Math.max(1, p.pr.w);
+      if (d < bestD) { bestD = d; best = p.slug; }
+    }
+    return best;
+  }
+
+  // Field ⇄ Slider. The field rests (no frames) while the Slider shows; each opens on the other's template.
+  function setSlider(on) {
+    if (on === sliderMode) return on;
+    if (on) {
+      const from = (focus && focus.slug) || (fieldShown && centreSlug()) || initial || slugs[0];
+      hidePanel(true);
+      if (focus) { unmark(focus.key); focus = null; mode = 'idle'; wash = 0; turn = 0; flight = null; }
+      cancelAnimationFrame(raf); raf = 0;
+      sliderMode = true;
+      root.classList.add('is-slider');
+      slider = mountSlider(root, {
+        reduced, start: Math.max(0, slugs.indexOf(from)), contentLeft,
+        sharpen: (li) => { const img = li.querySelector('img'); if (img) sharpenImg(img, li.dataset.slug); },
+      });
+    } else {
+      const at = slider.current;
+      slider.destroy(); slider = null;
+      sliderMode = false;
+      root.classList.remove('is-slider');
+      const first = !fieldShown;
+      if (first) initial = '';      // the field's first flight in ends on no panel
+      startField();
+      last = performance.now();
+      if (alive && !raf) raf = requestAnimationFrame(tick);
+      if (at && !first) glideTo(at, { mark: false });
+    }
     return on;
   }
 
@@ -411,20 +454,25 @@ export function mountArchive(root, { templates, reduced = false, initial = '', s
   index.addEventListener('click', onIndexClick);
   panel.querySelector('[data-close]').addEventListener('click', onClose);
 
-  if (reduced) setIndexMode(true);
-  ensureWindow();
-  if (!intro && initial && !reduced) select(initial);
-  raf = requestAnimationFrame(tick);
+  if (startSlider) setSlider(true);
+  else {
+    startField();
+    ensureWindow();
+    if (!intro && initial && !reduced) select(initial);
+    raf = requestAnimationFrame(tick);
+  }
 
   return {
     select: (slug) => select(slug),
     release: () => release(),
-    setIndexMode,
-    get indexMode() { return indexMode; },
-    get state() { return { mode, focus: focus && focus.slug, focusKey: focus && focus.key, cam: { ...s.cam }, cards: [...nodes.values()].filter((n) => n.style.visibility === 'visible').length, cost: costStats() }; },
+    setSlider,
+    get slider() { return sliderMode; },
+    get sliderState() { return slider && slider.state; },
+    get state() { return { mode: sliderMode ? 'slider' : mode, focus: focus && focus.slug, focusKey: focus && focus.key, cam: { ...s.cam }, cards: [...nodes.values()].filter((n) => n.style.visibility === 'visible').length, cost: costStats() }; },
     destroy() {
       alive = false;
       cancelAnimationFrame(raf);
+      if (slider) { slider.destroy(); slider = null; }
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);

@@ -144,3 +144,29 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
   - **Sketches:** `~/Developer/rhine-waves/portfolio-redesign-inspirations/studio-type-sketch-2026-12-04/`.
 
 **Changed the same day:** Chief: "I like more this 'Photography trains my eye to see what is actually there.'" The Photography line is now wording **A**; C is set aside. The five translations are redrafted for review.
+
+---
+
+## The Slider replaces the Index (2026-12-05)
+
+**Asked:** "I kinda like the 'Slider' concept (that I can just drag) of it for our 'Archive' field style instead of 'Index' concept" (Chief, `/think-different`, pointing at cathydolle.com's slider and Studio's Index). **Answer accepted:** "Perfect. Yes, integrate it thoroughly".
+
+- **Decision:** the Archive keeps two ways of looking, each its own operation.
+  - **Field:** wander. Endless, random, in depth; you find things by chance.
+  - **Slider:** look at one template at a time, in order. Bring the next to the middle, read it, decide whether to open it.
+- **The Slider in one line:** one template at a time; only the one in the middle has words.
+- **Gesture after Cathy Dolle's slider** (cathydolle.com), rebuilt in our own code (`slider.js`): none of its code, sizes or assets. Claude worked from Chief's screenshot only, not the live site.
+  - **Kept:** one row, edge to edge, dragged, the middle standing out.
+  - **Changed:** our stills are all 16:10 website captures, and a portrait crop would ruin a website, so the middle stands out by size (full, against 0.56), the size following the drag.
+- **What it took over from the Index:** it is what reduced motion opens; the keyboard's and the screen reader's list (the same `<ol>`; Tab brings each still to the middle); the place a template's line is read. Without JavaScript the list is still a plain grid.
+- **Cut:**
+  - the Index grid and its word (the toggle now reads ( Slider ) ⇄ ( Field ));
+  - the side panel in the Slider (the words under the middle still replace it; the Field keeps its panel);
+  - a line under every still;
+  - looping: the Field is the endless one, the Slider has two ends;
+  - the counter ("07 / 25") Claude proposed: DESIGN.md refuses counters, and the row's own ends show where it ends. Claude cut it while building and told Chief; it can come back on his word.
+- **Kept for the visit:** the way of looking you chose stays while you browse (sessionStorage). Field stays the default. Each opens on the other's template: the Slider on the one nearest the middle of the field's view, the field gliding to the Slider's.
+- **A phone:** the toggle, which had no place on a phone, sits in the top bar beside ( Menu ).
+- **Translations of "Slider":** Slider (de), Défilé (fr), Carosello (it), 横排 (zh), スライダー (ja). Claude's drafts, for review.
+- **Tradeoff:** no view shows all 25 side by side any more; you see where you are only by the row's ends. The browser checks that tested the Index's grid were rewritten for the Slider.
+
