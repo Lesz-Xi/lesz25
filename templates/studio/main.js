@@ -39,18 +39,27 @@ function markRail(page, item) {
   const aside = rail.querySelector('[data-rail-aside]');
   aside.dataset.for = page;
   aside.innerHTML = renderRailAside(c, page, item);
-  if (page === 'archive') aside.querySelector('[data-archive-mode]').addEventListener('click', toggleIndex);
+  if (page === 'archive') aside.querySelector('[data-archive-mode]').addEventListener('click', toggleArchiveMode);
   prepareRiffle(rail, { reduced });
   rail.classList.remove('is-open');
   rail.querySelector('.rail-menu').setAttribute('aria-expanded', 'false');
 }
 
-function toggleIndex(e) {
-  if (!archive) return;
-  const on = archive.setIndexMode(!archive.indexMode);
-  const b = e.currentTarget;
+// The Archive's way of looking, kept for the visit: Field (the default) or Slider. Reduced motion opens the Slider.
+const ARCHIVE_MODE = 'studio-archive-mode';
+function savedSlider() { try { return sessionStorage.getItem(ARCHIVE_MODE) === 'slider'; } catch { return false; } }
+function labelArchiveToggle(on) {
+  const b = rail.querySelector('[data-archive-mode]');
+  if (!b) return;
   b.setAttribute('aria-pressed', String(on));
-  relabel(b, on ? c.words.field : c.words.index, { reduced });
+  relabel(b, on ? c.words.field : c.words.slider, { reduced });
+}
+
+function toggleArchiveMode() {
+  if (!archive) return;
+  const on = archive.setSlider(!archive.slider);
+  try { sessionStorage.setItem(ARCHIVE_MODE, on ? 'slider' : 'field'); } catch {}
+  labelArchiveToggle(on);
   window.scrollTo(0, 0);
 }
 
@@ -64,15 +73,11 @@ function teardown() {
 function mount(route) {
   if (route.page === 'archive') {
     archive = mountArchive(view.querySelector('.archive'), {
-      templates: c.templates, reduced: reduced(), initial: route.item,
+      templates: c.templates, reduced: reduced(), slider: reduced() || savedSlider(), initial: route.item,
       onSelect: (slug) => { history.pushState(null, '', hrefOf('archive', slug)); current = { page: 'archive', item: slug }; },
       onRelease: () => { history.pushState(null, '', hrefOf('archive')); current = { page: 'archive', item: '' }; },
     });
-    if (reduced()) {
-      const b = rail.querySelector('[data-archive-mode]');
-      b.setAttribute('aria-pressed', 'true');
-      relabel(b, c.words.field, { reduced });
-    }
+    if (archive.slider) labelArchiveToggle(true);
     window.__studioArchive = archive;
   }
   if (route.page === 'photography') {

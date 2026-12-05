@@ -19,6 +19,7 @@ const { WORK_MEDIA } = await import('../templates/studio/work-media.js');
 const { riseOffset, driftOffset, RISE } = await import('../templates/studio/rise.js');
 const { frameBox } = await import('../templates/studio/workmap.js');
 const { riffleSchedule, RIFFLE } = await import('../templates/studio/riffle.js');
+const slider = await import('../templates/studio/slider.js');
 const root = new URL('../', import.meta.url).pathname;
 const run = (script, ...args) => execFileSync('node', [script, ...args], { cwd: root, encoding: 'utf8' });
 
@@ -248,8 +249,69 @@ test('markup: one rail, the current page marked, every outside link opens safely
   assert.doesNotMatch(home, /Higher-Order Epistemic Ghost States|Kasumi/);
   assert.doesNotMatch(all, /%|scroll (up|down)/i, 'no readouts or narrated gestures');
   const aside = render.renderRailAside(c, 'archive');
-  assert.match(aside, /data-archive-mode/, 'the Archive keeps its Index toggle');
+  assert.match(aside, /data-archive-mode/, 'the Archive keeps its toggle');
+  assert.match(aside, />Slider</, 'which names the Slider: the Index is gone (Chief, 2026-12-05)');
+  const archive = render.renderArchive(c);
+  assert.equal((archive.match(/class="ix-words"/g) || []).length, 25, 'every template keeps its words beside its still');
+  assert.match(archive, /aria-labelledby="ix-name-midst" aria-describedby="ix-line-midst"/, 'a still is named and described by its words');
   assert.doesNotMatch(aside, /Twenty-five|aside-line/, 'and no caption (cut at Chief\'s request, 2026-12-01)');
+});
+
+test('the Slider: stills meet edge to edge, the one at the middle at full size, its neighbours at 0.56', () => {
+  const { stripLayout, SLIDER } = slider;
+  for (const p of [0, 3, 12, 24]) {
+    const row = stripLayout(p, 25, { w: 700 });
+    assert.equal(row[p].dx, 0, `still ${p} sits at the middle`);
+    assert.equal(row[p].s, 1);
+    if (p > 0) assert.ok(Math.abs(row[p - 1].s - SLIDER.small) < 1e-9);
+    if (p < 24) assert.ok(Math.abs(row[p + 1].s - SLIDER.small) < 1e-9);
+  }
+  for (const p of [0, 0.3, 4.5, 7.77, 23.99, 24, -0.3, 24.3]) {
+    const row = stripLayout(p, 25, { w: 700 });
+    for (let i = 0; i < 24; i++) {
+      const rightEdge = row[i].dx + (700 * row[i].s) / 2, nextLeft = row[i + 1].dx - (700 * row[i + 1].s) / 2;
+      assert.ok(Math.abs(nextLeft - rightEdge - SLIDER.gap) < 1e-6, `at ${p}, stills ${i} and ${i + 1} meet`);
+    }
+  }
+});
+
+test('the Slider moves continuously: no still jumps as the row passes from one to the next', () => {
+  const { stripLayout } = slider;
+  for (let p = -0.5; p < 24.5; p += 0.01) {
+    const a = stripLayout(p, 25, { w: 700 }), b = stripLayout(p + 0.001, 25, { w: 700 });
+    for (let i = 0; i < 25; i++) {
+      assert.ok(Math.abs(a[i].dx - b[i].dx) < 2, `still ${i} jumps at ${p.toFixed(2)}`);
+      assert.ok(b[i].dx <= a[i].dx + 1e-9, `still ${i} moves left as the row moves on, at ${p.toFixed(2)}`);
+    }
+  }
+});
+
+test('the Slider settles like a spring: a flick keeps its speed and never overshoots', () => {
+  const { springStep, SLIDER } = slider;
+  let p = 3.4, v = 6, t = 0, max = p;
+  while (t < 1.2) { [p, v] = springStep(p, v, 5, 1 / 240); t += 1 / 240; max = Math.max(max, p); }
+  assert.ok(Math.abs(p - 5) < 1e-3, `rests at 5 (${p})`);
+  assert.ok(max <= 5 + 1e-6, `never past it (${max})`);
+  let q = 0, w = 0, settle = 0;
+  while (Math.abs(q - 1) > 5e-4) { [q, w] = springStep(q, w, 1, 1 / 240); settle += 1 / 240; }
+  assert.ok(settle > 0.4 && settle < 1.2, `a still settles in about half a second (${settle.toFixed(2)} s)`);
+  assert.ok(SLIDER.flickMax <= 4, 'and a flick carries a few stills at most');
+});
+
+test('the Slider\'s middle still stands in the content area on a laptop, and fits a phone with room for its words', () => {
+  const { sliderGeometry } = slider;
+  for (const [vw, vh] of [[1512, 982], [1440, 800], [1920, 1080], [1280, 720]]) {
+    const cx = Math.min(400, Math.max(300, vw * 0.265));
+    const g = sliderGeometry({ vw, vh, contentLeft: cx });
+    assert.ok(!g.narrow && g.x >= cx && g.x + g.w <= vw - 32, `${vw}×${vh}: inside the content area (${g.x}, ${g.w})`);
+    assert.ok(g.y + g.h + 120 <= vh, `${vw}×${vh}: words fit under it`);
+    assert.ok(Math.abs(g.w / g.h - 1.6) < 0.01, '16:10, as the stills');
+  }
+  for (const [vw, vh] of [[390, 844], [360, 640], [430, 932]]) {
+    const g = sliderGeometry({ vw, vh });
+    assert.ok(g.narrow && g.x > 20 && g.x + g.w < vw - 20, `${vw}×${vh}: neighbours peek in at both sides`);
+    assert.ok(g.y >= 96 && g.y + g.h + 160 <= vh, `${vw}×${vh}: under the bar, with room for its words`);
+  }
 });
 
 test('photography: the second card rises faster, rests at the middle, and never runs away', () => {

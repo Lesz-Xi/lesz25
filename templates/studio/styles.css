@@ -194,21 +194,31 @@ html[data-page="about"] { --night-w: 46vw; }
 .contact li { display: contents; }
 .contact li > .kind { line-height: 19px; }
 
-/* ---------- Archive: the field ---------- */
+/* ---------- Archive: the field and the slider ---------- */
 .archive .field { display: none; }
-.js .archive:not(.is-index) { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; z-index: 1; }
-.js .archive:not(.is-index).is-grabbing { cursor: grabbing; }
-.js .archive:not(.is-index) .field { display: block; position: absolute; inset: 0; z-index: 1; isolation: isolate; }
-.js .archive:not(.is-index)::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--content-x) - 40px); background: linear-gradient(90deg, var(--ground) 38%, color-mix(in srgb, var(--ground) 72%, transparent) 68%, transparent); pointer-events: none; z-index: 2; }
+.js .archive { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; z-index: 1; }
+.js .archive.is-grabbing, .js .archive.is-grabbing * { cursor: grabbing; }
+.js .archive:not(.is-slider) .field { display: block; position: absolute; inset: 0; z-index: 1; isolation: isolate; }
+.js .archive::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--content-x) - 40px); background: linear-gradient(90deg, var(--ground) 38%, color-mix(in srgb, var(--ground) 72%, transparent) 68%, transparent); pointer-events: none; z-index: 2; }
 .card { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; background: var(--plate); border-radius: 2px; overflow: hidden; cursor: pointer; will-change: transform, opacity; visibility: hidden; contain: layout paint; }
 .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .card.is-pointed { box-shadow: 0 0 0 6px var(--ground), 0 0 0 7px var(--ink); }
-.js .archive:not(.is-index) .ix { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.js .archive:not(.is-slider) .ix { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ix { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 56px 24px; padding: var(--top) 0 120px; }
 .ix-pick { display: block; width: 100%; text-align: left; }
 .ix-pick .frame { aspect-ratio: 16 / 10; }
 .ix-item .cap-l { margin-top: 6px; }
 .ix-item .action { margin-top: 10px; }
+/* The Slider (slider.js): the middle still's box is the slot (--sl-x, --sl-y, --sl-w, --sl-h); every still is drawn
+   from that box by its own transform, and only the middle one's words show, under it, once the row is still. */
+.js .archive.is-slider .ix { position: absolute; inset: 0; display: block; padding: 0; z-index: 1; }
+.is-slider .ix-item { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.is-slider .ix-pick { position: absolute; left: var(--sl-x); top: var(--sl-y); width: var(--sl-w); height: var(--sl-h); pointer-events: none; outline: none; }
+.is-slider .ix-pick .frame { position: absolute; inset: 0; aspect-ratio: auto; pointer-events: auto; cursor: pointer; transform-origin: 50% 50%; visibility: hidden; contain: layout paint; }
+.is-slider .ix-pick .frame img { pointer-events: none; -webkit-user-drag: none; } /* a still is dragged as the row, never as a picture */
+.is-slider .ix-pick:focus-visible .frame { outline: 1px solid var(--ink); outline-offset: 6px; }
+.is-slider .ix-words { position: absolute; left: var(--sl-x); top: calc(var(--sl-y) + var(--sl-h)); width: min(var(--sl-w), 440px); cursor: auto; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .25s var(--ease), transform .25s var(--ease), visibility 0s .25s; }
+.is-slider.is-still .is-current .ix-words { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s; }
 .panel { position: absolute; z-index: 3; padding: 20px; background: var(--surface); border-radius: 2px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; cursor: auto; }
 .panel[hidden] { display: none; }
 .panel-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -333,11 +343,14 @@ html:not(.js) .hinge { grid-template-columns: 1fr; }
   .dh-main { grid-column: 1 / -1; }
   .galley .row { grid-template-columns: 1fr; row-gap: 8px; }
   .row-act { justify-self: start; }
-  .js .archive:not(.is-index)::after { display: none; }
+  .js .archive::after { display: none; }
+  /* The Archive's toggle stays on a phone, in the top bar beside ( Menu ). */
+  .js .rail-aside[data-for="archive"] { display: block; left: auto; right: calc(var(--edge) + 76px); top: 18px; bottom: auto; }
+  .js .rail.is-open .rail-aside { display: none; }
   .ix { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .action .arrow path { animation: none !important; }
-  html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l { transition: none !important; }
+  html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l, .is-slider .ix-words { transition: none !important; }
 }

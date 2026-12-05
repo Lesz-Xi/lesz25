@@ -20,8 +20,9 @@ export function renderRail(c, page = 'home') {
 
 export function renderRailAside(c, page, item = '') {
   if (page === 'archive') {
-    // The Index toggle only: the caption ("Twenty-five templates, made for Odysxi.") was cut at Chief's request, 2026-12-01.
-    return `<button class="rail-link aside-toggle" type="button" data-archive-mode aria-pressed="false">${bracket(c.words.index)}</button>`;
+    // The Field ⇄ Slider toggle only: it names the other way of looking (the Slider replaced the Index, Chief,
+    // 2026-12-05). The caption ("Twenty-five templates, made for Odysxi.") was cut at Chief's request, 2026-12-01.
+    return `<button class="rail-link aside-toggle" type="button" data-archive-mode aria-pressed="false">${bracket(c.words.slider)}</button>`;
   }
   if (page === 'work') {
     return `<ul class="aside-list">${c.work.map((w) => `<li><a href="${hrefOf('work', w.id)}" data-work="${esc(w.id)}"${w.id === item ? ' aria-current="true"' : ''}>${esc(w.name)}</a></li>`).join('')}</ul>`;
@@ -63,13 +64,17 @@ export function renderHome(c) {
 }
 
 export function renderArchive(c) {
+  // One list serves three ways of looking: the Field's keyboard and screen-reader list, the Slider's row, and
+  // without JavaScript a plain grid. The words sit apart from the still so the Slider can show them under the middle.
   const items = c.templates.map((t, i) => `<li class="ix-item" data-slug="${esc(t.slug)}" style="--i:${i}">
-      <button class="ix-pick" type="button" data-pick="${esc(t.slug)}" aria-describedby="ix-line-${esc(t.slug)}">
+      <button class="ix-pick" type="button" data-pick="${esc(t.slug)}" aria-labelledby="ix-name-${esc(t.slug)}" aria-describedby="ix-line-${esc(t.slug)}">
         <span class="frame"><img src="${still(t.slug)}" alt="" width="720" height="450" loading="lazy" decoding="async"></span>
-        <span class="cap-t">${esc(t.name)}</span>
       </button>
-      <p class="cap-l" id="ix-line-${esc(t.slug)}">${esc(t.line)}</p>
-      <a class="action" href="${esc(t.href)}" ${ext}>${bracket(c.words.openTemplate)}${ARROW}</a>
+      <div class="ix-words">
+        <p class="cap-t" id="ix-name-${esc(t.slug)}">${esc(t.name)}</p>
+        <p class="cap-l" id="ix-line-${esc(t.slug)}">${esc(t.line)}</p>
+        <a class="action" href="${esc(t.href)}" ${ext}>${bracket(c.words.openTemplate)}${ARROW}</a>
+      </div>
     </li>`).join('');
   return `<section class="archive" aria-labelledby="archive-h">
     <h1 id="archive-h" class="sr-only">${esc(c.words.nav.archive)}</h1>

@@ -69,7 +69,7 @@ function play(host) {
   r.timers.push(setTimeout(() => r.cs.forEach((c) => { c.style.width = ''; }), end + 20));
 }
 
-// Change a label's word (e.g. Index ↔ Field) and split it again.
+// Change a label's word (e.g. Slider ↔ Field) and split it again.
 export function relabel(host, word, { reduced = () => false } = {}) {
   const label = host.querySelector('.w') || host;
   if (label.__riffle) { label.__riffle.timers.forEach(clearTimeout); label.__riffle = null; }
