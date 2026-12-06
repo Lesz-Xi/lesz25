@@ -1,0 +1,8 @@
+{
+  "source": "public/img/sunset/sunset-port-4.webp",
+  "sourceSha256": "e9b5b7388ea9c551cfde16969c004b8c0612ad6921f3e37245342c889f3940c2",
+  "operation": "rotated 90° counter-clockwise (it was stored on its side), re-encoded with cwebp -q 90 -metadata none",
+  "reason": "Chief, 2026-12-07: \"this photo … needs to be fix because it was portrayed sideways\"",
+  "bytes": 120558,
+  "sha256": "b96b496d117859b45426fa0bac8585d2482987066c55a2fd2eb710743533a2d5"
+}

@@ -343,6 +343,23 @@ test('the Slider\'s middle still stands in the content area on a laptop, and fit
   }
 });
 
+test('Sunrise & Sunset\'s sideways photograph is shown upright, from Studio\'s own corrected copy; the original file is untouched', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { UPRIGHT } = await import('../templates/studio/content.js');
+  const sunset = content('en').albums.find((a) => a.id === 'sunset');
+  assert.ok(sunset.images.includes('/studio/photos/sunset-port-4-upright.webp'), 'the album shows the upright copy');
+  assert.ok(!sunset.images.includes('/img/sunset/sunset-port-4.webp'), 'not the sideways original');
+  for (const [from, to] of Object.entries(UPRIGHT)) {
+    const meta = JSON.parse(await readFile(`${root}public${to}.json`, 'utf8'));
+    assert.equal(meta.source, `public${from}`, 'the sidecar names its source');
+    assert.match(meta.operation, /rotated 90° counter-clockwise/);
+    const buf = await readFile(`${root}public${to}`);
+    assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
+    const { createHash } = await import('node:crypto');
+    assert.equal(createHash('sha256').update(await readFile(`${root}public${from}`)).digest('hex'), meta.sourceSha256, 'the original is as it was');
+  }
+});
+
 test('the photograph preview: left half PREVIOUS, right half NEXT, outside EXIT; it wraps round the album; its words in six languages', async () => {
   const { regionAt, step, LIGHTBOX } = lightboxMod;
   const box = { left: 100, top: 50, right: 900, bottom: 650, width: 800, height: 600 };

@@ -58,6 +58,13 @@ export const still = (slug, size = 's') =>
 // reads "Collections". Only that album; Philippines keeps the shared "Davao", and src/i18n.js is untouched.
 const PLACE = Object.freeze({ sunset: 'placeCollections' });
 
+// Photographs Studio shows corrected, without touching the original portfolio's files: each is a copy under
+// public/studio/photos with a sidecar naming its source and what was done (scripts/studio-assets.mjs --check verifies it).
+export const UPRIGHT = Object.freeze({
+  // Sunrise & Sunset: stored on its side; turned 90° counter-clockwise (Chief, 2026-12-07).
+  '/img/sunset/sunset-port-4.webp': '/studio/photos/sunset-port-4-upright.webp',
+});
+
 // Each thread's far end as a link: the register it lives in (the rail's own word), its name, and where it opens.
 // An end that names nothing on the site stops the build: a thread must never point at nothing.
 function resolveThreads(c) {
@@ -102,7 +109,7 @@ export function content(locale) {
     notes: notes(),
     templates: TEMPLATES.map((tpl) => ({ ...tpl, href: TEMPLATE_URL(tpl.slug), tierLabel: tpl.tier === 'flagship' ? s.flagship : s.standard })),
     albums: albums.map((a) => ({
-      id: a.id, title: t(`album.${a.id}.title`), place: PLACE[a.id] ? s[PLACE[a.id]] : t(`album.${a.id}.place`), cover: a.cover, images: a.images,
+      id: a.id, title: t(`album.${a.id}.title`), place: PLACE[a.id] ? s[PLACE[a.id]] : t(`album.${a.id}.place`), cover: a.cover, images: a.images.map((src) => UPRIGHT[src] || src),
     })),
     // A project shows the stills captured from its public site; one without a site shows its head only.
     work: workFor(locale).map((w) => ({ ...w, status: w.statusKey ? t(w.statusKey) : '', shots: (WORK_MEDIA[w.id] && WORK_MEDIA[w.id].shots) || [] })),
