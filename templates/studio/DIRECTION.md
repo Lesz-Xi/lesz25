@@ -270,3 +270,15 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
   - **Now:** VIEW, PREVIOUS, NEXT and EXIT are set in Geist Mono at 9 px, .04em tracking. Geist Mono was already hosted with the site; this is the album captions' archive-label voice, smaller.
   - **Was:** 11 px Switzer.
 
+---
+
+## A sideways photograph, set upright (2026-12-07)
+
+- **Asked:** "on Sunrise & Sunset album, I think this photo on the right side … needs to be fix because it was portrayed sideways".
+- **Found:** `public/img/sunset/sunset-port-4.webp` is stored on its side (1600×1200, though named a portrait). It belongs to the original portfolio's shared images, which Studio never changes.
+- **Now:**
+  - Studio shows a corrected copy, `public/studio/photos/sunset-port-4-upright.webp`, turned 90° counter-clockwise (1200×1600).
+  - Its sidecar names the source and its hash, and the operation. `content.js` (`UPRIGHT`) maps the original path to it for Studio only.
+  - `studio-assets --check` now verifies `photos/` too.
+- **Left as it was:** the original portfolio still has the sideways file; changing it is outside Studio's boundary.
+

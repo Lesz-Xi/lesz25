@@ -17,7 +17,7 @@ const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 
 if (process.argv.includes('--check')) {
   let bad = 0, count = 0;
-  for (const dir of ['archive', 'fonts', 'work']) {
+  for (const dir of ['archive', 'fonts', 'work', 'photos']) {
     const files = (await readdir(join(out, dir))).filter((f) => !f.endsWith('.json'));
     for (const f of files) {
       const meta = JSON.parse(await readFile(join(out, dir, `${f}.json`), 'utf8'));

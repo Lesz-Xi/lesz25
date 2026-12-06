@@ -987,6 +987,18 @@ await check('photography: VIEW trails the pointer over a photograph, an album\'s
   await q.close();
 });
 
+await check('Sunrise & Sunset: the photograph that was on its side stands upright', async () => {
+  const q = await page();
+  await q.go('#photography/sunset'); await sleep(900);
+  await q.ev('document.querySelector(\'[data-open="5"]\').scrollIntoView({ block: "center" }); 1');
+  assert.ok(await q.until('(() => { const i = document.querySelector(\'[data-open="5"] img\'); return i.complete && i.naturalWidth > 0; })()', 4000), 'it loads');
+  const im = await q.ev(`(() => { const i = document.querySelector('[data-open="5"] img'); return { src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight }; })()`);
+  assert.equal(im.src, '/studio/photos/sunset-port-4-upright.webp', 'Studio\'s corrected copy');
+  assert.ok(im.h > im.w, `a portrait, as it was taken (${im.w}×${im.h})`);
+  await q.shot('23-sunset-upright');
+  await q.close();
+});
+
 await check('the scroll weight: 0.8 s of Lenis on the wheel, native under reduced motion, and never on the Archive', async () => {
   const q = await page();
   await q.go('#notes/what-my-hands-knew-first'); await sleep(900);   // the long essay: room to scroll
