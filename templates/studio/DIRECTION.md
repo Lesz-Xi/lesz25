@@ -211,3 +211,28 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - four grounds, each with its text floor (all held by a test);
 - the day pages lose their white paper in the dark, so the photographs stand on charcoal rather than on a print.
 
+### The dot replaces the sun, and the words go (2026-12-06, the same day)
+
+- **Asked:** "remove the description" (the hover words), "and replace our dark/light theme icon instead with the same from our 'Index' templates … (the dots with its hover animation/motion)".
+- **Now:** the switch is the Lab's Odysxi "Index" template's own (`xi_pro_lab/templates/odysxi/index`, `.lights`).
+  - A 7 px dot in the ink grows to 1.45× under the pointer, 0.25 s on that template's ease. Keyboard focus does the same.
+  - It keeps a 44 px target and sits top right, level with the name.
+  - On a phone it sits in the top bar beside ( Menu ).
+  - It is named "Switch to dark" / "Switch to light" for assistive tech, in six languages.
+- **Gone:**
+  - the sun and its setting;
+  - "return to the dark" and "let there be light" on screen;
+  - WindSong, which set only those words, with its files.
+- **Unchanged:**
+  - the dark theme itself (option A);
+  - the device setting until the dot is touched, then the choice is kept;
+  - the refusal of a browser's own darkening.
+
+### The light theme on one paper (2026-12-06, the same day)
+
+- **Asked:** "on 'Research' section and some other section still has this theme when it's on light theme … can we instead integrate organized and integrate everything perfectly with light theme the same from 'Photography' theme".
+- **Now, in the light theme:** Selected work, Research, Notes and Purpose stand on Photography's paper (`#FAFAF8`), in the day's ink and accent.
+- **The hinge (Home, About, a phone's stack):** its other half keeps one quiet step, the panel's surface `#F0F0ED`. Its cut corner and the sentence across it still read; its words carry the panel's greys for 4.5:1.
+- **The dark theme is unchanged:** the day is charcoal `#272727` and the night `#1A1A1A`. So the minds now change the ground only in the dark.
+- **What this gives up:** the founding "Day and night" law (1 Dec 2026) held in both lights. In the light theme it is now carried by the rail, the page's words and the hinge's step, not by the ground.
+

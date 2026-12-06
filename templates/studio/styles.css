@@ -5,9 +5,6 @@
 @font-face { font-family: 'Switzer'; src: url('/studio/fonts/switzer-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 /* Geist Mono (SIL OFL 1.1), for album captions only: a photograph's title reads as an archive label (Chief, 2026-12-04). */
 @font-face { font-family: 'Geist Mono'; src: url('/studio/fonts/geist-mono-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-/* WindSong (SIL OFL 1.1, Robert Leuschke), for one thing only: the theme's words beside the sun (Chief, 2026-12-06,
-   chosen from four script faces drawn on the real page). Latin only; Chinese and Japanese keep Switzer there. */
-@font-face { font-family: 'WindSong'; src: url('/studio/fonts/windsong-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Newsreader'; src: url('/studio/fonts/newsreader-roman.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
 
 /* The light's colours are registered so they can cross over, not jump. */
@@ -19,8 +16,8 @@
 @property --plate { syntax: '<color>'; inherits: true; initial-value: #E8E8E4; }
 @property --surface { syntax: '<color>'; inherits: true; initial-value: #F0F0ED; }
 @property --accent { syntax: '<color>'; inherits: true; initial-value: #B94708; }
-@property --night { syntax: '<color>'; inherits: true; initial-value: #272727; }
-@property --night-deep { syntax: '<color>'; inherits: true; initial-value: #1E1E1E; }
+@property --night { syntax: '<color>'; inherits: true; initial-value: #F0F0ED; }
+@property --night-deep { syntax: '<color>'; inherits: true; initial-value: #EBEBE7; }
 
 :root {
   --content-x: clamp(300px, 26.5vw, 400px);
@@ -29,10 +26,12 @@
   --ease: cubic-bezier(.19, 1, .22, 1);
   --hover: cubic-bezier(0, 0, .2, 1);
   --night-w: 36vw;
-  /* The night's ground: charcoal, chosen on the Canvas (1 Dec 2026, "Elegant and beautiful"), in place of
-     near-black #100F0E. One value for every night: the pages, Home's and About's night half, a phone's. */
-  --night: #272727;
-  --night-deep: #1E1E1E;   /* deeper night, once: behind a project's phone still */
+  /* The night's step in the light theme (Chief, 2026-12-06: "integrate everything perfectly with light theme the same
+     from 'Photography'"): every page stands on the paper; only the hinge's other half (Home, About, a phone's) keeps
+     one quiet step, the panel's surface, so its cut corner still reads. The charcoal night of 1 Dec 2026 ("Elegant and
+     beautiful") now lives in the dark theme. */
+  --night: #F0F0ED;
+  --night-deep: #EBEBE7;   /* one step more, once: behind a project's phone still */
   /* The night panel's cut corner (Chief, 2026-12-02), after the XI Lab's panel chamfer: 45°, 18px
      (xi_pro_lab/xi-lab-material.css, --lp-chamfer). The Lab cuts its rail's top right; Studio's night half stands
      on the right, so it cuts its top left, the corner that faces the day. Only the top: the bottom-left cut was
@@ -48,12 +47,9 @@ html, .is-day {
   --ground: #FAFAF8; --ink: #111110; --grey: #73736F; --soft: #6E6E6A; --hair: #E6E6E3;
   --plate: #E8E8E4; --surface: #F0F0ED; --accent: #B94708;
 }
-/* Night: what is reasoned and built. */
-/* On charcoal the grey is lifted from .5 to .55 so 11 px labels keep 4.5:1; plate and surface stay a step above it. */
-html[data-light="night"], .half-night {
-  --ground: var(--night); --ink: #E8E5DF; --grey: rgba(232, 229, 223, .55); --soft: rgba(232, 229, 223, .62);
-  --hair: rgba(232, 229, 223, .14); --plate: #363636; --surface: #323232; --accent: #FB923C;
-}
+/* Night: what is reasoned and built. In the light theme it stands on the same paper as the day; the hinge's other half
+   stands one step down (--night), so its words carry the panel's greys to keep 4.5:1 there. */
+.half-night { --grey: #6D6D69; --soft: #60605C; }
 /* The Archive's panel stands on the lighter surface, so its words carry their own greys to keep 4.5:1 there. */
 .panel { --grey: #6D6D69; --soft: #60605C; }
 
@@ -164,26 +160,16 @@ html[data-page="about"] { --night-w: 46vw; }
 .rail-foot:hover { color: var(--ink); }
 .js .rail .w, .rail-link .w { white-space: nowrap; }
 
-/* ---------- the theme: the XI Lab's sun on the horizon (Chief, 2026-12-06) ----------
-   The Lab's own mark and motion (xi_pro_lab/xi-lab-material.css, .xi-sunh; Phosphor Light "sun-horizon", MIT): the
-   sun sets behind a horizon that never moves, and its rays draw in; it rises, and they come back after it. The mark
-   shows the current sky; the words beside it, on hover or focus, name the act: "return to the dark", "let there be
-   light" (the original portfolio's own lines, src/i18n.js). Top right, level with the name; a phone keeps it in the
-   top bar beside ( Menu ). */
-.theme-toggle { position: fixed; top: 12px; right: calc(var(--edge) - 12px); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); z-index: 61; touch-action: manipulation; }
+/* ---------- the theme: one dot (Chief, 2026-12-06) ----------
+   The switch from the Lab's Odysxi "Index" template (xi_pro_lab/templates/odysxi/index, .lights): a 7 px dot in the
+   ink, which grows to 1.45× under the pointer, .25 s on its ease. No words beside it (Chief: "remove the
+   description"); its name is for assistive tech: "Switch to dark" / "Switch to light". It replaced the Lab's sun the
+   same day. Top right, level with the name, with a 44 px target; a phone keeps it in the top bar beside ( Menu ). */
+.theme-toggle { position: fixed; top: 12px; right: calc(var(--edge) - 12px); width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); z-index: 61; touch-action: manipulation; }
 html:not(.js) .theme-toggle { display: none; }
-.theme-sun { display: flex; width: 20px; height: 20px; }
-.theme-sun svg { display: block; overflow: visible; }
-.theme-sun .sun { transform: translateY(0); transition: transform .62s cubic-bezier(.45, 0, .2, 1); }
-.theme-sun .sun-rays path { transform-box: fill-box; transform-origin: center; transition: opacity .28s .3s cubic-bezier(0, 0, .13, .99), transform .4s .26s cubic-bezier(.16, 1, .3, 1); }
-html[data-theme="dark"] .theme-sun .sun { transform: translateY(54px); transition: transform .62s cubic-bezier(.55, 0, .35, 1); }
-html[data-theme="dark"] .theme-sun .sun-rays path { opacity: 0; transform: scale(.3); transition: opacity .2s cubic-bezier(0, 0, .13, .99), transform .24s cubic-bezier(0, 0, .13, .99); }
-.theme-tip { position: absolute; right: 100%; top: 50%; margin-right: 2px; white-space: nowrap; pointer-events: none; font-family: 'WindSong', var(--read); font-size: 15px; line-height: 24px; color: var(--soft); opacity: 0; transform: translate(6px, -50%); transition: opacity .25s var(--hover), transform .4s var(--ease); }
-html:lang(zh) .theme-tip, html:lang(ja) .theme-tip { font-family: var(--font); font-size: 12px; line-height: 20px; }
-@media (hover: hover) { .theme-toggle:hover .theme-tip { opacity: 1; transform: translate(0, -50%); } }
-.theme-toggle:focus-visible .theme-tip { opacity: 1; transform: translate(0, -50%); }
-/* On a hinge page the top right stands on the night half, so the mark takes the night's ink there. */
-@media (min-width: 861px) { html[data-light="hinge"] .theme-toggle { color: #E8E5DF; --soft: rgba(232, 229, 223, .62); } }
+.theme-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform .25s cubic-bezier(.215, .61, .355, 1); }
+@media (hover: hover) { .theme-toggle:hover .theme-dot { transform: scale(1.45); } }
+.theme-toggle:focus-visible .theme-dot { transform: scale(1.45); }
 
 /* ---------- the page ---------- */
 #view { position: relative; z-index: 1; padding: 0 var(--edge) 0 var(--content-x); min-height: 100svh; outline: none; }
@@ -397,5 +383,5 @@ html:not(.js) .hinge { grid-template-columns: 1fr; }
 
 @media (prefers-reduced-motion: reduce) {
   .action .arrow path { animation: none !important; }
-  html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l, .is-slider .ix-words, .theme-sun .sun, .theme-sun .sun-rays path, .theme-tip { transition: none !important; }
+  html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l, .is-slider .ix-words, .theme-dot { transition: none !important; }
 }

@@ -170,7 +170,7 @@ await check('riffle: a hovered label runs through its own letters in the accent 
   await p.shot('14-riffle-mid');
   assert.ok(mid.running > 0, 'letters are running');
   assert.notEqual(mid.shown, 'Photography', 'the word is mid-riffle');
-  assert.equal(mid.color, 'rgb(251, 146, 60)', 'in the accent while it runs (night)');
+  assert.equal(mid.color, 'rgb(185, 71, 8)', 'in the accent while it runs (the light theme\'s, on every page)');
   assert.ok(Math.abs(mid.w - box.w) < 0.5, `the word never moves (${box.w} → ${mid.w})`);
   assert.equal(mid.name, 'Photography', 'assistive technology still reads the word');
   assert.notEqual(mid.dot, 'matrix(0, 0, 0, 0, 0, 0)', 'a hovered nav item gets the dot');
@@ -284,18 +284,31 @@ await check('purpose: More on my approach opens Studio\'s own approach page, at 
   assert.equal(await p.ev('document.querySelector(".rail-foot").getAttribute("href")'), 'mailto:rltague@mcm.edu.ph');
 });
 
-await check('the night is charcoal #272727 on every night surface: Home and About panels, Work, Research, Purpose', async () => {
+await check('the light theme: every page on Photography\'s paper; only the hinge\'s other half keeps one quiet step; the dark theme keeps its two grounds', async () => {
+  const PAGES = [['#photography', 'html'], ['#work', 'html'], ['#research', 'html'], ['#notes', 'html'], ['#notes/what-my-hands-knew-first', 'html'], ['#purpose', 'html'], ['#purpose/approach', 'html'], ['#archive', 'html']];
   const seen = {};
-  for (const [hash, read] of [['#/', '.night-half'], ['#about', '.night-half'], ['#work', 'html'], ['#research', 'html'], ['#notes', 'html'], ['#notes/what-my-hands-knew-first', 'html'], ['#purpose', 'html'], ['#purpose/approach', 'html']]) {
+  for (const [hash, read] of PAGES) {
     await p.ev(`location.hash = "${hash}"; 1`); await sleep(900); // past the 0.6 s crossing of the light
-    seen[hash] = await p.ev(`getComputedStyle(document.querySelector('${read}')).backgroundColor`);
+    seen[hash] = await p.ev(`getComputedStyle(document.querySelector('${read}')).backgroundColor + '|' + getComputedStyle(document.body).color`);
   }
-  assert.deepEqual(Object.values(seen), Array(8).fill('rgb(39, 39, 39)'), JSON.stringify(seen));
+  assert.deepEqual(Object.values(seen), Array(PAGES.length).fill('rgb(250, 250, 248)|rgb(17, 17, 16)'), `every page the paper, in ink (${JSON.stringify(seen)})`);
+  for (const hash of ['#/', '#about']) {
+    await p.ev(`location.hash = "${hash}"; 1`); await sleep(900);
+    assert.equal(await p.ev(`getComputedStyle(document.querySelector('.night-half')).backgroundColor`), 'rgb(240, 240, 237)', `${hash}: the other half one quiet step down`);
+    assert.equal(await p.ev(`getComputedStyle(document.querySelector('.half-night')).color`), 'rgb(17, 17, 16)', `${hash}: its words in the day's ink`);
+  }
   const m = await page({ width: 390, height: 844, mobile: true });
   await m.go('#/'); await sleep(600);
-  const phone = await m.ev(`getComputedStyle(document.querySelector('.half-night')).backgroundColor`);
+  assert.equal(await m.ev(`getComputedStyle(document.querySelector('.half-night')).backgroundColor`), 'rgb(240, 240, 237)', 'a phone stacks the same step under the day');
   await m.close();
-  assert.equal(phone, 'rgb(39, 39, 39)', 'a phone stacks the same night under the day');
+  const d = await page({ scheme: 'dark' });
+  const dark = {};
+  for (const [hash, read] of [['#/', '.night-half'], ['#about', '.night-half'], ['#work', 'html'], ['#research', 'html'], ['#notes', 'html'], ['#purpose', 'html'], ['#photography', 'html'], ['#archive', 'html']]) {
+    await d.go(hash); await sleep(700);
+    dark[hash] = await d.ev(`getComputedStyle(document.querySelector('${read}')).backgroundColor`);
+  }
+  await d.close();
+  assert.deepEqual(Object.values(dark), [...Array(6).fill('rgb(26, 26, 26)'), 'rgb(39, 39, 39)', 'rgb(39, 39, 39)'], `dark: the night deeper, the day charcoal (${JSON.stringify(dark)})`);
 });
 
 await check('notes: the essay opens from Notes on its own night page, whole, its sources opening safely, and leads back', async () => {
@@ -334,7 +347,7 @@ await check('daylight greys keep 4.5:1: the rail on day pages, and the Archive p
 
 await check('the night half cuts only its top-left corner, 45° and 18 px; its bottom left stays square: Home, About and a phone', async () => {
   const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
-  const DAY = [250, 250, 248], NIGHT = [39, 39, 39];
+  const DAY = [250, 250, 248], NIGHT = [240, 240, 237];   // the light theme's quiet step (Chief, 2026-12-06)
   for (const hash of ['#/', '#about']) {
     await p.ev(`location.hash = "${hash}"; 1`); await sleep(900);
     const { L, H } = await p.ev(`(() => { const b = document.querySelector('.night-half').getBoundingClientRect(); return { L: Math.round(b.left), H: Math.round(b.bottom) }; })()`);
@@ -691,7 +704,10 @@ await check('reduced motion: the Archive opens as the Slider, which moves at onc
   assert.equal(st.p, 1, 'the next still is in the middle at once, no glide');
   assert.ok(st.still);
   await r.ev('location.hash = "#research"; 1'); await sleep(60);
-  assert.equal(await r.ev('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(39, 39, 39)');
+  assert.equal(await r.ev('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(250, 250, 248)', 'Research on the same paper, at once');
+  await r.ev('document.querySelector("[data-theme-toggle]").click(); 1'); await sleep(60);
+  assert.equal(await r.ev('getComputedStyle(document.documentElement).backgroundColor'), 'rgb(26, 26, 26)', 'and the dark night at once');
+  await r.ev('localStorage.removeItem("studio-theme"); 1');   // shared by every tab of the run
   await r.close();
 });
 
@@ -831,69 +847,63 @@ await check('a phone: the Archive\'s toggle sits in the top bar; a tap opens the
   await m.close();
 });
 
-await check('the theme: the Lab\'s sun sets for dark and rises for light, named on hover; night stays the deeper side; the choice is kept', async () => {
+await check('the theme: one dot, which grows under the pointer; night stays the deeper side; the choice is kept', async () => {
   const q = await page();
   await q.go('#/'); await sleep(900);
   const rgbOf = (sel) => `getComputedStyle(${sel}).backgroundColor`;
+  const dotScale = `new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-dot')).transform).a`;
   assert.equal(await q.ev('document.documentElement.dataset.theme'), 'light', 'a light device opens light');
   assert.equal(await q.ev('getComputedStyle(document.documentElement).colorScheme'), 'light only', 'and refuses a browser\'s own darkening');
-  const b = await q.ev(`(() => { const r = document.querySelector('[data-theme-toggle]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, right: innerWidth - r.right, top: r.top }; })()`);
-  assert.ok(b.right <= 24 && b.top <= 16, `top right (${JSON.stringify(b)})`);
+  const b = await q.ev(`(() => { const r = document.querySelector('[data-theme-toggle]').getBoundingClientRect(); const d = document.querySelector('.theme-dot').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, right: innerWidth - r.right, top: r.top, w: r.width, dot: [d.width, d.height] }; })()`);
+  assert.ok(b.right <= 24 && b.top <= 16 && b.w >= 44, `top right, a 44 px target (${JSON.stringify(b)})`);
+  assert.deepEqual(b.dot, [7, 7], 'a 7 px dot');
   const brandY = await q.ev(`(() => { const r = document.querySelector('.brand').getBoundingClientRect(); return r.top + r.height / 2; })()`);
   assert.ok(Math.abs(brandY - b.y) < 2, `level with the name (${brandY} / ${b.y})`);
-  const tipOpacity = `+getComputedStyle(document.querySelector('[data-theme-tip]')).opacity`;
-  assert.equal(await q.ev(tipOpacity), 0, 'its words wait');
-  await q.mouse('mouseMoved', b.x, b.y); await sleep(450);
-  assert.equal(await q.ev(tipOpacity), 1, 'on hover the words show');
-  assert.equal(await q.ev('document.querySelector("[data-theme-tip]").textContent'), 'return to the dark');
-  assert.ok(await q.ev(`document.fonts.ready.then(() => document.fonts.check("15px WindSong", "return to the dark") && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'WindSong' && f.status === 'loaded'))`), 'set in WindSong, loaded from the site (Chief, 2026-12-06)');
+  assert.equal(await q.ev('document.querySelectorAll(".theme-tip, .theme-sun, [data-theme-tip]").length'), 0, 'no words and no sun');
+  assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").textContent.trim()'), '', 'nothing to read on screen');
   assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").getAttribute("aria-label")'), 'Switch to dark');
-  assert.equal(await q.ev(`getComputedStyle(document.querySelector('[data-theme-toggle]')).color`), 'rgb(232, 229, 223)', 'on the night half the mark takes the night\'s ink');
+  assert.equal(await q.ev(`getComputedStyle(document.querySelector('[data-theme-toggle]')).color`), 'rgb(17, 17, 16)', 'in the light the dot is in the day\'s ink');
+  assert.equal(await q.ev(dotScale), 1, 'at rest');
+  await q.mouse('mouseMoved', b.x, b.y); await sleep(120);
+  const growing = await q.ev(dotScale);
+  assert.ok(growing > 1 && growing < 1.45, `it grows under the pointer (${growing})`);
+  await sleep(300);
+  assert.ok(Math.abs(await q.ev(dotScale) - 1.45) < 0.001, 'to 1.45×');
   await q.mouse('mousePressed', b.x, b.y, { button: 'left', buttons: 1, clickCount: 1 });
   await q.mouse('mouseReleased', b.x, b.y, { button: 'left', buttons: 0, clickCount: 1 });
-  await sleep(300);
-  const mid = await q.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`);
-  assert.ok(mid > 0 && mid < 54, `the sun is setting (${mid})`);
   await sleep(900);
-  assert.equal(await q.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`), 54, 'and has set below the horizon');
-  assert.equal(await q.ev(`getComputedStyle(document.querySelector('.theme-sun .sun-rays path')).opacity`), '0', 'its rays drawn in');
   assert.equal(await q.ev('document.documentElement.dataset.theme + "|" + localStorage.getItem("studio-theme")'), 'dark|dark', 'dark, and kept');
-  assert.equal(await q.ev('document.querySelector("[data-theme-tip]").textContent'), 'let there be light', 'the words now offer the way back');
   assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").getAttribute("aria-label")'), 'Switch to light');
   assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'the day half takes the charcoal');
   assert.equal(await q.ev(rgbOf('document.querySelector(".night-half")')), 'rgb(26, 26, 26)', 'and the night goes one step deeper, #1A1A1A (Chief, option A)');
   assert.equal(await q.ev('getComputedStyle(document.documentElement).colorScheme'), 'dark');
   await q.shot('21-theme-dark-home');
-  await q.mouse('mouseMoved', 5, 5);
+  await q.mouse('mouseMoved', 5, 5); await sleep(400);
+  assert.equal(await q.ev(dotScale), 1, 'and settles back when the pointer leaves');
   await q.ev('location.hash = "#research"; 1'); await sleep(900);
   assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(26, 26, 26)', 'a night page stands on the deeper night');
   await q.ev('location.hash = "#archive"; 1'); await sleep(900);
   assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'a day page on the charcoal');
-  // Kept across a visit: a new load opens dark, already set, before the first paint.
   await q.s('Page.reload', {}); await sleep(900);
-  assert.equal(await q.ev('document.documentElement.dataset.theme'), 'dark', 'kept');
-  assert.equal(await q.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`), 54, 'the sun is already down');
+  assert.equal(await q.ev('document.documentElement.dataset.theme'), 'dark', 'kept across a visit, set before the first paint');
   await q.ev('localStorage.removeItem("studio-theme"); 1');   // the profile's storage is shared by every tab of the run
   await q.close();
-  // A dark device opens dark until the sun is touched; a light choice then holds against it.
   const n = await page({ scheme: 'dark' });
   await n.go('#/'); await sleep(700);
   assert.equal(await n.ev('document.documentElement.dataset.theme'), 'dark', 'a dark device opens dark');
   await n.close();
-  // Reduced motion: the sun is up or down at once.
   const r = await page({ reduced: true });
   await r.go('#/'); await sleep(600);
   await r.ev('document.querySelector("[data-theme-toggle]").click(); 1'); await sleep(40);
-  assert.equal(await r.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`), 54, 'set at once');
-  assert.equal(await r.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'and the room is dark at once');
+  assert.equal(await r.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'reduced motion: the room is dark at once');
   await r.close();
 });
 
-await check('a phone: the sun sits in the top bar between the name and ( Menu ), clear of the Archive\'s toggle', async () => {
+await check('a phone: the dot sits in the top bar between the name and ( Menu ), clear of the Archive\'s toggle', async () => {
   const m = await page({ width: 390, height: 844, mobile: true, dpr: 3 });
   await m.go('#archive'); await sleep(700);
   const r = await m.ev(`(() => { const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
-    return { brand: box('.brand'), mode: box('[data-archive-mode]'), sun: box('[data-theme-toggle] .theme-sun'), hit: box('[data-theme-toggle]'), menu: box('.rail-menu') }; })()`);
+    return { brand: box('.brand'), mode: box('[data-archive-mode]'), hit: box('[data-theme-toggle]'), menu: box('.rail-menu') }; })()`);
   assert.ok(r.mode[2] < r.hit[0] && r.hit[2] < r.menu[0] && r.brand[2] < r.mode[0], `name · toggle · sun · menu, none touching (${JSON.stringify(r)})`);
   assert.ok(r.hit[3] <= 56 && r.hit[2] - r.hit[0] >= 44, 'a 44 px target inside the bar');
   await m.close();
