@@ -77,6 +77,10 @@ html {
     --night .6s var(--ease), --night-deep .6s var(--ease);
 }
 html.is-instant, html.is-instant * { transition: none !important; }
+/* Lenis (scroll.js): the scroll weight, 0.8 s on the wheel and trackpad. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
 
 /* The arrival (arrival.js, Chief 2026-12-02): once a visit, the Xi eye opens and the page comes up through it.
    The head script sets html.arriving before the first paint; without JavaScript nothing shows. The veil is two halves
@@ -275,6 +279,32 @@ html:not(.js) .theme-toggle { display: none; }
 .photo:not(.is-album) .a1 .frame, .photo:not(.is-album) .b2 .frame, .photo:not(.is-album) .c2 .frame { aspect-ratio: 3 / 4; }
 .photo:not(.is-album) .a2 .frame, .photo:not(.is-album) .b1 .frame, .photo:not(.is-album) .c1 .frame { aspect-ratio: 3 / 2; }
 .is-album .frame img { height: auto; }
+/* An album's photograph is a button that opens the preview. */
+button.frame { width: 100%; padding: 0; border: 0; border-radius: 0; appearance: none; cursor: zoom-in; text-align: left; }
+button.frame:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+
+/* ---------- the photograph preview (lightbox.js, Chief 2026-12-07) ----------
+   The photograph alone over a veil of the page's own ground; one word rides the pointer: PREVIOUS over the left half,
+   NEXT over the right, EXIT outside (Chief: "it's not 'CLOSE' it's 'EXIT'"). The word is drawn in difference, so it reads on any photograph and on the veil. */
+html.is-previewing, html.is-previewing body { overflow: hidden; }
+.lightbox { position: fixed; inset: 0; z-index: 200; }
+.lightbox[hidden] { display: none; }
+.lightbox:focus { outline: none; }
+.lb-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--ground) 92%, transparent); }
+.lb-close { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; appearance: none; }
+.lb-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.lb-img { display: block; width: auto; height: auto; max-width: min(74vw, 1200px); max-height: 86svh; background: var(--plate); }
+.lb-zone { position: absolute; padding: 0; border: 0; background: none; appearance: none; }
+.lb-zone:focus-visible, .lb-close:focus-visible { outline: none; }
+.lb-word { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; white-space: nowrap; color: #fff; mix-blend-mode: difference;
+  font-size: 11px; line-height: 19px; letter-spacing: .02em; text-transform: uppercase; opacity: 0; transition: opacity .2s var(--hover); }
+.lightbox.is-pointing .lb-word { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .lightbox, .lightbox * { cursor: none; } }
+/* A touch screen has no pointer to follow: the halves are tapped, and Exit sits in the corner as a plain label. */
+@media (hover: none), (pointer: coarse) {
+  .lb-word { opacity: 1; transform: none !important; left: auto; right: var(--edge); top: 18px; mix-blend-mode: normal; color: var(--ink); }
+  .lb-img { max-width: calc(100vw - 2 * var(--edge)); max-height: 72svh; }
+}
 .pcard:hover .frame img { opacity: .9; }
 .chain { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12svh 0 96px; }
 .chain-next { display: flex; align-items: center; gap: 14px; color: var(--ink); }

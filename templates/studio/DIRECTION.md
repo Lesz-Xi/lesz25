@@ -236,3 +236,24 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **The dark theme is unchanged:** the day is charcoal `#272727` and the night `#1A1A1A`. So the minds now change the ground only in the dark.
 - **What this gives up:** the founding "Day and night" law (1 Dec 2026) held in both lights. In the light theme it is now carried by the rail, the page's words and the hinge's step, not by the ground.
 
+---
+
+## The photograph preview, and the scroll weight (2026-12-07)
+
+**The preview.**
+- **Asked:** Chief liked Brinq Studio's lab page (paul-dalton.vercel.app/lab/lab-floral-shift). "when I click the image, it has this preview … when I hover to the right and left side of the image card, it has this description of: NEXT and PREVIOUS … when I hover my cursor outside the card … it has this 'CLOSE' the follow through my cursor seamlessly". Then, mid-build: "Actually, it's not 'CLOSE' it's 'EXIT'".
+- **Built (`lightbox.js`):** our own code. The gesture is kept; none of its code, sizes or assets. Claude worked from Chief's screenshots only.
+  - **Where:** in an album, a photograph opens alone over a veil of the page's own ground.
+  - **The word on the pointer:** PREVIOUS over the left half, NEXT over the right, EXIT outside. It trails the pointer and is drawn in difference, so it reads on any picture and on the veil.
+  - **For everyone:** the three acts are real buttons (keyboard, screen reader), with arrows and Escape. On touch the halves are tapped and Exit sits in the corner.
+  - **Not here:** the albums page still leads to the albums. The preview lives inside an album, where next and previous mean something.
+- **Translations of Previous and Exit:** Claude's drafts, for review.
+
+**The scroll weight.**
+- **Asked:** "what's is the scroll-weight of our landing page, Chief? Can we integrate the 0.8 stuff?"
+- **Was:** native (the XI skill's "Weightless").
+- **Now:** "Feather", Lenis with a 0.8 s glide on the wheel and trackpad, site-wide, one weight (`scroll.js`).
+- **Vendored:** Lenis 1.3.4 (MIT) lives in `templates/studio/vendor/` with its licence, because Studio may not change the shared `package.json`.
+- **Native as before:** touch, keyboard and reduced motion.
+- **Kept out:** the Archive (its field and its Slider own their wheel) and the preview, which holds the page still.
+

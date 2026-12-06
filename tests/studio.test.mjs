@@ -20,6 +20,7 @@ const { riseOffset, driftOffset, RISE } = await import('../templates/studio/rise
 const { frameBox } = await import('../templates/studio/workmap.js');
 const { riffleSchedule, RIFFLE } = await import('../templates/studio/riffle.js');
 const slider = await import('../templates/studio/slider.js');
+const lightboxMod = await import('../templates/studio/lightbox.js');
 const root = new URL('../', import.meta.url).pathname;
 const run = (script, ...args) => execFileSync('node', [script, ...args], { cwd: root, encoding: 'utf8' });
 
@@ -340,6 +341,42 @@ test('the Slider\'s middle still stands in the content area on a laptop, and fit
     assert.ok(g.narrow && g.x > 20 && g.x + g.w < vw - 20, `${vw}×${vh}: neighbours peek in at both sides`);
     assert.ok(g.y >= 96 && g.y + g.h + 160 <= vh, `${vw}×${vh}: under the bar, with room for its words`);
   }
+});
+
+test('the photograph preview: left half PREVIOUS, right half NEXT, outside EXIT; it wraps round the album; its words in six languages', async () => {
+  const { regionAt, step, LIGHTBOX } = lightboxMod;
+  const box = { left: 100, top: 50, right: 900, bottom: 650, width: 800, height: 600 };
+  assert.equal(regionAt(120, 300, box), 'prev');
+  assert.equal(regionAt(499, 300, box), 'prev');
+  assert.equal(regionAt(501, 300, box), 'next');
+  assert.equal(regionAt(899, 640, box), 'next');
+  for (const [x, y] of [[50, 300], [950, 300], [500, 20], [500, 700]]) assert.equal(regionAt(x, y, box), 'close', `(${x}, ${y}) is outside`);
+  assert.equal(step(0, -1, 12), 11, 'back from the first is the last');
+  assert.equal(step(11, 1, 12), 0, 'on from the last is the first');
+  assert.ok(LIGHTBOX.close < LIGHTBOX.open, 'out faster than in');
+  for (const lang of LANGUAGES) {
+    const w = content(lang).words;
+    for (const k of ['next', 'previous', 'exit']) assert.ok(w[k], `${lang}: ${k}`);
+  }
+  assert.equal(content('en').words.exit, 'Exit', 'EXIT, not CLOSE (Chief, 2026-12-07)');
+  const album = render.renderPhotography(content('en'), 'switzerland');
+  assert.equal((album.match(/<button class="frame" type="button" data-open="\d+"><img /g) || []).length, 12, 'each photograph is a button that opens the preview');
+  assert.doesNotMatch(render.renderPhotography(content('en')), /data-open/, 'the albums page still leads to albums');
+});
+
+test('the scroll weight is 0.8 s of Lenis, vendored with its licence; the shared package.json is untouched', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(`${root}templates/studio/scroll.js`, 'utf8');
+  assert.match(src, /export const SCROLL_WEIGHT = 0\.8;/, 'the Feather weight (Chief, 2026-12-07)');
+  assert.match(src, /import Lenis from '\.\/vendor\/lenis\.mjs';/, 'Lenis from Studio\'s own vendor folder');
+  assert.match(src, /if \(reduced\) return native;/, 'reduced motion: native scroll');
+  assert.match(src, /SCROLL_PREVENT = '\.archive, \.lightbox'/, 'the Archive and the preview keep the wheel');
+  assert.match(await readFile(`${root}templates/studio/vendor/lenis-LICENSE.txt`, 'utf8'), /MIT License/);
+  assert.match(await readFile(`${root}templates/studio/vendor/lenis.mjs`, 'utf8'), /var version = "1\.3\.4"/, 'the pinned version');
+  const pkg = JSON.parse(await readFile(`${root}package.json`, 'utf8'));
+  assert.ok(!('lenis' in { ...pkg.dependencies, ...pkg.devDependencies }), 'no dependency added to the shared package');
+  const main = await readFile(`${root}templates/studio/main.js`, 'utf8');
+  assert.doesNotMatch(main, /scrollIntoView|window\.scrollTo\(0, scrollMemory/, 'every programmatic scroll rides the weight');
 });
 
 test('photography: the second card rises faster, rests at the middle, and never runs away', () => {
