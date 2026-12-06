@@ -12,6 +12,7 @@ import { armRiffle, prepareRiffle, relabel } from './riffle.js';
 import { arrive } from './arrival.js';
 import { mountScroll } from './scroll.js';
 import { mountLightbox } from './lightbox.js';
+import { mountViewWord } from './follow.js';
 
 const html = document.documentElement;
 const rail = document.querySelector('[data-rail]');
@@ -26,6 +27,7 @@ let dossierWatch = null;
 let rise = null;
 let workMap = null;
 let lightbox = null;
+let viewWord = null;
 let scroll = null;   // the scroll weight (scroll.js), built at boot
 
 const routeKey = (r) => `${r.page}/${r.item}`;
@@ -95,6 +97,7 @@ function teardown() {
   if (rise) { rise.destroy(); rise = null; }
   if (workMap) { workMap.destroy(); workMap = null; }
   if (lightbox) { lightbox.destroy(); lightbox = null; }
+  if (viewWord) { viewWord.destroy(); viewWord = null; }
 }
 
 function mount(route) {
@@ -111,6 +114,8 @@ function mount(route) {
     rise = mountRise(view.querySelector('.photo'), { reduced: reduced() });
     const album = route.item && c.albums.find((a) => a.id === route.item);
     if (album) lightbox = mountLightbox(view.querySelector('.photo'), { title: album.title, words: c.words, reduced: reduced(), scroll });
+    // VIEW trails the pointer over every photograph on Photography: an album's opens the preview, a cover opens its album.
+    viewWord = mountViewWord(view.querySelector('.photo'), { word: c.words.view, selector: '.pcard .frame', reduced: reduced() });
   }
   if (route.page === 'work') {
     dossierWatch = new IntersectionObserver((entries) => {

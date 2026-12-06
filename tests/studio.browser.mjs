@@ -934,7 +934,7 @@ await check('photography: an album photograph opens alone; the pointer carries P
   const rest = await q.ev(`(() => { const r = document.querySelector('.lb-word').getBoundingClientRect(); return r.left + r.width / 2; })()`);
   assert.ok(Math.abs(rest - (img.l + img.w * 0.9)) < 2, `it arrives on the pointer (${rest})`);
   assert.ok(Math.abs(trail - (img.l + img.w * 0.9)) > 20, `after trailing it (${trail})`);
-  assert.equal(await q.ev('getComputedStyle(document.querySelector(".lightbox")).cursor'), 'none', 'the word stands in for the cursor');
+  assert.notEqual(await q.ev('getComputedStyle(document.querySelector(".lb-zone")).cursor'), 'none', 'the pointer stays visible, and the word is seen to trail it');
   await q.shot('22-photo-preview-next');
   // A click on the right half: the next photograph; on the left: back; arrows the same; it wraps round.
   await q.mouse('mousePressed', img.l + img.w * 0.8, img.t + img.h / 2, { button: 'left', buttons: 1, clickCount: 1 });
@@ -944,16 +944,43 @@ await check('photography: an album photograph opens alone; the pointer carries P
   await q.key('ArrowLeft', 'ArrowLeft'); assert.ok(await q.until('window.__studio.lightbox.state.index === 11', 2000), 'and wraps round the album');
   assert.match(await q.ev('document.querySelector(".lb-img").alt'), /Swiss|Switzerland|Alpine/i, 'the photograph keeps its words');
   await q.key('Escape', 'Escape');
-  assert.ok(await q.until('!window.__studio.lightbox.state.open && document.querySelector(".lightbox").hidden', 1500), 'Escape lets it go');
-  assert.equal(await q.ev('document.activeElement.dataset.open'), '0', 'focus returns to the photograph that opened it');
+  assert.ok(await q.until('!window.__studio.lightbox.state.open && document.querySelector(".lightbox").hidden', 2500), 'Escape lets it go');
+  // Exit lands on the photograph last looked at (the 12th), not the one first opened (Chief, 2026-12-07).
+  assert.equal(await q.ev('document.activeElement.dataset.open'), '11', 'focus lands on the photograph last looked at');
+  const landed = await q.ev(`(() => { const b = document.querySelector('[data-open="11"]').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, vh: innerHeight, y: scrollY }; })()`);
+  assert.ok(landed.top >= -1 && landed.bottom <= landed.vh + 1 && landed.y > 1000, `and the page has come to it (${JSON.stringify(landed)})`);
   assert.equal(await q.ev('document.documentElement.classList.contains("is-previewing")'), false, 'the page scrolls again');
-  // Outside: EXIT closes.
+  // Outside: EXIT closes, and the page comes to the photograph (the 3rd).
   await q.ev('window.__studio.lightbox.open(2); 1'); await sleep(600);
   await q.mouse('mousePressed', 30, 500, { button: 'left', buttons: 1, clickCount: 1 });
   await q.mouse('mouseReleased', 30, 500, { button: 'left', buttons: 0, clickCount: 1 });
-  assert.ok(await q.until('!window.__studio.lightbox.state.open', 1500), 'a click outside exits');
+  assert.ok(await q.until('!window.__studio.lightbox.state.open && document.querySelector(".lightbox").hidden', 2500), 'a click outside exits');
+  assert.equal(await q.ev('document.activeElement.dataset.open'), '2', 'onto the photograph it showed');
   // Keyboard: the three acts are real buttons, named.
   assert.deepEqual(await q.ev('[...document.querySelectorAll(".lightbox [data-act]")].map((b) => b.tagName + ":" + b.getAttribute("aria-label"))'), ['BUTTON:Exit', 'BUTTON:Previous', 'BUTTON:Next']);
+  await q.close();
+});
+
+await check('photography: VIEW trails the pointer over a photograph, an album\'s and a cover, and leaves with it', async () => {
+  const q = await page();
+  for (const hash of ['#photography/flowers', '#photography']) {
+    await q.go(hash); await sleep(1200);
+    const f = await q.ev(`(() => { const b = document.querySelector('.pcard .frame').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }; })()`);
+    await q.mouse('mouseMoved', 5, 5); await sleep(50);
+    assert.equal(await q.ev('+getComputedStyle(document.querySelector(".view-word")).opacity'), 0, `${hash}: no word off the photographs`);
+    await q.mouse('mouseMoved', f.x, f.y); await sleep(300);
+    assert.equal(await q.ev('document.querySelector(".view-word").textContent'), 'View');
+    assert.equal(await q.ev('+getComputedStyle(document.querySelector(".view-word")).opacity'), 1, `${hash}: VIEW over a photograph`);
+    await q.mouse('mouseMoved', f.x + f.w * 0.3, f.y + f.h * 0.3); await sleep(16);
+    const mid = await q.ev(`(() => { const r = document.querySelector('.view-word').getBoundingClientRect(); return r.left + r.width / 2; })()`);
+    assert.ok(Math.abs(mid - (f.x + f.w * 0.3)) > 10, `${hash}: it trails (${mid})`);
+    await sleep(700);
+    const rest = await q.ev(`(() => { const r = document.querySelector('.view-word').getBoundingClientRect(); return r.left + r.width / 2; })()`);
+    assert.ok(Math.abs(rest - (f.x + f.w * 0.3)) < 2, `${hash}: and arrives (${rest})`);
+    assert.notEqual(await q.ev('getComputedStyle(document.querySelector(".pcard .frame")).cursor'), 'none', 'the pointer stays visible');
+    await q.mouse('mouseMoved', 5, 5); await sleep(300);
+    assert.equal(await q.ev('+getComputedStyle(document.querySelector(".view-word")).opacity'), 0, `${hash}: it leaves with the pointer`);
+  }
   await q.close();
 });
 

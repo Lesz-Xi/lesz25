@@ -354,10 +354,15 @@ test('the photograph preview: left half PREVIOUS, right half NEXT, outside EXIT;
   assert.equal(step(0, -1, 12), 11, 'back from the first is the last');
   assert.equal(step(11, 1, 12), 0, 'on from the last is the first');
   assert.ok(LIGHTBOX.close < LIGHTBOX.open, 'out faster than in');
+  const tau = -1 / (60 * Math.log(1 - LIGHTBOX.follow));
+  assert.ok(tau > 0.08 && tau < 0.13, `the word trails about 0.1 s behind (τ ${tau.toFixed(3)} s), as in the reference recording`);
   for (const lang of LANGUAGES) {
     const w = content(lang).words;
-    for (const k of ['next', 'previous', 'exit']) assert.ok(w[k], `${lang}: ${k}`);
+    for (const k of ['next', 'previous', 'exit', 'view']) assert.ok(w[k], `${lang}: ${k}`);
   }
+  assert.equal(content('en').words.view, 'View', 'VIEW over a photograph (Chief, 2026-12-07)');
+  const { TRAIL } = await import('../templates/studio/follow.js');
+  assert.equal(LIGHTBOX.follow, TRAIL.follow, 'the preview\'s words and VIEW trail alike');
   assert.equal(content('en').words.exit, 'Exit', 'EXIT, not CLOSE (Chief, 2026-12-07)');
   const album = render.renderPhotography(content('en'), 'switzerland');
   assert.equal((album.match(/<button class="frame" type="button" data-open="\d+"><img /g) || []).length, 12, 'each photograph is a button that opens the preview');
