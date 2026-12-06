@@ -256,4 +256,14 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **Vendored:** Lenis 1.3.4 (MIT) lives in `templates/studio/vendor/` with its licence, because Studio may not change the shared `package.json`.
 - **Native as before:** touch, keyboard and reduced motion.
 - **Kept out:** the Archive (its field and its Slider own their wheel) and the preview, which holds the page still.
+- **The trail (2026-12-07, after the first look live):** Chief: "is kinda feel like it's a trail where there's a sort of seamless delay that it follows with", with a screen recording of the reference.
+  - **Measured from the recording:** the reference keeps the pointer visible, and its word hangs about 50–70 px behind it at hand speed, a time constant of roughly 0.1 s.
+  - **Ours had:** the pointer hidden and 0.067 s.
+  - **Now:** the pointer stays visible and the word follows about 0.1 s behind.
+- **Exit lands where you are (2026-12-07):**
+  - **Asked:** "I already next the images, and when I exit it goes back to the very default/top one … can we make sure it goes to the actual state of the current image I preview when I exit?"
+  - **Now:** under the veil, the page comes to the photograph last looked at (once the photographs above it have their size), then the veil lifts onto it and focus lands on it. While the preview is open, the album loads in full beneath it.
+- **VIEW (2026-12-07):**
+  - **Asked:** "when I hover any image card … can we integrate a description of 'VIEW' (same concept with our follow through cursor)".
+  - **Now:** VIEW trails the pointer over every photograph on Photography, an album's (it opens the preview) and a cover (it opens the album). It uses the same follower and the same 0.1 s delay as the preview's words (`follow.js`). The pointer stays visible; nothing shows on touch.
 

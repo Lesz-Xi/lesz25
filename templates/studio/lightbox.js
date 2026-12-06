@@ -1,6 +1,7 @@
 // The photograph preview (Chief, 2026-12-07): in an album, a click opens the photograph alone, over the page, and the
 // pointer carries one word that says what a click will do: PREVIOUS over its left half, NEXT over its right half,
-// EXIT anywhere outside it (Chief: "it's not 'CLOSE' it's 'EXIT'"). The word follows the pointer on a short lag, so it trails rather than sticks.
+// EXIT anywhere outside it (Chief: "it's not 'CLOSE' it's 'EXIT'"). The word trails the pointer (follow.js), as VIEW
+// does on the page. Exit returns the page to the photograph last looked at, not the one first opened.
 // Gesture after Brinq Studio's lab page (paul-dalton.vercel.app/lab/lab-floral-shift), rebuilt in our own code: none of
 // its code, sizes or assets.
 //
@@ -8,8 +9,11 @@
 // arrows and Escape work too. On a touch screen there is no pointer to follow: the halves are tapped, and Exit shows
 // as a plain label in the corner. Reduced motion: the word sits on the pointer, and pictures change at once.
 
+import { TRAIL, createTrail } from './follow.js';
+
 export const LIGHTBOX = Object.freeze({
-  follow: 0.22,   // share of the way the word closes to the pointer each 60 Hz frame (scaled by elapsed time)
+  follow: TRAIL.follow,   // the shared trail (follow.js): about 0.1 s behind a pointer that stays visible
+  settle: 500,    // ms: at most this long, on exit, for the photographs above the current one to take their size
   open: 420,      // ms: the veil and the photograph come in
   close: 260,     // ms: out faster than in
   swap: 380,      // ms: the next photograph comes in
@@ -53,9 +57,9 @@ export function mountLightbox(root, { title = '', words, reduced = false, scroll
   const count = box.querySelector('[data-lb-count]');
   const label = { prev: words.previous, next: words.next, close: words.exit };
 
-  let index = 0, opener = null, open = false, raf = 0, last = 0, region = '';
-  const target = { x: -100, y: -100 }, at = { x: -100, y: -100 };
+  let index = 0, open = false, region = '';
   let seen = false;   // the pointer has been seen since opening: until then the word waits, out of sight
+  const trail = createTrail(word, { reduced });
 
   // ---------- the word that follows ----------
   function setRegion(r) {
@@ -64,35 +68,21 @@ export function mountLightbox(root, { title = '', words, reduced = false, scroll
     word.textContent = label[r];
     word.dataset.region = r;
   }
-  function place() { word.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0) translate(-50%, -50%)`; }
-  function tick(now) {
-    raf = 0;
-    const k = Math.min(4, Math.max(0, (now - last) / (1000 / 60)));
-    last = now;
-    const f = reduced ? 1 : 1 - (1 - LIGHTBOX.follow) ** k;
-    at.x += (target.x - at.x) * f; at.y += (target.y - at.y) * f;
-    place();
-    if (Math.abs(target.x - at.x) > 0.3 || Math.abs(target.y - at.y) > 0.3) raf = requestAnimationFrame(tick);
-  }
-  function chase() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function onMove(e) {
     if (!open || e.pointerType === 'touch') return;
-    target.x = e.clientX; target.y = e.clientY;
-    if (!seen) { seen = true; at.x = target.x; at.y = target.y; box.classList.add('is-pointing'); }
+    if (!seen) { seen = true; box.classList.add('is-pointing'); }
+    trail.moveTo(e.clientX, e.clientY);
     setRegion(regionAt(e.clientX, e.clientY, img.getBoundingClientRect()));
-    chase();
   }
   // Keyboard focus on a region shows its word at the region's centre.
   function onFocus(e) {
     const b = e.target.closest('[data-act]');
     if (!b || !b.matches(':focus-visible')) return;
     const r = (b.dataset.act === 'close' ? img : b).getBoundingClientRect();
-    target.x = b.dataset.act === 'close' ? r.right + 48 : r.left + r.width / 2;
-    target.y = b.dataset.act === 'close' ? r.top + 12 : r.top + r.height / 2;
-    if (!seen) { seen = true; at.x = target.x; at.y = target.y; }
+    seen = true;
     box.classList.add('is-pointing');
+    trail.moveTo(b.dataset.act === 'close' ? r.right + 48 : r.left + r.width / 2, b.dataset.act === 'close' ? r.top + 12 : r.top + r.height / 2);
     setRegion(b.dataset.act);
-    chase();
   }
 
   // ---------- the halves sit exactly over the photograph ----------
@@ -120,10 +110,13 @@ export function mountLightbox(root, { title = '', words, reduced = false, scroll
     pre.decode().then(go, go);
   }
 
-  function openAt(i, from) {
+  function openAt(i) {
     if (open) return;
-    open = true; opener = from || null; seen = false; region = '';
+    open = true; seen = false; region = '';
+    trail.forget();
     box.classList.remove('is-pointing');
+    // While the photographs are looked at, the album loads in full beneath, so exit can find any of them in place.
+    for (const f of frames) { const im = f.querySelector('img'); if (im && im.loading === 'lazy') im.loading = 'eager'; }
     box.hidden = false;
     document.documentElement.classList.add('is-previewing');
     if (scroll) scroll.stop();
@@ -135,14 +128,20 @@ export function mountLightbox(root, { title = '', words, reduced = false, scroll
       box.querySelector('.lb-stage').animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: LIGHTBOX.open, easing: EASE });
     }
   }
-  function close() {
+  // Exit: under the veil, the page comes to the photograph last looked at (its place known once the photographs above it
+  // have their size), then the veil lifts onto it, and focus lands on it (Chief: "make sure it goes to the actual state
+  // of the current image I preview when I exit").
+  async function close() {
     if (!open) return;
     open = false;
+    const here = frames[index];
+    const above = frames.slice(0, index + 1).map((f) => f.querySelector('img')).filter((im) => im && !im.complete);
+    if (above.length) await Promise.race([Promise.all(above.map((im) => im.decode().catch(() => {}))), new Promise((r) => setTimeout(r, LIGHTBOX.settle))]);
+    document.documentElement.classList.remove('is-previewing');
+    if (scroll) { scroll.start(); scroll.toElement(here, { block: 'center', immediate: true }); } else here.scrollIntoView({ block: 'center' });
     const done = () => {
       box.hidden = true;
-      document.documentElement.classList.remove('is-previewing');
-      if (scroll) scroll.start();
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+      if (here.isConnected) here.focus({ preventScroll: true });
     };
     if (reduced) { done(); return; }
     const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: LIGHTBOX.close, easing: 'cubic-bezier(0,0,.2,1)' });
@@ -155,7 +154,7 @@ export function mountLightbox(root, { title = '', words, reduced = false, scroll
     const b = e.target.closest('[data-open]');
     if (!b) return;
     e.preventDefault();
-    openAt(Number(b.dataset.open), b);
+    openAt(Number(b.dataset.open));
   }
   function onAct(e) {
     const b = e.target.closest('[data-act]');
@@ -188,11 +187,11 @@ export function mountLightbox(root, { title = '', words, reduced = false, scroll
   box.classList.toggle('is-fine', fine.matches);
 
   return {
-    open: (i) => openAt(i, frames[i]),
+    open: (i) => openAt(i),
     close,
     get state() { return { open, index, region, word: word.textContent }; },
     destroy() {
-      cancelAnimationFrame(raf);
+      trail.destroy();
       root.removeEventListener('click', onOpen);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', fit);
