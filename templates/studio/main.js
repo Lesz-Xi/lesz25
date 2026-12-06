@@ -63,6 +63,29 @@ function toggleArchiveMode() {
   window.scrollTo(0, 0);
 }
 
+// The theme (Chief, 2026-12-06): the sun sets for dark and rises for light. The head script set it before the first
+// paint; a choice made here is kept, and until one is made the device's own setting is followed.
+const THEME = 'studio-theme';
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+function chosenTheme() { try { const v = localStorage.getItem(THEME); return v === 'dark' || v === 'light' ? v : ''; } catch { return ''; } }
+function labelTheme() {
+  const b = rail.querySelector('[data-theme-toggle]');
+  if (!b) return;
+  const dark = html.dataset.theme === 'dark';
+  b.setAttribute('aria-label', dark ? c.words.theme.toLightAria : c.words.theme.toDarkAria);
+  b.querySelector('[data-theme-tip]').textContent = dark ? c.words.theme.toLight : c.words.theme.toDark;
+}
+function setTheme(theme) {
+  if (reduced()) { html.classList.add('is-instant'); requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('is-instant'))); }
+  html.dataset.theme = theme;
+  labelTheme();
+}
+function toggleTheme() {
+  const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME, next); } catch {}
+  setTheme(next);
+}
+
 function teardown() {
   if (archive) { archive.destroy(); archive = null; }
   if (dossierWatch) { dossierWatch.disconnect(); dossierWatch = null; }
@@ -145,6 +168,10 @@ function boot() {
   html.classList.add('js');
   html.lang = getLang();
   rail.innerHTML = renderRail(c);
+  if (html.dataset.theme !== 'dark' && html.dataset.theme !== 'light') html.dataset.theme = systemDark.matches ? 'dark' : 'light';
+  labelTheme();
+  rail.querySelector('[data-theme-toggle]').addEventListener('click', toggleTheme);
+  systemDark.addEventListener('change', (e) => { if (!chosenTheme()) setTheme(e.matches ? 'dark' : 'light'); });
   rail.querySelector('.rail-menu').addEventListener('click', (e) => {
     const open = !rail.classList.contains('is-open');
     rail.classList.toggle('is-open', open);
@@ -156,7 +183,7 @@ function boot() {
   arrive();
   window.addEventListener('hashchange', () => route());
   window.addEventListener('popstate', () => route());
-  window.__studio = { get route() { return current; }, get light() { return html.dataset.light; } };
+  window.__studio = { get route() { return current; }, get light() { return html.dataset.light; }, get theme() { return html.dataset.theme; } };
 }
 
 boot();

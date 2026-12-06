@@ -170,3 +170,44 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **Translations of "Slider":** Slider (de), Défilé (fr), Carosello (it), 横排 (zh), スライダー (ja). Claude's drafts, for review.
 - **Tradeoff:** no view shows all 25 side by side any more; you see where you are only by the row's ends. The browser checks that tested the Index's grid were rewritten for the Slider.
 
+---
+
+## A dark theme, and the Lab's sun (2026-12-06)
+
+**Asked:**
+- "can we instead integrate a dark/light theme icon for my Portfolio, place it at the top-right. I want this exact icon from our design lab with it's animation/motion too";
+- "when I hover the dark/light theme icon, there's this description of: 'let there be light', and 'return to the dark'";
+- and, of a dark screenshot: "I kinda don't like the color theme of our card where the 'and build software to study how systems reason.' is … Can u suggest an ideal theme to replace it?" (Chief, `/think-different`).
+
+**Found:**
+- Studio had no dark theme. The dark screenshot was, by Claude's inference, the browser darkening the page itself. That turned the day darker than the night, so the night half read as a grey card.
+
+**Decision:**
+- **Two settings, kept apart:** the theme sets how bright the room is; the mind still sets which side of the hinge you are on.
+- **Dark theme grounds:** day takes the charcoal (`#272727`), and the night goes one step deeper.
+- **Drawn on the real Home page:**
+  - A, `#1A1A1A`;
+  - B, `#141414`;
+  - C, one charcoal with a hairline.
+- **Chief:** "Yes, I want 'A', Chief".
+- **The sun:** the XI Lab's own mark and motion, exactly (`xi_pro_lab/xi-lab-material.css`, `.xi-sunh`). Quiet carries the same.
+- **The words:** the original portfolio's own lines in all six languages (`src/i18n.js`, `theme.tip.*`, `theme.aria.*`). On hover or keyboard focus they name the act; on a phone nothing shows, as there is no hover.
+- **Their face:**
+  - **Asked:** "I kinda want the font style of 'let there be light' … more like thin and small".
+  - **Drawn:** four script faces beside the real sun, in both themes (Updock, WindSong, Love Light, Alex Brush). Claude recommended Updock, as it reads best at that size.
+  - **Chief:** "Go with WindSong".
+  - **Hosted with the site:** with its OFL licence and a sidecar recording its source.
+- **Who decides:**
+  - the device's own setting until the sun is touched;
+  - then Chief's choice, kept.
+  - Quiet's theme stays its own.
+
+**Cut:**
+- a moon (the setting sun already says dark);
+- an "automatic" third state on the button;
+- any words on touch.
+
+**Tradeoff:**
+- four grounds, each with its text floor (all held by a test);
+- the day pages lose their white paper in the dark, so the photographs stand on charcoal rather than on a print.
+
