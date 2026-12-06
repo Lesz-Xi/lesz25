@@ -37,98 +37,75 @@ test('each page stands in its light: day for what is seen, night for what is rea
   assert.equal(hrefOf('home'), '#/');
 });
 
-test('the night is charcoal #272727 everywhere, and every text keeps 4.5:1, by night and by day', async () => {
+test('light theme: every page on the paper, the hinge one step down; dark theme: charcoal day, deeper night; every text keeps 4.5:1', async () => {
   const { readFile } = await import('node:fs/promises');
   const css = await readFile(new URL('../templates/studio/styles.css', import.meta.url), 'utf8');
-  const night = css.match(/--night:\s*(#[0-9A-Fa-f]{6})/)[1];
-  assert.equal(night.toUpperCase(), '#272727', 'the chosen night (Canvas, 1 Dec 2026)');
-  const block = css.match(/html\[data-light="night"\], \.half-night \{([^}]*)\}/)[1];
-  const tok = (name) => block.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
-  assert.equal(tok('ground'), 'var(--night)', 'night pages stand on --night');
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rgb = (v) => { const h = v.match(/^#([0-9a-f]{6})$/i); if (h) return [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)).concat(1);
+    const m = v.match(/rgba?\(([^)]+)\)/).slice(1)[0].split(',').map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
+  const lum = (c) => { const l = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
+  const composite = (fg, bg) => { const f = rgb(fg), g = rgb(bg); return f.slice(0, 3).map((x, i) => x * f[3] + g[i] * (1 - f[3])); };
+  const ratio = (fg, bg) => { const a = lum(composite(fg, bg)), b = lum(rgb(bg).slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  const tok = (name, src) => src.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
+  const need = { ink: 7, soft: 4.5, grey: 4.5, accent: 4.5 };
+  // Light (Chief, 2026-12-06): no page changes its ground with the mind; the night pages stand on the day's paper.
+  assert.doesNotMatch(bare, /(^|\n)html\[data-light="night"\]/, 'no light-theme rule darkens a night page');
+  const day = css.match(/html, \.is-day \{([^}]*)\}/)[1];
+  const paper = tok('ground', day);
+  assert.equal(paper.toUpperCase(), '#FAFAF8');
+  for (const [name, min] of Object.entries(need)) { const v = ratio(tok(name, day), paper); assert.ok(v >= min, `light --${name} is ${v.toFixed(2)}:1 on the paper`); }
+  const step = css.match(/:root \{[^}]*--night:\s*(#[0-9A-Fa-f]{6})/)[1];
+  assert.equal(step.toUpperCase(), '#F0F0ED', 'the hinge\'s other half: one quiet step, the panel\'s surface');
+  const half = css.match(/\n\.half-night \{ (--grey[^}]*)\}/)[1];
+  for (const name of ['grey', 'soft']) { const v = ratio(tok(name, half), step); assert.ok(v >= 4.5, `the light night half's --${name} is ${v.toFixed(2)}:1 on its step`); }
+  for (const name of ['ink', 'accent']) { const v = ratio(tok(name, day), step); assert.ok(v >= 4.5, `the light --${name} is ${v.toFixed(2)}:1 on the night half`); }
   for (const rule of ['.night-half {', '.half-night { background:']) {
     const at = css.indexOf(rule); assert.ok(at >= 0, rule);
     assert.ok(/background: var\(--night\)/.test(css.slice(at, css.indexOf('}', at))), `${rule} stands on --night`);
   }
-  assert.ok(!/#100F0E|#080807/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no old near-black left behind (comments aside)');
-  // WCAG contrast of each night text colour, composited over the ground.
-  const rgb = (v) => { const h = v.match(/^#([0-9a-f]{6})$/i); if (h) return [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)).concat(1);
-    const m = v.match(/rgba?\(([^)]+)\)/).slice(1)[0].split(',').map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
-  const G = rgb(night);
-  const over = (c) => c.slice(0, 3).map((x, i) => x * c[3] + G[i] * (1 - c[3]));
-  const lum = (c) => { const l = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-  const contrast = (v) => { const a = lum(over(rgb(v))), b = lum(G.slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-  const need = { ink: 7, soft: 4.5, grey: 4.5, accent: 3 };
-  for (const [name, min] of Object.entries(need)) {
-    const c = contrast(tok(name));
-    assert.ok(c >= min, `--${name} is ${c.toFixed(2)}:1 on ${night}, needs ${min}:1`);
-  }
-  const step = (v) => lum(rgb(v)) - lum(G.slice(0, 3));
-  assert.ok(step(tok('plate')) > 0 && step(tok('surface')) > 0, 'plate and surface stay a step above the night');
-  assert.ok(step(css.match(/--night-deep:\s*(#[0-9A-Fa-f]{6})/)[1]) < 0, 'the deeper night stays below it');
-  // Day: the same floor (Chief, 1 Dec 2026), on the ground and, for the Archive's panel, on its surface.
-  const day = css.match(/html, \.is-day \{([^}]*)\}/)[1];
-  const dtok = (name, src = day) => src.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
-  const on = (fg, bg) => { const a = lum(rgb(fg).slice(0, 3)), b = lum(rgb(bg).slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-  for (const name of ['ink', 'soft', 'grey', 'accent']) {
-    const v = on(dtok(name), dtok('ground'));
-    assert.ok(v >= 4.5, `day --${name} is ${v.toFixed(2)}:1 on the ground`);
-  }
   const panel = css.match(/\.panel \{ (--grey[^}]*)\}/)[1];
-  for (const name of ['grey', 'soft']) {
-    const v = on(dtok(name, panel), dtok('surface'));
-    assert.ok(v >= 4.5, `the panel's --${name} is ${v.toFixed(2)}:1 on its surface`);
-  }
-  assert.ok(on(dtok('soft', panel), dtok('surface')) > on(dtok('grey', panel), dtok('surface')), 'body stays a step above the labels on the panel');
-  // The dark theme (Chief, 2026-12-06, option A): the day on charcoal, the night one step deeper, the same floor.
+  for (const name of ['grey', 'soft']) { const v = ratio(tok(name, panel), tok('surface', day)); assert.ok(v >= 4.5, `the panel's --${name} is ${v.toFixed(2)}:1 on its surface`); }
+  assert.ok(ratio(tok('soft', panel), tok('surface', day)) > ratio(tok('grey', panel), tok('surface', day)), 'body stays a step above the labels on the panel');
+  assert.ok(!/#100F0E|#080807/i.test(bare), 'no old near-black left behind (comments aside)');
+  // Dark (Chief, 2026-12-06, option A): the day on charcoal, the night one step deeper.
   const dark = css.match(/html\[data-theme="dark"\] \{([^}]*)\}/)[1];
   const deep = dark.match(/--night:\s*(#[0-9A-Fa-f]{6})/)[1];
   assert.equal(deep.toUpperCase(), '#1A1A1A', 'the dark theme\'s night (option A)');
   const dday = css.match(/html\[data-theme="dark"\], html\[data-theme="dark"\] \.is-day \{([^}]*)\}/)[1];
   const dnight = css.match(/html\[data-theme="dark"\]\[data-light="night"\], html\[data-theme="dark"\] \.half-night \{([^}]*)\}/)[1];
   const dpanel = css.match(/html\[data-theme="dark"\] \.panel \{ ([^}]*)\}/)[1];
-  const composite = (fg, bg) => { const f = rgb(fg), g = rgb(bg); return f.slice(0, 3).map((x, i) => x * f[3] + g[i] * (1 - f[3])); };
-  const ratio = (fg, bg) => { const a = lum(composite(fg, bg)), b = lum(rgb(bg).slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-  assert.equal(dtok('ground', dday).toUpperCase(), '#272727', 'the dark day stands on the charcoal Chief chose');
-  assert.equal(dtok('ground', dnight), 'var(--night)', 'the dark night on the deeper night');
-  assert.ok(lum(rgb(deep).slice(0, 3)) < lum(rgb('#272727').slice(0, 3)), 'night stays the deeper side in the dark theme too');
+  assert.equal(tok('ground', dday).toUpperCase(), '#272727', 'the dark day stands on the charcoal Chief chose');
+  assert.equal(tok('ground', dnight), 'var(--night)', 'the dark night on the deeper night');
+  assert.ok(lum(rgb(deep).slice(0, 3)) < lum(rgb('#272727').slice(0, 3)), 'night stays the deeper side in the dark theme');
+  const dneed = { ink: 7, soft: 4.5, grey: 4.5, accent: 3 };
   for (const [src, ground, where] of [[dday, '#272727', 'dark day'], [dnight, deep, 'dark night']]) {
-    for (const [name, min] of Object.entries(need)) {
-      const v = ratio(dtok(name, src), ground);
-      assert.ok(v >= min, `${where} --${name} is ${v.toFixed(2)}:1, needs ${min}:1`);
-    }
-    for (const name of ['plate', 'surface']) assert.ok(lum(rgb(dtok(name, src)).slice(0, 3)) > lum(rgb(ground).slice(0, 3)), `${where} ${name} stays a step above its ground`);
+    for (const [name, min] of Object.entries(dneed)) { const v = ratio(tok(name, src), ground); assert.ok(v >= min, `${where} --${name} is ${v.toFixed(2)}:1, needs ${min}:1`); }
+    for (const name of ['plate', 'surface']) assert.ok(lum(rgb(tok(name, src)).slice(0, 3)) > lum(rgb(ground).slice(0, 3)), `${where} ${name} stays a step above its ground`);
   }
-  for (const name of ['grey', 'soft']) {
-    const v = ratio(dtok(name, dpanel), dtok('surface', dday));
-    assert.ok(v >= 4.5, `the dark panel's --${name} is ${v.toFixed(2)}:1 on its surface`);
-  }
+  for (const name of ['grey', 'soft']) { const v = ratio(tok(name, dpanel), tok('surface', dday)); assert.ok(v >= 4.5, `the dark panel's --${name} is ${v.toFixed(2)}:1 on its surface`); }
   assert.match(css, /html \{ color-scheme: only light; \}/, 'the light theme refuses a browser\'s own darkening');
 });
 
-test('the theme: the Lab\'s sun on the horizon, top right, its words the original portfolio\'s in six languages, set before the first paint', async () => {
+test('the theme: one dot from the Lab\'s Index template, top right, no words on screen, named in six languages, set before the first paint', async () => {
   const { readFile } = await import('node:fs/promises');
   const rail = render.renderRail(content('en'));
-  assert.match(rail, /<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark">/);
-  assert.match(rail, /data-theme-tip>return to the dark</);
-  assert.match(rail, /<clipPath id="studio-sun-sky"><rect width="256" height="156"\/><\/clipPath>[\s\S]*<g class="sun"><circle cx="128" cy="144" r="64"\/><g class="sun-rays">/, 'the Lab\'s sun, clipped at its horizon');
+  assert.match(rail, /<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark"><i class="theme-dot" aria-hidden="true"><\/i><\/button>/, 'one dot, named for assistive tech');
+  assert.doesNotMatch(rail, /return to the dark|let there be light|<svg[^>]*viewBox="0 0 256 256"/, 'no words beside it and no sun (Chief, 2026-12-06)');
   for (const lang of LANGUAGES) {
     const w = content(lang).words.theme;
-    for (const k of ['toLight', 'toDark', 'toDarkAria', 'toLightAria']) assert.ok(w[k] && !/^theme\./.test(w[k]), `${lang}: ${k}`);
+    for (const k of ['toDarkAria', 'toLightAria']) assert.ok(w[k] && !/^theme\./.test(w[k]), `${lang}: ${k}`);
   }
-  assert.equal(content('en').words.theme.toLight, 'let there be light');
   const html = await readFile(`${root}templates/studio/index.html`, 'utf8');
   assert.match(html, /localStorage\.getItem\('studio-theme'\)/, 'a chosen theme is read before the first paint');
   assert.match(html, /prefers-color-scheme: dark/, 'else the device\'s own');
   assert.match(html, /r\.setAttribute\('data-theme', theme\)/);
   assert.match(html, /<meta name="darkreader-lock">/, 'a dark-mode extension leaves it alone');
   const css = await readFile(`${root}templates/studio/styles.css`, 'utf8');
-  assert.match(css, /html\[data-theme="dark"\] \.theme-sun \.sun \{ transform: translateY\(54px\); transition: transform \.62s cubic-bezier\(\.55, 0, \.35, 1\); \}/, 'the Lab\'s setting, exactly');
+  assert.match(css, /\.theme-dot \{ width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform \.25s cubic-bezier\(\.215, \.61, \.355, 1\); \}/, 'the Index template\'s dot, exactly');
+  assert.match(css, /@media \(hover: hover\) \{ \.theme-toggle:hover \.theme-dot \{ transform: scale\(1\.45\); \} \}/, 'and its hover');
   assert.match(css, /html:not\(\.js\) \.theme-toggle \{ display: none; \}/, 'without JavaScript it would do nothing, so it is not shown');
-  // Its words in WindSong (Chief, 2026-12-06), hosted with the site and its licence; no italic anywhere.
-  assert.match(css, /\.theme-tip \{[^}]*font-family: 'WindSong', var\(--read\); font-size: 15px;/);
-  assert.match(css, /@font-face \{ font-family: 'WindSong'; src: url\('\/studio\/fonts\/windsong-regular\.woff2'\)/);
-  await access(`${root}public/studio/fonts/windsong-regular.woff2`);
-  assert.match(await readFile(`${root}public/studio/fonts/windsong-OFL.txt`, 'utf8'), /SIL Open Font License/);
+  assert.doesNotMatch(css, /WindSong/, 'the theme\'s words went, and their face with them');
+  await assert.rejects(access(`${root}public/studio/fonts/windsong-regular.woff2`), 'no font left behind');
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /font-style: italic/, 'there is no italic (DESIGN.md)');
 });
 

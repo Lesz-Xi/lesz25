@@ -32,7 +32,7 @@ day:    #FAFAF8
 ink:    #111110
 night:  #272727
 accent: #B94708 (day) / #FB923C (night)
-type:   Switzer, Newsreader, Geist Mono, WindSong
+type:   Switzer, Newsreader, Geist Mono
 ```
 
 ### Assets

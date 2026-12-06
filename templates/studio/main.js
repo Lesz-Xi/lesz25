@@ -63,7 +63,7 @@ function toggleArchiveMode() {
   window.scrollTo(0, 0);
 }
 
-// The theme (Chief, 2026-12-06): the sun sets for dark and rises for light. The head script set it before the first
+// The theme (Chief, 2026-12-06): one dot, as in the Lab's Index template, switches it. The head script set it before the first
 // paint; a choice made here is kept, and until one is made the device's own setting is followed.
 const THEME = 'studio-theme';
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -73,7 +73,6 @@ function labelTheme() {
   if (!b) return;
   const dark = html.dataset.theme === 'dark';
   b.setAttribute('aria-label', dark ? c.words.theme.toLightAria : c.words.theme.toDarkAria);
-  b.querySelector('[data-theme-tip]').textContent = dark ? c.words.theme.toLight : c.words.theme.toDark;
 }
 function setTheme(theme) {
   if (reduced()) { html.classList.add('is-instant'); requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('is-instant'))); }

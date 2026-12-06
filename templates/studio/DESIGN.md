@@ -4,7 +4,12 @@
 
 ## The light
 
-The rail holds still and the light changes. **Day** is for what is seen (Archive, Photography). **Night** is for what is reasoned and built (Selected work, Research, Purpose). The **hinge** is both, half and half (Home, About). Changing mind crosses the ground over in 0.6 s; the light's colours are registered with `@property`, so they fade rather than jump.
+The rail holds still. **Day** is for what is seen (Archive, Photography). **Night** is for what is reasoned and built (Selected work, Research, Purpose). The **hinge** is both, half and half (Home, About). The light's colours are registered with `@property`, so they fade rather than jump (0.6 s).
+
+> **Changed 2026-12-06 (Chief):**
+> - **Light theme:** every page stands on Photography's paper ("integrate everything perfectly with light theme the same from 'Photography'"). Only the hinge's other half keeps one quiet step, `#F0F0ED`.
+> - **Dark theme:** the minds still change the ground: the day is charcoal and the night one step deeper.
+> - **The charcoal-night table below** is now the dark theme's night tokens (on `#1A1A1A` rather than `#272727`); see "The theme".
 
 | Token | Day | Night | For |
 | --- | --- | --- | --- |
@@ -33,12 +38,14 @@ The rail holds still and the light changes. **Day** is for what is seen (Archive
 
 ## The theme: how bright the room is (Chief, 2026-12-06)
 
-A second, separate setting from the light. **The theme sets how bright the whole room is; the mind still sets which side of the hinge you are on.** In both themes the night is the deeper side.
+A second, separate setting from the light. The theme sets how bright the whole room is.
 
-| | Day ground | Night ground |
-| --- | --- | --- |
-| Light theme | `#FAFAF8` | `#272727` |
-| Dark theme | `#272727` | `#1A1A1A` |
+| | Day pages | Night pages | The hinge's other half |
+| --- | --- | --- | --- |
+| Light theme | `#FAFAF8` | `#FAFAF8`, the same paper (Chief, 2026-12-06) | `#F0F0ED`, one quiet step; its words carry the panel's greys (`#6D6D69` 4.55:1, `#60605C` 5.53:1) |
+| Dark theme | `#272727` | `#1A1A1A` | `#1A1A1A` |
+
+- **In the light theme no page changes its ground with the mind.** A phone still's backing (`--night-deep`) is `#EBEBE7`, a step below the paper.
 
 - **Chosen:** option A of three drawn on the real Home page:
   - **A:** `#1A1A1A`, one step deeper;
@@ -59,7 +66,7 @@ A second, separate setting from the light. **The theme sets how bright the whole
   Its plate `#2A2A2A` and surface `#262626` stay a step above it. The deeper night behind a phone still is `#141414`.
 - **The Archive's panel in the dark** carries grey .6 (4.8:1) and soft .66 (5.4:1) on its `#323232` surface. A test reads every pair from `styles.css`.
 - **Who decides:**
-  - the sun, once touched (kept in `localStorage`, `studio-theme`);
+  - the dot, once touched (kept in `localStorage`, `studio-theme`);
   - until then, the device's own setting, followed live.
 
   The head script sets `data-theme` before the first paint, so a dark visit never flashes light.
@@ -75,10 +82,6 @@ A second, separate setting from the light. **The theme sets how bright the whole
   - **Switzer** 400 and 500 (ITF FFL) for everything.
   - **Newsreader** (OFL) for what is read: paper and note titles, the approach's paragraphs and a note's.
   - **Geist Mono** (OFL), 12 px uppercase, for one thing only: a photograph's title (Chief, 2026-12-04, chosen from four Geist faces drawn on the real page). It reads as an archive label.
-  - **WindSong** (OFL, Robert Leuschke), 15 px, for one thing only: the theme's words beside the sun, "return to the dark" and "let there be light" (Chief, 2026-12-06).
-    - **Chosen from four script faces drawn beside the real sun:** Updock, WindSong, Love Light, Alex Brush. Claude recommended Updock for legibility; Chief chose WindSong, the thinnest.
-    - **It replaces a synthesized Newsreader italic,** which broke the rule below.
-    - **Script:** Latin only. Chinese and Japanese set those words in Switzer at 12 px.
 - **Sizes:**
 
   | Size | For |
@@ -114,7 +117,7 @@ A second, separate setting from the light. **The theme sets how bright the whole
 | Archive · Slider (`slider.js`, Chief 2026-12-05) | One row of the 25, flush edge to edge, in order. The still at the middle is full size and its neighbours 0.56, the size following the row's position (a cosine across one still, so the middle lingers). Drag (momentum over the last 100 ms, at most three stills a flick), wheel (a notch is one still; a trackpad moves with the fingers), arrow keys, Home/End, Tab or a click on a neighbour bring one to the middle; a critically damped spring settles it in about half a second, never past. A click on the middle still opens its template. Its words (name, line, Open the template) rise in under it, 0.5 s, only once the row is still | This one, next | Moves at once; the words show at once |
 | Photography | The second card of a pair rises 1.15× as fast; the picture drifts ±5.5 % in its frame; captions ink in from 0.1 | They settle at the middle | Still |
 | Map | The map's frame follows the view, 0.35 s | Where you are | No transition |
-| The theme's sun (Chief 2026-12-06, the XI Lab's own mark and motion) | Top right, level with the name. The Lab's sun on the horizon (Phosphor Light "sun-horizon", redrawn in parts). For dark, the sun sets 54 units behind a horizon that never moves, 0.62 s `cubic-bezier(.55,0,.35,1)`, and its rays draw in (0.2 s). For light, it rises 0.62 s `cubic-bezier(.45,0,.2,1)`, and the rays come back after it (from 0.26 s, `cubic-bezier(.16,1,.3,1)`). On hover or focus the act is named in WindSong beside it: "return to the dark", "let there be light" (the original portfolio's lines, six languages) | The room's light changed; the mark shows the current sky | Up or down at once; the room changes at once |
+| The theme's dot (Chief 2026-12-06, from the Lab's Odysxi "Index" template) | Top right, level with the name: a 7 px dot in the ink, with a 44 px target. It grows to 1.45× under the pointer or keyboard focus, 0.25 s `cubic-bezier(.215,.61,.355,1)`; a click changes the room. No words on screen; it is named "Switch to dark" / "Switch to light" for assistive tech | Available | The room changes at once |
 
 - **The field moves on the compositor:** while the Archive moves, a card changes only its transform, opacity and visibility. Its depth order (its own z), size and picture are written once. The rest of the field recedes during focus by fading to 20 %, never by a painted wash. A card fades in only once its still is decoded, so no card is ever drawn without its picture. The window of cubes is measured from where planes really sit and from the view's own width, so cards come and go only out of sight (the flicker on clicking and closing, fixed 2026-12-01).
 - **The Slider moves on the compositor too:** per frame a still changes only its transform and visibility; its size and picture are written once, and the words change by class. Stills off the screen are hidden. The middle still and its neighbours trade the small still for the large one once it is decoded. A picture cannot be dragged as a picture (that cancelled the pointer mid-drag). Measured on 2026-12-05 in headless Chrome at 1512×982 and 2× density: 268 frames of a continuous drag, p50 and p95 16.7 ms, none over 20 ms.
@@ -128,4 +131,4 @@ A second, separate setting from the light. **The theme sets how bright the whole
 | Width | What changes |
 | --- | --- |
 | ≤ 1240 px | The work map hides |
-| ≤ 860 px | Phone layout: the rail folds into "( Menu )"; hinge pages stack day over night; Photography takes one column with half the rise; the Archive zooms out (0.45) and keeps at most 48 cards; the top bar reads, left to right: the name, the Archive's Field ⇄ Slider toggle (on the Archive), the theme's sun, then ( Menu ); and the Slider's middle still is the screen's width less 72 px, its neighbours peeking in at both sides |
+| ≤ 860 px | Phone layout: the rail folds into "( Menu )"; hinge pages stack day over night; Photography takes one column with half the rise; the Archive zooms out (0.45) and keeps at most 48 cards; the top bar reads, left to right: the name, the Archive's Field ⇄ Slider toggle (on the Archive), the theme's dot, then ( Menu ); and the Slider's middle still is the screen's width less 72 px, its neighbours peeking in at both sides |
