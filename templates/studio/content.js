@@ -93,6 +93,11 @@ export function content(locale) {
         archive: t('nav.archive'), photography: t('nav.photography'), work: q.work,
         research: t('nav.research'), notes: q.notesHeading, purpose: t('nav.purpose'), about: t('nav.about'),
       },
+      // The theme's words are the original portfolio's own, in all six languages (src/i18n.js): what the act does.
+      theme: {
+        toLight: t('theme.tip.toLight'), toDark: t('theme.tip.toDark'),
+        toDarkAria: t('theme.aria.day'), toLightAria: t('theme.aria.night'),
+      },
     },
     // Photography speaks in Chief's own voice (2026-12-04); the shared purpose paragraph, and Purpose, keep theirs.
     statements: { ...statements(), photography: s.photographyLine, notes: q.notes },

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rhine Tague — Studio</title>
+  <meta name="darkreader-lock">
   <meta name="description" content="I design, build software, study how systems reason, and make photographs.">
   <link rel="icon" href="/studio/xi-eye.svg?v=1" type="image/svg+xml">
   <link rel="icon" href="/studio/xi-eye-32.png?v=1" type="image/png" sizes="32x32">
@@ -17,6 +18,11 @@
       var light = { archive: 'day', photography: 'day', work: 'night', research: 'night', notes: 'night', purpose: 'night' }[p] || 'hinge';
       var r = document.documentElement;
       r.setAttribute('data-light', light);
+      // The theme (Chief, 2026-12-06): the one chosen with the sun, else the device's own.
+      var theme = '';
+      try { theme = localStorage.getItem('studio-theme') || ''; } catch (e) {}
+      if (theme !== 'dark' && theme !== 'light') theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      r.setAttribute('data-theme', theme);
       r.classList.add('is-instant');
       var seen = true;
       try { seen = sessionStorage.getItem('studio-arrived') === '1'; sessionStorage.setItem('studio-arrived', '1'); } catch (e) { seen = true; }
@@ -33,6 +39,7 @@
     <!-- studio:rail:start -->
 <a class="brand" href="#/"><span class="w">Rhine Tague</span></a>
     <button class="rail-menu" type="button" aria-expanded="false" aria-controls="rail-list"><span aria-hidden="true">(&nbsp;</span><span class="w">Menu</span><span aria-hidden="true">&nbsp;)</span></button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark"><span class="theme-tip" aria-hidden="true" data-theme-tip>return to the dark</span><span class="theme-sun" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" aria-hidden="true" focusable="false"><defs><clipPath id="studio-sun-sky"><rect width="256" height="156"/></clipPath></defs><g clip-path="url(#studio-sun-sky)"><g class="sun"><circle cx="128" cy="144" r="64"/><g class="sun-rays"><path d="M80,40l8,16"/><path d="M24,96l16,8"/><path d="M232,96l-16,8"/><path d="M176,40l-8,16"/></g></g></g><path d="M16,160H240"/><path d="M48,200H208"/></svg></span></button>
     <nav class="rail-nav" aria-label="Rhine Tague"><ul id="rail-list"><li><a class="rail-link" href="#archive" data-page="archive"><span aria-hidden="true">(&nbsp;</span><span class="w">Archive</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#photography" data-page="photography"><span aria-hidden="true">(&nbsp;</span><span class="w">Photography</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#work" data-page="work"><span aria-hidden="true">(&nbsp;</span><span class="w">Selected work</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#research" data-page="research"><span aria-hidden="true">(&nbsp;</span><span class="w">Research</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#notes" data-page="notes"><span aria-hidden="true">(&nbsp;</span><span class="w">Notes</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#purpose" data-page="purpose"><span aria-hidden="true">(&nbsp;</span><span class="w">Purpose</span><span aria-hidden="true">&nbsp;)</span></a></li><li><a class="rail-link" href="#about" data-page="about"><span aria-hidden="true">(&nbsp;</span><span class="w">About</span><span aria-hidden="true">&nbsp;)</span></a></li></ul></nav>
     <div class="rail-aside" data-rail-aside></div>
     <a class="rail-foot" href="mailto:rltague@mcm.edu.ph">rltague@mcm.edu.ph</a>

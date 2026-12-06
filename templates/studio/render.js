@@ -6,6 +6,9 @@ import { EMAIL, FEATURED_ALBUM, FEATURED_PAPER, still, workStill } from './conte
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ext = 'target="_blank" rel="noopener noreferrer"';
 export const ARROW = '<svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg>';
+// The XI Lab's sun on the horizon (Phosphor Light "sun-horizon", MIT, @phosphor-icons/core 2.1.1), as the Lab redrew
+// it in parts so the sun can set: its 12-unit strokes, one sun group clipped at the horizon (xi_pro_lab, .xi-sunh).
+const SUN = '<svg viewBox="0 0 256 256" width="20" height="20" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" aria-hidden="true" focusable="false"><defs><clipPath id="studio-sun-sky"><rect width="256" height="156"/></clipPath></defs><g clip-path="url(#studio-sun-sky)"><g class="sun"><circle cx="128" cy="144" r="64"/><g class="sun-rays"><path d="M80,40l8,16"/><path d="M24,96l16,8"/><path d="M232,96l-16,8"/><path d="M176,40l-8,16"/></g></g></g><path d="M16,160H240"/><path d="M48,200H208"/></svg>';
 const bracket = (label) => `<span aria-hidden="true">(&nbsp;</span><span class="w">${esc(label)}</span><span aria-hidden="true">&nbsp;)</span>`;
 
 // ---------- the rail ----------
@@ -13,6 +16,7 @@ export function renderRail(c, page = 'home') {
   const items = PAGES.map((p) => `<li><a class="rail-link" href="${hrefOf(p)}" data-page="${p}"${p === page ? ' aria-current="page"' : ''}>${bracket(c.words.nav[p])}</a></li>`).join('');
   return `<a class="brand" href="#/"><span class="w">${esc(c.words.name)}</span></a>
     <button class="rail-menu" type="button" aria-expanded="false" aria-controls="rail-list">${bracket(c.words.menu)}</button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="${esc(c.words.theme.toDarkAria)}"><span class="theme-tip" aria-hidden="true" data-theme-tip>${esc(c.words.theme.toDark)}</span><span class="theme-sun" aria-hidden="true">${SUN}</span></button>
     <nav class="rail-nav" aria-label="${esc(c.words.name)}"><ul id="rail-list">${items}</ul></nav>
     <div class="rail-aside" data-rail-aside></div>
     <a class="rail-foot" href="${esc(EMAIL.url)}">${esc(EMAIL.label)}</a>`;

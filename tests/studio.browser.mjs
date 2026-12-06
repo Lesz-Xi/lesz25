@@ -36,7 +36,7 @@ const results = [];
 // Every tab a check opens is closed when the check ends, pass or fail: a tab left open pushes the main one into the
 // background, where Chrome throttles animation frames and the Archive never draws (2026-12-02, a live run stalled).
 const openPages = new Set();
-async function page({ width = 1512, height = 982, reduced = false, mobile = false, dpr = 1, lang = '', arrival = false } = {}) {
+async function page({ width = 1512, height = 982, reduced = false, mobile = false, dpr = 1, lang = '', arrival = false, scheme = 'light' } = {}) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
@@ -48,7 +48,8 @@ async function page({ width = 1512, height = 982, reduced = false, mobile = fals
     if (d.method === 'Network.responseReceived' && d.params.response.status >= 400) problems.push(`HTTP ${d.params.response.status}: ${d.params.response.url}`);
   });
   await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
-  if (reduced) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  // The device's colour scheme is pinned (light unless a check asks), so the suite reads the same on a Mac in dark mode.
+  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, ...(reduced ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [])] });
   if (lang) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('rhine-lang', ${JSON.stringify(lang)}); } catch (e) {}` });
   // Each tab is a new visit, so the arrival would play in every check; only the arrival's own checks let it.
   if (!arrival) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try { sessionStorage.setItem('studio-arrived', '1'); } catch (e) {}` });
@@ -360,7 +361,7 @@ await check('the tab icon is the Xi eye, served as SVG, with PNG fallbacks, ink 
     const c = await p.ev(`new Promise((ok) => { const i = new Image(); i.onload = () => { const k = document.createElement('canvas'); k.width = k.height = 64;
       const g = k.getContext('2d'); g.drawImage(i, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let best = [0, 0, 0, 0];
       for (let q = 0; q < d.length; q += 4) if (d[q + 3] > best[3]) best = [d[q], d[q + 1], d[q + 2], d[q + 3]]; ok(best); }; i.src = '/studio/xi-eye.svg?' + Math.random(); })`);
-    await p.s('Emulation.setEmulatedMedia', { features: [] });
+    await p.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });   // back to the suite's pinned light
     return c.slice(0, 3);
   };
   assert.deepEqual(await ink('light'), [17, 17, 16], 'ink by day');
@@ -596,6 +597,9 @@ await check('archive: the Slider shows the 25 in one row, flush, the middle larg
 });
 
 await check('archive: the Slider moves by drag, wheel, keys, Tab and click, one still at a time, only on the compositor', async () => {
+  // From the first still: the Slider opens on whatever the field had in the middle, so a start near the end would
+  // leave no room for the moves below.
+  await p.key('Home', 'Home'); assert.ok(await p.until(`${STILL} && window.__studioArchive.sliderState.p === 0`, 3000), 'Home brings the first still');
   await p.ev(WATCH_SLIDER);
   const at = async () => (await p.ev(SLIDER_NOW)).i;
   let i0 = await at();
@@ -824,6 +828,74 @@ await check('a phone: the Archive\'s toggle sits in the top bar; a tap opens the
   assert.ok(lay.f[0] >= 0 && lay.f[2] <= 390 && lay.f[1] >= 56, `the middle still fits the screen below the bar (${lay.f})`);
   assert.ok(lay.w[2] <= 390 && lay.w[3] <= 844, `and its words fit too (${lay.w})`);
   await m.shot('20-phone-slider');
+  await m.close();
+});
+
+await check('the theme: the Lab\'s sun sets for dark and rises for light, named on hover; night stays the deeper side; the choice is kept', async () => {
+  const q = await page();
+  await q.go('#/'); await sleep(900);
+  const rgbOf = (sel) => `getComputedStyle(${sel}).backgroundColor`;
+  assert.equal(await q.ev('document.documentElement.dataset.theme'), 'light', 'a light device opens light');
+  assert.equal(await q.ev('getComputedStyle(document.documentElement).colorScheme'), 'light only', 'and refuses a browser\'s own darkening');
+  const b = await q.ev(`(() => { const r = document.querySelector('[data-theme-toggle]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, right: innerWidth - r.right, top: r.top }; })()`);
+  assert.ok(b.right <= 24 && b.top <= 16, `top right (${JSON.stringify(b)})`);
+  const brandY = await q.ev(`(() => { const r = document.querySelector('.brand').getBoundingClientRect(); return r.top + r.height / 2; })()`);
+  assert.ok(Math.abs(brandY - b.y) < 2, `level with the name (${brandY} / ${b.y})`);
+  const tipOpacity = `+getComputedStyle(document.querySelector('[data-theme-tip]')).opacity`;
+  assert.equal(await q.ev(tipOpacity), 0, 'its words wait');
+  await q.mouse('mouseMoved', b.x, b.y); await sleep(450);
+  assert.equal(await q.ev(tipOpacity), 1, 'on hover the words show');
+  assert.equal(await q.ev('document.querySelector("[data-theme-tip]").textContent'), 'return to the dark');
+  assert.ok(await q.ev(`document.fonts.ready.then(() => document.fonts.check("15px WindSong", "return to the dark") && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'WindSong' && f.status === 'loaded'))`), 'set in WindSong, loaded from the site (Chief, 2026-12-06)');
+  assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").getAttribute("aria-label")'), 'Switch to dark');
+  assert.equal(await q.ev(`getComputedStyle(document.querySelector('[data-theme-toggle]')).color`), 'rgb(232, 229, 223)', 'on the night half the mark takes the night\'s ink');
+  await q.mouse('mousePressed', b.x, b.y, { button: 'left', buttons: 1, clickCount: 1 });
+  await q.mouse('mouseReleased', b.x, b.y, { button: 'left', buttons: 0, clickCount: 1 });
+  await sleep(300);
+  const mid = await q.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`);
+  assert.ok(mid > 0 && mid < 54, `the sun is setting (${mid})`);
+  await sleep(900);
+  assert.equal(await q.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`), 54, 'and has set below the horizon');
+  assert.equal(await q.ev(`getComputedStyle(document.querySelector('.theme-sun .sun-rays path')).opacity`), '0', 'its rays drawn in');
+  assert.equal(await q.ev('document.documentElement.dataset.theme + "|" + localStorage.getItem("studio-theme")'), 'dark|dark', 'dark, and kept');
+  assert.equal(await q.ev('document.querySelector("[data-theme-tip]").textContent'), 'let there be light', 'the words now offer the way back');
+  assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").getAttribute("aria-label")'), 'Switch to light');
+  assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'the day half takes the charcoal');
+  assert.equal(await q.ev(rgbOf('document.querySelector(".night-half")')), 'rgb(26, 26, 26)', 'and the night goes one step deeper, #1A1A1A (Chief, option A)');
+  assert.equal(await q.ev('getComputedStyle(document.documentElement).colorScheme'), 'dark');
+  await q.shot('21-theme-dark-home');
+  await q.mouse('mouseMoved', 5, 5);
+  await q.ev('location.hash = "#research"; 1'); await sleep(900);
+  assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(26, 26, 26)', 'a night page stands on the deeper night');
+  await q.ev('location.hash = "#archive"; 1'); await sleep(900);
+  assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'a day page on the charcoal');
+  // Kept across a visit: a new load opens dark, already set, before the first paint.
+  await q.s('Page.reload', {}); await sleep(900);
+  assert.equal(await q.ev('document.documentElement.dataset.theme'), 'dark', 'kept');
+  assert.equal(await q.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`), 54, 'the sun is already down');
+  await q.ev('localStorage.removeItem("studio-theme"); 1');   // the profile's storage is shared by every tab of the run
+  await q.close();
+  // A dark device opens dark until the sun is touched; a light choice then holds against it.
+  const n = await page({ scheme: 'dark' });
+  await n.go('#/'); await sleep(700);
+  assert.equal(await n.ev('document.documentElement.dataset.theme'), 'dark', 'a dark device opens dark');
+  await n.close();
+  // Reduced motion: the sun is up or down at once.
+  const r = await page({ reduced: true });
+  await r.go('#/'); await sleep(600);
+  await r.ev('document.querySelector("[data-theme-toggle]").click(); 1'); await sleep(40);
+  assert.equal(await r.ev(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-sun .sun')).transform).f`), 54, 'set at once');
+  assert.equal(await r.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'and the room is dark at once');
+  await r.close();
+});
+
+await check('a phone: the sun sits in the top bar between the name and ( Menu ), clear of the Archive\'s toggle', async () => {
+  const m = await page({ width: 390, height: 844, mobile: true, dpr: 3 });
+  await m.go('#archive'); await sleep(700);
+  const r = await m.ev(`(() => { const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+    return { brand: box('.brand'), mode: box('[data-archive-mode]'), sun: box('[data-theme-toggle] .theme-sun'), hit: box('[data-theme-toggle]'), menu: box('.rail-menu') }; })()`);
+  assert.ok(r.mode[2] < r.hit[0] && r.hit[2] < r.menu[0] && r.brand[2] < r.mode[0], `name · toggle · sun · menu, none touching (${JSON.stringify(r)})`);
+  assert.ok(r.hit[3] <= 56 && r.hit[2] - r.hit[0] >= 44, 'a 44 px target inside the bar');
   await m.close();
 });
 
