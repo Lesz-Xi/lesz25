@@ -297,9 +297,12 @@ html.is-previewing, html.is-previewing body { overflow: hidden; }
 .lb-img { display: block; width: auto; height: auto; max-width: min(74vw, 1200px); max-height: 86svh; background: var(--plate); }
 .lb-zone { position: absolute; padding: 0; border: 0; background: none; appearance: none; }
 .lb-zone:focus-visible, .lb-close:focus-visible { outline: none; }
-/* The trailing word (follow.js), the same in both places: VIEW over a photograph on the page, and the preview's three. */
+/* The trailing word (follow.js), the same in both places: VIEW over a photograph on the page, and the preview's three.
+   Set in Geist Mono, smaller than the labels (Chief, 2026-12-07: "change the font style … to Geist Mono … reduce the
+   font size"): 9 px capitals, a little tracked, the archive-label voice of the album captions, at a whisper. */
 .lb-word, .view-word { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; white-space: nowrap; color: #fff; mix-blend-mode: difference;
-  font-size: 11px; line-height: 19px; letter-spacing: .02em; text-transform: uppercase; opacity: 0; transition: opacity .2s var(--hover); }
+  font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 9px; line-height: 14px; letter-spacing: .04em; text-transform: uppercase;
+  opacity: 0; transition: opacity .2s var(--hover); }
 .view-word { z-index: 70; }
 .view-word.is-shown { opacity: 1; }
 html.is-previewing .view-word { opacity: 0; }

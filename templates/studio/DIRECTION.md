@@ -266,4 +266,7 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
 - **VIEW (2026-12-07):**
   - **Asked:** "when I hover any image card … can we integrate a description of 'VIEW' (same concept with our follow through cursor)".
   - **Now:** VIEW trails the pointer over every photograph on Photography, an album's (it opens the preview) and a cover (it opens the album). It uses the same follower and the same 0.1 s delay as the preview's words (`follow.js`). The pointer stays visible; nothing shows on touch.
+- **The trailing words' face (2026-12-07):** Chief: "can we change the font style of our descriptions (VIEW, EXIT, NEXT) to Geist Mono … reduce the font size of those ideally (currently it's too big for me)".
+  - **Now:** VIEW, PREVIOUS, NEXT and EXIT are set in Geist Mono at 9 px, .04em tracking. Geist Mono was already hosted with the site; this is the album captions' archive-label voice, smaller.
+  - **Was:** 11 px Switzer.
 

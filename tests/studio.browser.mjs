@@ -927,11 +927,14 @@ await check('photography: an album photograph opens alone; the pointer carries P
   assert.equal(await wordAt(img.l + img.w * 0.2, img.t + img.h / 2), 'Previous', 'left half: PREVIOUS');
   assert.equal(await wordAt(img.l - 80, img.t + 40), 'Exit', 'outside: EXIT (Chief: not CLOSE)');
   assert.equal(await q.ev('getComputedStyle(document.querySelector(".lb-word")).textTransform + "|" + getComputedStyle(document.querySelector(".lb-word")).mixBlendMode'), 'uppercase|difference', 'set in capitals, drawn in difference so it reads on any picture');
+  assert.equal(await q.ev(`(() => { const cs = getComputedStyle(document.querySelector('.lb-word')); return cs.fontFamily.split(',')[0].replace(/"/g, '') + '|' + cs.fontSize; })()`), 'Geist Mono|9px', 'in Geist Mono, 9 px (Chief, 2026-12-07)');
+  assert.ok(await q.ev('document.fonts.check("9px \'Geist Mono\'", "NEXT")'), 'Geist Mono is loaded from the site');
   // It trails the pointer: a jump leaves it behind for a moment, then it arrives.
   await q.mouse('mouseMoved', img.l + img.w * 0.9, img.t + img.h * 0.2); await sleep(16);
   const trail = await q.ev(`(() => { const m = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.lb-word')).transform); return m.e; })()`);
-  await sleep(700);
-  const rest = await q.ev(`(() => { const r = document.querySelector('.lb-word').getBoundingClientRect(); return r.left + r.width / 2; })()`);
+  const centre = `(() => { const r = document.querySelector('.lb-word').getBoundingClientRect(); return r.left + r.width / 2; })()`;
+  await q.until(`Math.abs(${centre} - ${img.l + img.w * 0.9}) < 2`, 1500);   // wait for the condition, never a fixed beat
+  const rest = await q.ev(centre);
   assert.ok(Math.abs(rest - (img.l + img.w * 0.9)) < 2, `it arrives on the pointer (${rest})`);
   assert.ok(Math.abs(trail - (img.l + img.w * 0.9)) > 20, `after trailing it (${trail})`);
   assert.notEqual(await q.ev('getComputedStyle(document.querySelector(".lb-zone")).cursor'), 'none', 'the pointer stays visible, and the word is seen to trail it');
