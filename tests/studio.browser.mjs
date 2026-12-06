@@ -896,6 +896,7 @@ await check('the theme: one dot, which grows under the pointer; night stays the 
   await r.go('#/'); await sleep(600);
   await r.ev('document.querySelector("[data-theme-toggle]").click(); 1'); await sleep(40);
   assert.equal(await r.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'reduced motion: the room is dark at once');
+  await r.ev('localStorage.removeItem("studio-theme"); 1');   // shared by every tab of the run
   await r.close();
 });
 
@@ -907,6 +908,78 @@ await check('a phone: the dot sits in the top bar between the name and ( Menu ),
   assert.ok(r.mode[2] < r.hit[0] && r.hit[2] < r.menu[0] && r.brand[2] < r.mode[0], `name · toggle · sun · menu, none touching (${JSON.stringify(r)})`);
   assert.ok(r.hit[3] <= 56 && r.hit[2] - r.hit[0] >= 44, 'a 44 px target inside the bar');
   await m.close();
+});
+
+await check('photography: an album photograph opens alone; the pointer carries PREVIOUS, NEXT or EXIT, trailing it; arrows, Escape and the keyboard work', async () => {
+  const q = await page({ dpr: 2 });
+  await q.go('#photography/switzerland'); await sleep(1200);
+  const first = await q.ev(`(() => { const b = document.querySelector('[data-open="0"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  await q.mouse('mouseMoved', first.x, first.y);
+  await q.mouse('mousePressed', first.x, first.y, { button: 'left', buttons: 1, clickCount: 1 });
+  await q.mouse('mouseReleased', first.x, first.y, { button: 'left', buttons: 0, clickCount: 1 });
+  assert.ok(await q.until('window.__studio.lightbox && window.__studio.lightbox.state.open && document.querySelector(".lb-img").complete && document.querySelector(".lb-img").naturalWidth > 0', 3000), 'the preview opens with its photograph');
+  await sleep(500);
+  const img = await q.ev(`(() => { const b = document.querySelector('.lb-img').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, vw: innerWidth, vh: innerHeight }; })()`);
+  assert.ok(img.w > img.vw * 0.5 && Math.abs(img.l + img.w / 2 - img.vw / 2) < 2 && Math.abs(img.t + img.h / 2 - img.vh / 2) < 2, `alone, large, in the middle (${JSON.stringify(img)})`);
+  assert.equal(await q.ev('document.documentElement.classList.contains("is-previewing") && document.querySelector(".lightbox").getAttribute("role") + "|" + document.querySelector(".lightbox").getAttribute("aria-modal")'), 'dialog|true', 'a modal dialog; the page holds still');
+  const wordAt = async (x, y) => { await q.mouse('mouseMoved', x, y); await sleep(60); return q.ev('window.__studio.lightbox.state.word'); };
+  assert.equal(await wordAt(img.l + img.w * 0.8, img.t + img.h / 2), 'Next', 'right half: NEXT');
+  assert.equal(await wordAt(img.l + img.w * 0.2, img.t + img.h / 2), 'Previous', 'left half: PREVIOUS');
+  assert.equal(await wordAt(img.l - 80, img.t + 40), 'Exit', 'outside: EXIT (Chief: not CLOSE)');
+  assert.equal(await q.ev('getComputedStyle(document.querySelector(".lb-word")).textTransform + "|" + getComputedStyle(document.querySelector(".lb-word")).mixBlendMode'), 'uppercase|difference', 'set in capitals, drawn in difference so it reads on any picture');
+  // It trails the pointer: a jump leaves it behind for a moment, then it arrives.
+  await q.mouse('mouseMoved', img.l + img.w * 0.9, img.t + img.h * 0.2); await sleep(16);
+  const trail = await q.ev(`(() => { const m = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.lb-word')).transform); return m.e; })()`);
+  await sleep(700);
+  const rest = await q.ev(`(() => { const r = document.querySelector('.lb-word').getBoundingClientRect(); return r.left + r.width / 2; })()`);
+  assert.ok(Math.abs(rest - (img.l + img.w * 0.9)) < 2, `it arrives on the pointer (${rest})`);
+  assert.ok(Math.abs(trail - (img.l + img.w * 0.9)) > 20, `after trailing it (${trail})`);
+  assert.equal(await q.ev('getComputedStyle(document.querySelector(".lightbox")).cursor'), 'none', 'the word stands in for the cursor');
+  await q.shot('22-photo-preview-next');
+  // A click on the right half: the next photograph; on the left: back; arrows the same; it wraps round.
+  await q.mouse('mousePressed', img.l + img.w * 0.8, img.t + img.h / 2, { button: 'left', buttons: 1, clickCount: 1 });
+  await q.mouse('mouseReleased', img.l + img.w * 0.8, img.t + img.h / 2, { button: 'left', buttons: 0, clickCount: 1 });
+  assert.ok(await q.until('window.__studio.lightbox.state.index === 1', 2000), 'NEXT shows the next');
+  await q.key('ArrowLeft', 'ArrowLeft'); assert.ok(await q.until('window.__studio.lightbox.state.index === 0', 2000), 'ArrowLeft goes back');
+  await q.key('ArrowLeft', 'ArrowLeft'); assert.ok(await q.until('window.__studio.lightbox.state.index === 11', 2000), 'and wraps round the album');
+  assert.match(await q.ev('document.querySelector(".lb-img").alt'), /Swiss|Switzerland|Alpine/i, 'the photograph keeps its words');
+  await q.key('Escape', 'Escape');
+  assert.ok(await q.until('!window.__studio.lightbox.state.open && document.querySelector(".lightbox").hidden', 1500), 'Escape lets it go');
+  assert.equal(await q.ev('document.activeElement.dataset.open'), '0', 'focus returns to the photograph that opened it');
+  assert.equal(await q.ev('document.documentElement.classList.contains("is-previewing")'), false, 'the page scrolls again');
+  // Outside: EXIT closes.
+  await q.ev('window.__studio.lightbox.open(2); 1'); await sleep(600);
+  await q.mouse('mousePressed', 30, 500, { button: 'left', buttons: 1, clickCount: 1 });
+  await q.mouse('mouseReleased', 30, 500, { button: 'left', buttons: 0, clickCount: 1 });
+  assert.ok(await q.until('!window.__studio.lightbox.state.open', 1500), 'a click outside exits');
+  // Keyboard: the three acts are real buttons, named.
+  assert.deepEqual(await q.ev('[...document.querySelectorAll(".lightbox [data-act]")].map((b) => b.tagName + ":" + b.getAttribute("aria-label"))'), ['BUTTON:Exit', 'BUTTON:Previous', 'BUTTON:Next']);
+  await q.close();
+});
+
+await check('the scroll weight: 0.8 s of Lenis on the wheel, native under reduced motion, and never on the Archive', async () => {
+  const q = await page();
+  await q.go('#notes/what-my-hands-knew-first'); await sleep(900);   // the long essay: room to scroll
+  assert.ok(await q.ev('document.documentElement.scrollHeight > innerHeight + 800'), 'a page long enough to judge');
+  assert.ok(await q.ev('document.documentElement.classList.contains("lenis")'), 'Lenis owns the wheel');
+  assert.equal(await q.ev('window.__studio.scroll.lenis.options.duration'), 0.8, 'the Feather weight, 0.8 s (Chief, 2026-12-07)');
+  await q.mouse('mouseMoved', 900, 500);
+  await q.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 900, y: 500, deltaX: 0, deltaY: 400 });
+  await sleep(120);
+  const early = await q.ev('scrollY');
+  await sleep(1000);
+  const late = await q.ev('scrollY');
+  assert.ok(early > 0 && early < late && Math.abs(late - 400) < 2, `the page glides to where the wheel asked (${early} → ${late})`);
+  await q.go('#archive'); await sleep(2800);
+  const before = await q.ev('window.__studioArchive.state.cam.z');
+  await q.s('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 900, y: 500, deltaX: 0, deltaY: 300 }); await sleep(600);
+  assert.notEqual(await q.ev('window.__studioArchive.state.cam.z'), before, 'the Archive keeps its own wheel');
+  assert.equal(await q.ev('scrollY'), 0, 'and the page itself never moves under it');
+  await q.close();
+  const r = await page({ reduced: true });
+  await r.go('#research'); await sleep(600);
+  assert.equal(await r.ev('document.documentElement.classList.contains("lenis") || !!window.__studio.scroll.lenis'), false, 'reduced motion: native scroll, no weight');
+  await r.close();
 });
 
 await check('no page errors, console errors or failed requests', async () => {

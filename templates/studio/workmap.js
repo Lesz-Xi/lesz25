@@ -13,7 +13,7 @@ export function frameBox(rects, pad = 3) {
   return { left, top, width: right - left, height: bottom - top };
 }
 
-export function mountWorkMap(section, { reduced = false } = {}) {
+export function mountWorkMap(section, { reduced = false, scrollTo = null } = {}) {
   const map = section.querySelector('[data-work-map]');
   if (!map) return { destroy() {} };
   const entries = [];
@@ -26,7 +26,7 @@ export function mountWorkMap(section, { reduced = false } = {}) {
       const t = document.createElement('div');
       t.className = `map-thumb is-${plate.dataset.kind}`;
       t.style.backgroundImage = `url("${plate.dataset.thumb}")`;
-      t.addEventListener('click', () => plate.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }));
+      t.addEventListener('click', () => (scrollTo ? scrollTo(plate) : plate.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })));
       row.appendChild(t);
       entries.push({ plate, thumb: t });
     }

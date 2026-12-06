@@ -10,6 +10,8 @@ import { mountRise } from './rise.js';
 import { mountWorkMap } from './workmap.js';
 import { armRiffle, prepareRiffle, relabel } from './riffle.js';
 import { arrive } from './arrival.js';
+import { mountScroll } from './scroll.js';
+import { mountLightbox } from './lightbox.js';
 
 const html = document.documentElement;
 const rail = document.querySelector('[data-rail]');
@@ -23,6 +25,8 @@ let archive = null;
 let dossierWatch = null;
 let rise = null;
 let workMap = null;
+let lightbox = null;
+let scroll = null;   // the scroll weight (scroll.js), built at boot
 
 const routeKey = (r) => `${r.page}/${r.item}`;
 
@@ -90,6 +94,7 @@ function teardown() {
   if (dossierWatch) { dossierWatch.disconnect(); dossierWatch = null; }
   if (rise) { rise.destroy(); rise = null; }
   if (workMap) { workMap.destroy(); workMap = null; }
+  if (lightbox) { lightbox.destroy(); lightbox = null; }
 }
 
 function mount(route) {
@@ -104,6 +109,8 @@ function mount(route) {
   }
   if (route.page === 'photography') {
     rise = mountRise(view.querySelector('.photo'), { reduced: reduced() });
+    const album = route.item && c.albums.find((a) => a.id === route.item);
+    if (album) lightbox = mountLightbox(view.querySelector('.photo'), { title: album.title, words: c.words, reduced: reduced(), scroll });
   }
   if (route.page === 'work') {
     dossierWatch = new IntersectionObserver((entries) => {
@@ -114,7 +121,7 @@ function mount(route) {
       }
     }, { rootMargin: '-45% 0px -45% 0px' });
     for (const d of view.querySelectorAll('.dossier')) dossierWatch.observe(d);
-    workMap = mountWorkMap(view.querySelector('.work'), { reduced: reduced() });
+    workMap = mountWorkMap(view.querySelector('.work'), { reduced: reduced(), scrollTo: (el) => scroll.toElement(el, { block: 'center' }) });
     if (route.item) scrollToDossier(route.item, true);
   }
   if (route.page === 'research' && route.item) scrollToPaper(route.item, true);
@@ -123,12 +130,12 @@ function mount(route) {
 // A thread to a paper opens Research with that paper's row in the middle of the window.
 function scrollToPaper(slug, instant) {
   const el = view.querySelector(`#paper-${CSS.escape(slug)}`);
-  if (el) el.scrollIntoView({ behavior: instant || reduced() ? 'auto' : 'smooth', block: 'center' });
+  if (el) scroll.toElement(el, { block: 'center', immediate: instant });
 }
 
 function scrollToDossier(id, instant) {
   const el = view.querySelector(`#work-${CSS.escape(id)}`);
-  if (el) el.scrollIntoView({ behavior: instant || reduced() ? 'auto' : 'smooth', block: 'start' });
+  if (el) scroll.toElement(el, { block: 'start', immediate: instant });
 }
 
 function route({ first = false } = {}) {
@@ -153,7 +160,7 @@ function route({ first = false } = {}) {
   const pageTitle = next.page === 'purpose' && next.item === 'approach' ? c.purpose.heading : note ? note.title : c.words.nav[next.page];
   document.title = next.page === 'home' ? c.words.name : `${pageTitle} — ${c.words.name}`;
   current = next;
-  window.scrollTo(0, scrollMemory.get(routeKey(next)) || 0);
+  scroll.to(scrollMemory.get(routeKey(next)) || 0, { immediate: true });
   mount(next);
   prepareRiffle(view, { reduced });
   if (!first) {
@@ -166,6 +173,7 @@ function route({ first = false } = {}) {
 function boot() {
   html.classList.add('js');
   html.lang = getLang();
+  scroll = mountScroll({ reduced: reduced() });
   rail.innerHTML = renderRail(c);
   if (html.dataset.theme !== 'dark' && html.dataset.theme !== 'light') html.dataset.theme = systemDark.matches ? 'dark' : 'light';
   labelTheme();
@@ -182,7 +190,7 @@ function boot() {
   arrive();
   window.addEventListener('hashchange', () => route());
   window.addEventListener('popstate', () => route());
-  window.__studio = { get route() { return current; }, get light() { return html.dataset.light; }, get theme() { return html.dataset.theme; } };
+  window.__studio = { get route() { return current; }, get light() { return html.dataset.light; }, get theme() { return html.dataset.theme; }, get lightbox() { return lightbox; }, get scroll() { return scroll; } };
 }
 
 boot();

@@ -106,7 +106,8 @@ export function renderPhotography(c, albumId = '') {
   const album = c.albums.find((a) => a.id === albumId);
   if (album) {
     const next = c.albums[(c.albums.indexOf(album) + 1) % c.albums.length];
-    const cards = album.images.map((src, i) => `<figure class="pcard" data-rise><span class="frame"><img src="${esc(src)}" alt="${esc(`${album.title}, ${album.place} — ${i + 1}`)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" data-drift></span></figure>`);
+    // Each photograph opens the preview (lightbox.js); its accessible name is the picture's own alt text.
+    const cards = album.images.map((src, i) => `<figure class="pcard" data-rise><button class="frame" type="button" data-open="${i}"><img src="${esc(src)}" alt="${esc(`${album.title}, ${album.place} — ${i + 1}`)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" data-drift></button></figure>`);
     return `<section class="photo is-album" aria-labelledby="photo-h">
       <h1 id="photo-h" class="statement">${esc(album.title)}</h1><p class="statement-sub">${esc(album.place)}</p>
       ${pairs(cards)}

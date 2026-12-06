@@ -14,7 +14,7 @@ export const STUDIO_COPY = Object.freeze({
     openTemplate: 'Open the template',
     slider: 'Slider', field: 'Field',
     flagship: 'Flagship', standard: 'Standard',
-    next: 'Next', back: 'Back',
+    next: 'Next', previous: 'Previous', exit: 'Exit', back: 'Back',
     name: 'Rhine Tague',
   },
   de: {
@@ -26,7 +26,7 @@ export const STUDIO_COPY = Object.freeze({
     openTemplate: 'Vorlage öffnen',
     slider: 'Slider', field: 'Feld',
     flagship: 'Flaggschiff', standard: 'Standard',
-    next: 'Weiter', back: 'Zurück',
+    next: 'Weiter', previous: 'Vorheriges', exit: 'Verlassen', back: 'Zurück',
     name: 'Rhine Tague',
   },
   fr: {
@@ -38,7 +38,7 @@ export const STUDIO_COPY = Object.freeze({
     openTemplate: 'Ouvrir le modèle',
     slider: 'Défilé', field: 'Champ',
     flagship: 'Phare', standard: 'Standard',
-    next: 'Suivant', back: 'Retour',
+    next: 'Suivant', previous: 'Précédent', exit: 'Quitter', back: 'Retour',
     name: 'Rhine Tague',
   },
   it: {
@@ -50,7 +50,7 @@ export const STUDIO_COPY = Object.freeze({
     openTemplate: 'Apri il template',
     slider: 'Carosello', field: 'Campo',
     flagship: 'Ammiraglia', standard: 'Standard',
-    next: 'Avanti', back: 'Indietro',
+    next: 'Avanti', previous: 'Precedente', exit: 'Esci', back: 'Indietro',
     name: 'Rhine Tague',
   },
   zh: {
@@ -62,7 +62,7 @@ export const STUDIO_COPY = Object.freeze({
     openTemplate: '打开模板',
     slider: '横排', field: '空间',
     flagship: '旗舰', standard: '标准',
-    next: '下一个', back: '返回',
+    next: '下一个', previous: '上一个', exit: '退出', back: '返回',
     name: 'Rhine Tague',
   },
   ja: {
@@ -74,7 +74,7 @@ export const STUDIO_COPY = Object.freeze({
     openTemplate: 'テンプレートを開く',
     slider: 'スライダー', field: '空間',
     flagship: 'フラッグシップ', standard: 'スタンダード',
-    next: '次へ', back: '戻る',
+    next: '次へ', previous: '前へ', exit: '終了', back: '戻る',
     name: 'Rhine Tague',
   },
 });
