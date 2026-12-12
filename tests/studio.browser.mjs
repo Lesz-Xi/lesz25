@@ -847,32 +847,38 @@ await check('a phone: the Archive\'s toggle sits in the top bar; a tap opens the
   await m.close();
 });
 
-await check('the theme: one dot, which grows under the pointer; night stays the deeper side; the choice is kept', async () => {
+await check('the theme: a ridge whose sun sets for dark and rises for light, growing under the pointer; night stays the deeper side; the choice is kept', async () => {
   const q = await page();
   await q.go('#/'); await sleep(900);
   const rgbOf = (sel) => `getComputedStyle(${sel}).backgroundColor`;
-  const dotScale = `new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.theme-dot')).transform).a`;
+  const dotScale = `new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.ridge-sun')).transform).a`;
+  const sunY = `new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.ridge-sun-path')).transform).f`;
   assert.equal(await q.ev('document.documentElement.dataset.theme'), 'light', 'a light device opens light');
   assert.equal(await q.ev('getComputedStyle(document.documentElement).colorScheme'), 'light only', 'and refuses a browser\'s own darkening');
-  const b = await q.ev(`(() => { const r = document.querySelector('[data-theme-toggle]').getBoundingClientRect(); const d = document.querySelector('.theme-dot').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, right: innerWidth - r.right, top: r.top, w: r.width, dot: [d.width, d.height] }; })()`);
+  const b = await q.ev(`(() => { const r = document.querySelector('[data-theme-toggle]').getBoundingClientRect(); const d = document.querySelector('.theme-ridge').getBoundingClientRect(); const s = document.querySelector('.ridge-sun').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, right: innerWidth - r.right, top: r.top, w: r.width, mark: [Math.round(d.width), Math.round(d.height)], sun: Math.round(s.width * 10) / 10 }; })()`);
   assert.ok(b.right <= 24 && b.top <= 16 && b.w >= 44, `top right, a 44 px target (${JSON.stringify(b)})`);
-  assert.deepEqual(b.dot, [7, 7], 'a 7 px dot');
+  assert.deepEqual(b.mark, [21, 14], 'a 21 × 14 px ridge');
+  assert.ok(b.sun >= 3 && b.sun <= 4, `a sun about 3.5 px across (${b.sun})`);
   const brandY = await q.ev(`(() => { const r = document.querySelector('.brand').getBoundingClientRect(); return r.top + r.height / 2; })()`);
   assert.ok(Math.abs(brandY - b.y) < 2, `level with the name (${brandY} / ${b.y})`);
-  assert.equal(await q.ev('document.querySelectorAll(".theme-tip, .theme-sun, [data-theme-tip]").length'), 0, 'no words and no sun');
+  assert.equal(await q.ev('document.querySelectorAll(".theme-tip, .theme-sun, .theme-dot, [data-theme-tip]").length'), 0, 'no words, no old sun, no old dot');
   assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").textContent.trim()'), '', 'nothing to read on screen');
   assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").getAttribute("aria-label")'), 'Switch to dark');
-  assert.equal(await q.ev(`getComputedStyle(document.querySelector('[data-theme-toggle]')).color`), 'rgb(17, 17, 16)', 'in the light the dot is in the day\'s ink');
+  assert.equal(await q.ev(`getComputedStyle(document.querySelector('[data-theme-toggle]')).color`), 'rgb(17, 17, 16)', 'in the light the mark is in the day\'s ink');
+  assert.equal(await q.ev(sunY), 0, 'the sun is up over the lower peak');
   assert.equal(await q.ev(dotScale), 1, 'at rest');
   await q.mouse('mouseMoved', b.x, b.y); await sleep(120);
   const growing = await q.ev(dotScale);
-  assert.ok(growing > 1 && growing < 1.45, `it grows under the pointer (${growing})`);
+  assert.ok(growing > 1 && growing < 1.45, `the sun grows under the pointer (${growing})`);
   await sleep(300);
   assert.ok(Math.abs(await q.ev(dotScale) - 1.45) < 0.001, 'to 1.45×');
   await q.mouse('mousePressed', b.x, b.y, { button: 'left', buttons: 1, clickCount: 1 });
   await q.mouse('mouseReleased', b.x, b.y, { button: 'left', buttons: 0, clickCount: 1 });
   await sleep(900);
   assert.equal(await q.ev('document.documentElement.dataset.theme + "|" + localStorage.getItem("studio-theme")'), 'dark|dark', 'dark, and kept');
+  assert.equal(await q.ev(sunY), 12, 'the sun has set behind the ridge');
+  const hidden = await q.ev(`(() => { const s = document.querySelector('.ridge-sun').getBoundingClientRect(); const r = document.querySelector('.theme-ridge').getBoundingClientRect(); return s.top > r.top + r.height * 11.2 / 16; })()`);
+  assert.ok(hidden, 'below the ridge line, where the sky is clipped');
   assert.equal(await q.ev('document.querySelector("[data-theme-toggle]").getAttribute("aria-label")'), 'Switch to light');
   assert.equal(await q.ev(rgbOf('document.documentElement')), 'rgb(39, 39, 39)', 'the day half takes the charcoal');
   assert.equal(await q.ev(rgbOf('document.querySelector(".night-half")')), 'rgb(26, 26, 26)', 'and the night goes one step deeper, #1A1A1A (Chief, option A)');
@@ -900,7 +906,7 @@ await check('the theme: one dot, which grows under the pointer; night stays the 
   await r.close();
 });
 
-await check('a phone: the dot sits in the top bar between the name and ( Menu ), clear of the Archive\'s toggle', async () => {
+await check('a phone: the ridge sits in the top bar between the name and ( Menu ), clear of the Archive\'s toggle', async () => {
   const m = await page({ width: 390, height: 844, mobile: true, dpr: 3 });
   await m.go('#archive'); await sleep(700);
   const r = await m.ev(`(() => { const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };

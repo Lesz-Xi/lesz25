@@ -164,16 +164,21 @@ html[data-page="about"] { --night-w: 46vw; }
 .rail-foot:hover { color: var(--ink); }
 .js .rail .w, .rail-link .w { white-space: nowrap; }
 
-/* ---------- the theme: one dot (Chief, 2026-12-06) ----------
-   The switch from the Lab's Odysxi "Index" template (xi_pro_lab/templates/odysxi/index, .lights): a 7 px dot in the
-   ink, which grows to 1.45× under the pointer, .25 s on its ease. No words beside it (Chief: "remove the
-   description"); its name is for assistive tech: "Switch to dark" / "Switch to light". It replaced the Lab's sun the
-   same day. Top right, level with the name, with a 44 px target; a phone keeps it in the top bar beside ( Menu ). */
+/* ---------- the theme: a ridge and its sun (Chief, 2026-12-13) ----------
+   A pulse line whose one beat is a mountain (high peak, saddle, lower peak), and the dot he chose on 2026-12-06 as its
+   sun (Chief: "this pulse chart concept … something that resemble an idea of an mountain style"; option A of three).
+   Light: the sun stands over the lower peak. Dark: it sets behind the ridge, clipped at the line, on the Lab's own
+   setting curve (.62s, xi-lab-material.css .xi-sunh); it rises on the Lab's rising curve. Hover or focus: the sun grows
+   1.45×, the Index dot's own hover. No words on screen; it is named for assistive tech. Top right, level with the name,
+   a 44 px target; a phone keeps it in the top bar beside ( Menu ). */
 .theme-toggle { position: fixed; top: 12px; right: calc(var(--edge) - 12px); width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); z-index: 61; touch-action: manipulation; }
 html:not(.js) .theme-toggle { display: none; }
-.theme-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform .25s cubic-bezier(.215, .61, .355, 1); }
-@media (hover: hover) { .theme-toggle:hover .theme-dot { transform: scale(1.45); } }
-.theme-toggle:focus-visible .theme-dot { transform: scale(1.45); }
+.theme-ridge { display: block; overflow: visible; }
+.ridge-sun-path { transform: translateY(0); transition: transform .62s cubic-bezier(.45, 0, .2, 1); }
+html[data-theme="dark"] .ridge-sun-path { transform: translateY(12px); transition: transform .62s cubic-bezier(.55, 0, .35, 1); }
+.ridge-sun { transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.215, .61, .355, 1); }
+@media (hover: hover) { .theme-toggle:hover .ridge-sun { transform: scale(1.45); } }
+.theme-toggle:focus-visible .ridge-sun { transform: scale(1.45); }
 
 /* ---------- the page ---------- */
 #view { position: relative; z-index: 1; padding: 0 var(--edge) 0 var(--content-x); min-height: 100svh; outline: none; }
@@ -420,5 +425,5 @@ html:not(.js) .hinge { grid-template-columns: 1fr; }
 
 @media (prefers-reduced-motion: reduce) {
   .action .arrow path { animation: none !important; }
-  html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l, .is-slider .ix-words, .theme-dot, .lb-word, .view-word { transition: none !important; }
+  html, .night-half, .rail-link, :is(.rail-link, .action, .chain-next, .aside-list a, .contact a)::before, .frame img, .map-frame, .is-rising .pcard .cap-t, .is-rising .pcard .cap-l, .is-slider .ix-words, .ridge-sun-path, .ridge-sun, .lb-word, .view-word { transition: none !important; }
 }

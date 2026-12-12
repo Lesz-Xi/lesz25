@@ -87,10 +87,11 @@ test('light theme: every page on the paper, the hinge one step down; dark theme:
   assert.match(css, /html \{ color-scheme: only light; \}/, 'the light theme refuses a browser\'s own darkening');
 });
 
-test('the theme: one dot from the Lab\'s Index template, top right, no words on screen, named in six languages, set before the first paint', async () => {
+test('the theme: a ridge and its sun (the pulse as a mountain), top right, no words on screen, named in six languages, set before the first paint', async () => {
   const { readFile } = await import('node:fs/promises');
   const rail = render.renderRail(content('en'));
-  assert.match(rail, /<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark"><i class="theme-dot" aria-hidden="true"><\/i><\/button>/, 'one dot, named for assistive tech');
+  assert.match(rail, /<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark"><svg class="theme-ridge"[^>]*aria-hidden="true"/, 'one mark, named for assistive tech');
+  assert.match(rail, /<clipPath id="studio-ridge-sky">[\s\S]*<circle class="ridge-sun"[\s\S]*<path d="M1 12H5L9\.5 4\.5 12\.5 9 14\.5 7 17\.5 12H23"\/>/, 'the sun, clipped at the ridge (Chief, 2026-12-13, option A)');
   assert.doesNotMatch(rail, /return to the dark|let there be light|<svg[^>]*viewBox="0 0 256 256"/, 'no words beside it and no sun (Chief, 2026-12-06)');
   for (const lang of LANGUAGES) {
     const w = content(lang).words.theme;
@@ -102,8 +103,8 @@ test('the theme: one dot from the Lab\'s Index template, top right, no words on 
   assert.match(html, /r\.setAttribute\('data-theme', theme\)/);
   assert.match(html, /<meta name="darkreader-lock">/, 'a dark-mode extension leaves it alone');
   const css = await readFile(`${root}templates/studio/styles.css`, 'utf8');
-  assert.match(css, /\.theme-dot \{ width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform \.25s cubic-bezier\(\.215, \.61, \.355, 1\); \}/, 'the Index template\'s dot, exactly');
-  assert.match(css, /@media \(hover: hover\) \{ \.theme-toggle:hover \.theme-dot \{ transform: scale\(1\.45\); \} \}/, 'and its hover');
+  assert.match(css, /html\[data-theme="dark"\] \.ridge-sun-path \{ transform: translateY\(12px\); transition: transform \.62s cubic-bezier\(\.55, 0, \.35, 1\); \}/, 'the sun sets on the Lab\'s curve');
+  assert.match(css, /@media \(hover: hover\) \{ \.theme-toggle:hover \.ridge-sun \{ transform: scale\(1\.45\); \} \}/, 'and grows on hover, as the dot did');
   assert.match(css, /html:not\(\.js\) \.theme-toggle \{ display: none; \}/, 'without JavaScript it would do nothing, so it is not shown');
   assert.doesNotMatch(css, /WindSong/, 'the theme\'s words went, and their face with them');
   await assert.rejects(access(`${root}public/studio/fonts/windsong-regular.woff2`), 'no font left behind');
