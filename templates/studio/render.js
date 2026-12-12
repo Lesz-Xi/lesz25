@@ -6,6 +6,10 @@ import { EMAIL, FEATURED_ALBUM, FEATURED_PAPER, still, workStill } from './conte
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ext = 'target="_blank" rel="noopener noreferrer"';
 export const ARROW = '<svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 L8 2 M3.5 2 H8 V6.5"/></svg>';
+// The theme's mark (Chief, 2026-12-13, option A of three): a pulse line whose one beat is a mountain, a high peak, a
+// saddle, a lower peak, with the dot he chose before as its sun. Light: the sun stands over the lower peak. Dark: it
+// sets behind the ridge (clipped at the line). Drawn for this site.
+const RIDGE = '<svg class="theme-ridge" viewBox="0 0 24 16" width="21" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><defs><clipPath id="studio-ridge-sky"><rect x="0" y="-6" width="24" height="17.2"/></clipPath></defs><g clip-path="url(#studio-ridge-sky)"><g class="ridge-sun-path"><circle class="ridge-sun" cx="17" cy="3" r="2" fill="currentColor" stroke="none"/></g></g><path d="M1 12H5L9.5 4.5 12.5 9 14.5 7 17.5 12H23"/></svg>';
 const bracket = (label) => `<span aria-hidden="true">(&nbsp;</span><span class="w">${esc(label)}</span><span aria-hidden="true">&nbsp;)</span>`;
 
 // ---------- the rail ----------
@@ -13,7 +17,7 @@ export function renderRail(c, page = 'home') {
   const items = PAGES.map((p) => `<li><a class="rail-link" href="${hrefOf(p)}" data-page="${p}"${p === page ? ' aria-current="page"' : ''}>${bracket(c.words.nav[p])}</a></li>`).join('');
   return `<a class="brand" href="#/"><span class="w">${esc(c.words.name)}</span></a>
     <button class="rail-menu" type="button" aria-expanded="false" aria-controls="rail-list">${bracket(c.words.menu)}</button>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="${esc(c.words.theme.toDarkAria)}"><i class="theme-dot" aria-hidden="true"></i></button>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="${esc(c.words.theme.toDarkAria)}">${RIDGE}</button>
     <nav class="rail-nav" aria-label="${esc(c.words.name)}"><ul id="rail-list">${items}</ul></nav>
     <div class="rail-aside" data-rail-aside></div>
     <a class="rail-foot" href="${esc(EMAIL.url)}">${esc(EMAIL.label)}</a>`;

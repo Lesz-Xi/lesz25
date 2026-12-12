@@ -282,3 +282,20 @@ The five translations are Claude's drafts, each one sentence across the hinge, f
   - `studio-assets --check` now verifies `photos/` too.
 - **Left as it was:** the original portfolio still has the sideways file; changing it is outside Studio's boundary.
 
+---
+
+## The theme's mark: a ridge and its sun (2026-12-13)
+
+- **Asked:** "can we change our dark/light theme dot icon instead with this pulse chart concept, but I want something that resemble an idea of an mountain style" (Chief, `/think-different`, with a "pulse" icon).
+- **Drawn:** three ways, each at 6× and at real size in both themes (`.context/theme-sketches/ridge-options.png`). In all three, the pulse's one beat is a mountain: high peak, saddle, lower peak.
+  - **A · Sun over the ridge:** the dot becomes the sun; it sets behind the ridge for dark.
+  - **B · The ridge beats:** the line draws itself on hover; the same in both themes.
+  - **C · The mountain in the lake:** the ridge turns over into its reflection for dark.
+- **Claude recommended A:** the only one that shows which theme you are in, and it keeps the dot and the Lab's sunset gesture.
+- **Chief:** "I like 'A', Chief".
+- **Built:**
+  - A 21 × 14 px mark with a sun about 3.5 px across.
+  - The sun sets and rises on the Lab's own sun curves (0.62 s) and grows 1.45× on hover, as the dot did.
+  - Drawn for this site, not taken from an icon set.
+- **What it costs:** the corner carries a small drawing now, not a 7 px dot; it is more present.
+
